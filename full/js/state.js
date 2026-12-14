@@ -1,49 +1,52 @@
 window.Kiosk = window.Kiosk || {};
+
 window.Kiosk.state = {
   screen: 'idle',
-  dineMode: 'in',
-  frostEnabled: true,
-  activeCat: 'shaurma',
-  filter: 'all',
-  search: '',
+  orderType: 'dine-in', // 'dine-in' | 'takeaway'
+  activeCategory: 'hits',
+  activeFilter: 'all',
+  searchQuery: '',
+
+  // Карточка товара
   currentItemId: 'shaurma-mushroom',
-  cardSize: 'XL',
+  currentSizeKey: 'XL',
+  currentModTab: 'sauces',
+  selectedMods: {},
+  selectedModsOrder: [],
+  removedIngs: {},
   cardQty: 1,
-  cardModTab: 'sauces',
-  selectedMods: new Map(),
-  removedIngs: new Set(),
   drawerOpen: false,
-  photoMode: 'png',
-  uploadedPhotos: { L: null, XL: null, XXL: null },
-  comboSlot: 'main',
-  comboSel: { main: 'cm-sh', snack: 'cs-fries', drink: 'cd-cola' },
-  cart: [{ id: 'init-1', name: 'Грибная Шаурма (XL)', qty: 1, unitPrice: 349, mods: 'Чесночный соус', excl: '' }],
-  loyaltyLogged: false,
-  loyaltyBalance: 180,
-  spendBonuses: false,
+
+  // Дизайн и Студия
+  glassTheme: 'dark',   // 'dark' | 'light'
+  photoMode: 'png',     // 'png' | 'jpg'
+  sheetBlur: 30,
+  sheetAlpha: 0.74,
+  xray: false,
+  customPhotos: {},
+
+  // Корзина, Айко и оплата
+  cart: [],
+  loyalty: { connected: false, phone: '', name: 'Гость', balance: 240, useBonuses: false },
   promoCode: '',
-  phoneDraft: '',
-  queueNum: 'A47',
-  queueStage: 'accepted'
+  lastOrderTotal: 0
 };
-window.Kiosk.getProduct = function (id) {
-  return window.KioskData.PRODUCTS.find(function (p) { return p.id === id; }) || window.KioskData.PRODUCTS[0];
+
+window.Kiosk.getProduct = function(id) {
+  var list = (window.KioskData && window.KioskData.PRODUCTS) || [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id === id) return list[i];
+  }
+  return list[0];
 };
-window.Kiosk.getCartStats = function () {
-  const st = window.Kiosk.state;
-  let count = 0, sub = 0;
-  st.cart.forEach(function (it) { count += it.qty; sub += it.unitPrice * it.qty; });
-  let promoDisc = 0;
-  if (st.promoCode === 'ST30') promoDisc = Math.round(sub * 0.3);
-  else if (st.promoCode === 'ЯК-26') promoDisc = Math.min(sub, 150);
-  const afterPromo = Math.max(0, sub - promoDisc);
-  const bonusDisc = (st.loyaltyLogged && st.spendBonuses) ? Math.min(st.loyaltyBalance, Math.floor(afterPromo * 0.5)) : 0;
-  return { count: count, sub: sub, total: Math.max(0, afterPromo - bonusDisc), saved: promoDisc + bonusDisc };
-};
-window.Kiosk.showToast = function (msg) {
-  const el = document.getElementById('kiosk-toast');
+
+window.Kiosk.showToast = function(text) {
+  var el = document.getElementById('kiosk-toast');
   if (!el) return;
-  el.textContent = msg; el.classList.add('show');
-  clearTimeout(window.Kiosk._tt);
-  window.Kiosk._tt = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(window.Kiosk._toastTimer);
+  window.Kiosk._toastTimer = setTimeout(function() {
+    el.classList.remove('show');
+  }, 2200);
 };

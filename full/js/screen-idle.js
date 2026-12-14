@@ -10,20 +10,7 @@ window.Kiosk.idle = {
 
   getSlides: function() {
     if (window.KioskData && window.KioskData.IDLE_SLIDES && window.KioskData.IDLE_SLIDES.length) {
-      return window.KioskData.IDLE_SLIDES.map(function(s) {
-        var backgrounds = {
-          s0: 'radial-gradient(circle at 75% 25%, #3B1C19 0%, #141416 68%)',
-          s1: 'radial-gradient(circle at 25% 30%, #3A2512 0%, #141416 68%)',
-          s2: 'radial-gradient(circle at 70% 35%, #122E21 0%, #141416 68%)'
-        };
-        return Object.assign({}, s, {
-          bg: s.bg || backgrounds[s.cls] || backgrounds.s0,
-          tag: s.tag || s.kicker || 'ХИТ МЕНЮ',
-          sub: s.sub || s.desc || '',
-          svgType: s.svgType || s.type || 'shaurma',
-          targetItemId: s.targetItemId || s.itemId
-        });
-      });
+      return window.KioskData.IDLE_SLIDES;
     }
     return [
       {
@@ -43,7 +30,7 @@ window.Kiosk.idle = {
         title: 'Сочная свинина на гриле',
         sub: 'Свиная шея на углях, дымный соус BBQ, маринованный лук и свежие томаты',
         price: '369 ₽',
-        oldPrice: '',
+        oldPrice: '419 ₽',
         svgType: 'shaurma',
         targetScreen: 'card',
         targetItemId: 'shaurma-pork'
@@ -132,48 +119,51 @@ window.Kiosk.idle = {
       '</div>';
   },
 
-  // Рисуем тонкую «паутинку» ледяных кристаллов по периметру 1080x1920
+  // Усиленная «паутинка» ледяных кристаллов — хорошо видна даже при масштабе 40-50%
   drawFrostCrystals: function() {
     var canvas = document.getElementById('frost-canvas');
     if (!canvas) return;
     var ctx = canvas.getContext('2d');
     var W = 1080, H = 1920;
     ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(186, 230, 253, 0.9)';
+    ctx.shadowBlur = 10;
 
     function drawBranch(x, y, len, angle, depth, alpha) {
-      if (depth <= 0 || len < 7) return;
+      if (depth <= 0 || len < 10) return;
       var x2 = x + Math.cos(angle) * len;
       var y2 = y + Math.sin(angle) * len;
 
-      ctx.strokeStyle = 'rgba(224, 242, 254, ' + alpha + ')';
-      ctx.lineWidth = Math.max(0.8, depth * 0.65);
+      ctx.strokeStyle = 'rgba(240, 249, 255, ' + alpha + ')';
+      ctx.lineWidth = Math.max(2.0, depth * 1.45);
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x2, y2);
       ctx.stroke();
 
-      drawBranch(x2, y2, len * 0.68, angle - 0.52, depth - 1, alpha * 0.78);
-      drawBranch(x2, y2, len * 0.68, angle + 0.52, depth - 1, alpha * 0.78);
+      drawBranch(x2, y2, len * 0.72, angle - 0.50, depth - 1, alpha * 0.84);
+      drawBranch(x2, y2, len * 0.72, angle + 0.50, depth - 1, alpha * 0.84);
       if (depth >= 3) {
-        drawBranch(x2, y2, len * 0.52, angle + (Math.random() - 0.5) * 0.25, depth - 2, alpha * 0.65);
+        drawBranch(x2, y2, len * 0.58, angle + ((depth % 2 === 0 ? 1 : -1) * 0.16), depth - 2, alpha * 0.75);
       }
     }
 
     // Верхняя и нижняя кромки
-    for (var x = 20; x < W; x += 68) {
-      drawBranch(x, 0, 34 + (x % 30), Math.PI / 2 + ((x % 5) - 2) * 0.14, 4, 0.52);
-      drawBranch(x, H, 30 + (x % 26), -Math.PI / 2 + ((x % 5) - 2) * 0.14, 4, 0.45);
+    for (var x = 25; x < W; x += 62) {
+      drawBranch(x, 0, 56 + (x % 38), Math.PI / 2 + ((x % 5) - 2) * 0.14, 4, 0.78);
+      drawBranch(x, H, 50 + (x % 34), -Math.PI / 2 + ((x % 5) - 2) * 0.14, 4, 0.72);
     }
     // Левая и правая кромки
-    for (var y = 40; y < H; y += 84) {
-      drawBranch(0, y, 32 + (y % 28), ((y % 5) - 2) * 0.15, 4, 0.48);
-      drawBranch(W, y, 32 + (y % 28), Math.PI + ((y % 5) - 2) * 0.15, 4, 0.48);
+    for (var y = 45; y < H; y += 78) {
+      drawBranch(0, y, 52 + (y % 34), ((y % 5) - 2) * 0.15, 4, 0.74);
+      drawBranch(W, y, 52 + (y % 34), Math.PI + ((y % 5) - 2) * 0.15, 4, 0.74);
     }
-    // Углы — чуть более выраженный морозный узор
-    drawBranch(0, 0, 78, Math.PI / 4, 5, 0.68);
-    drawBranch(W, 0, 78, (3 * Math.PI) / 4, 5, 0.68);
-    drawBranch(0, H, 72, -Math.PI / 4, 5, 0.62);
-    drawBranch(W, H, 72, -(3 * Math.PI) / 4, 5, 0.62);
+    // Выразительные морозные углы
+    drawBranch(0, 0, 128, Math.PI / 4, 5, 0.92);
+    drawBranch(W, 0, 128, (3 * Math.PI) / 4, 5, 0.92);
+    drawBranch(0, H, 118, -Math.PI / 4, 5, 0.88);
+    drawBranch(W, H, 118, -(3 * Math.PI) / 4, 5, 0.88);
   },
 
   meltFrostTemporarily: function() {
@@ -213,7 +203,7 @@ window.Kiosk.idle = {
     clearInterval(this._timer);
     this._timer = setInterval(function() {
       if (window.Kiosk.state.screen !== 'idle') return;
-      self._progress += 3.33; // ~6 секунд на слайд
+      self._progress += 3.33;
       var fill = document.getElementById('idle-fill-' + self._idx);
       if (fill) fill.style.width = Math.min(100, self._progress) + '%';
       if (self._progress >= 100) {
@@ -226,14 +216,12 @@ window.Kiosk.idle = {
     var self = this;
     var slides = this.getSlides();
 
-    // Любое касание/движение на заставке растапливает иней на 4 секунды
     ['pointerdown', 'touchstart'].forEach(function(evName) {
       root.addEventListener(evName, function() {
         self.meltFrostTemporarily();
       }, { passive: true });
     });
 
-    // Стрелки
     document.getElementById('idle-prev').addEventListener('click', function() {
       self.goToSlide(self._idx - 1);
     });
@@ -241,7 +229,6 @@ window.Kiosk.idle = {
       self.goToSlide(self._idx + 1);
     });
 
-    // Точки
     var dotEls = document.querySelectorAll('#idle-dots .idle-dot');
     for (var i = 0; i < dotEls.length; i++) {
       dotEls[i].addEventListener('click', function() {
@@ -249,7 +236,6 @@ window.Kiosk.idle = {
       });
     }
 
-    // Свайп мышкой и пальцем влево/вправо
     var slidesWrap = document.getElementById('idle-slides');
     slidesWrap.addEventListener('pointerdown', function(e) {
       self._dragStartX = e.clientX;
@@ -263,7 +249,6 @@ window.Kiosk.idle = {
       }
     });
 
-    // Кнопка «Подробнее →» на конкретном баннере
     var openBtns = root.querySelectorAll('.idle-open-dish-btn');
     for (var b = 0; b < openBtns.length; b++) {
       openBtns[b].addEventListener('click', function(e) {
@@ -279,7 +264,6 @@ window.Kiosk.idle = {
       });
     }
 
-    // Выбор «В зале / С собой»
     var typeBtns = root.querySelectorAll('.idle-type-btn');
     for (var t = 0; t < typeBtns.length; t++) {
       typeBtns[t].addEventListener('click', function() {
@@ -291,12 +275,10 @@ window.Kiosk.idle = {
       });
     }
 
-    // Плавающая 3D-кнопка «Сделать заказ →»
     document.getElementById('idle-start-btn').addEventListener('click', function() {
       window.Kiosk.router.go('catalog');
     });
 
-    // Переключатель эффекта инея
     var frostBtn = document.getElementById('frost-toggle-btn');
     frostBtn.addEventListener('click', function(e) {
       e.stopPropagation();

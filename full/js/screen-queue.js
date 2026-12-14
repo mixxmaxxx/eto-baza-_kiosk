@@ -20,28 +20,6 @@ window.Kiosk.queue = {
     this.render();
   },
 
-  open: function(step) {
-    var st = window.Kiosk.state || {};
-    if (step === 'mobile') {
-      this._mode = 'tracker';
-      this._queueNumber = st.queueNum || this._queueNumber || this.generateQueueNumber();
-      if (this._statusIdx < 1) this._statusIdx = 1;
-      this.render();
-      this.startStatusSimulation();
-      return;
-    }
-    if (this._mode === 'tracker') {
-      this.render();
-      this.startStatusSimulation();
-      return;
-    }
-    if (this._mode !== 'pay' || !this._amount) {
-      this.openPayment(this.calcFallbackAmount());
-      return;
-    }
-    this.render();
-  },
-
   openPayment: function(amount) {
     clearInterval(this._simTimer);
     this._amount = typeof amount === 'number' ? amount : this.calcFallbackAmount();

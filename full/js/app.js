@@ -1,22 +1,50 @@
-document.addEventListener('DOMContentLoaded', function () {
-  const frame = document.getElementById('kiosk-frame'), wrap = document.getElementById('stage-wrap');
-  const studio = document.getElementById('studio-panel');
-  window.Kiosk.fitStage = function () {
-    const scale = Math.min((wrap.clientWidth - 20) / 1080, (wrap.clientHeight - 20) / 1920);
-    frame.style.transform = 'scale(' + Math.max(0.15, scale) + ')';
-  };
-  window.addEventListener('resize', window.Kiosk.fitStage);
-  document.querySelectorAll('.proto-nav [data-go]').forEach(function (b) { b.addEventListener('click', function () { window.Kiosk.router.go(b.dataset.go); }); });
-  document.getElementById('btn-xray').addEventListener('click', function () { this.classList.toggle('active'); frame.classList.toggle('xray-active'); });
-  document.getElementById('btn-studio-toggle').addEventListener('click', function () { studio.classList.toggle('open'); this.classList.toggle('active'); window.Kiosk.fitStage(); });
-  document.getElementById('btn-studio-close').addEventListener('click', function () { studio.classList.remove('open'); document.getElementById('btn-studio-toggle').classList.remove('active'); window.Kiosk.fitStage(); });
+(function() {
+  function fitKioskToViewport() {
+    var stage = document.getElementById('kiosk-stage');
+    var scaler = document.getElementById('kiosk-scaler');
+    var studio = document.getElementById('studio-panel');
+    if (!stage || !scaler) return;
 
-  window.Kiosk.idle.init();
-  window.Kiosk.catalog.init();
-  window.Kiosk.card.init();
-  window.Kiosk.combo.init();
-  window.Kiosk.cart.init();
-  window.Kiosk.queue.init();
-  window.Kiosk.router.initFromUrl();
-  window.Kiosk.fitStage();
-});
+    var studioOpen = studio && !studio.classList.contains('collapsed') && window.innerWidth > 1100;
+    var availH = stage.clientHeight - 8;
+    var availW = window.innerWidth - (studioOpen ? 400 : 32);
+    var scale = Math.min(availH / 1920, availW / 1080, 0.54);
+
+    scaler.style.transform = 'scale(' + scale + ')';
+    stage.style.width = Math.round(1080 * scale) + 'px';
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.Kiosk.idle) window.Kiosk.idle.init();
+    if (window.Kiosk.catalog) window.Kiosk.catalog.init();
+    if (window.Kiosk.card) window.Kiosk.card.init();
+    if (window.Kiosk.combo) window.Kiosk.combo.init();
+    if (window.Kiosk.cart) window.Kiosk.cart.init();
+    if (window.Kiosk.queue) window.Kiosk.queue.init();
+
+    // Кнопки верхней панели
+    var navBtns = document.querySelectorAll('.dev-btn[data-nav]');
+    for (var i = 0; i < navBtns.length; i++) {
+      navBtns[i].addEventListener('click', function() {
+        window.Kiosk.router.go(this.getAttribute('data-nav'));
+      });
+    }
+
+    // Кнопка скрыть/показать Студию фото
+    var studioBtn = document.getElementById('btn-toggle-studio');
+    var studioPanel = document.getElementById('studio-panel');
+    if (studioBtn && studioPanel) {
+      studioBtn.classList.toggle('active', !studioPanel.classList.contains('collapsed'));
+      studioBtn.addEventListener('click', function() {
+        studioPanel.classList.toggle('collapsed');
+        studioBtn.classList.toggle('active', !studioPanel.classList.contains('collapsed'));
+        fitKioskToViewport();
+      });
+    }
+
+    fitKioskToViewport();
+    window.addEventListener('resize', fitKioskToViewport);
+
+    window.Kiosk.router.readUrlParams();
+  });
+})();

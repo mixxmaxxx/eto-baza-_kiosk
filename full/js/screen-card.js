@@ -4,7 +4,6 @@ window.Kiosk.card = {
   init: function() {
     var root = document.getElementById('screen-card');
     if (!root) return;
-    root.classList.add('card-screen');
 
     window.Kiosk.state = window.Kiosk.state || {};
     if (!window.Kiosk.state.glassTheme) window.Kiosk.state.glassTheme = 'dark';
@@ -19,7 +18,6 @@ window.Kiosk.card = {
 
   buildDOM: function(root) {
     root.innerHTML =
-      '<!-- Верхняя панель над фото -->' +
       '<div class="card-top-bar">' +
         '<button class="card-pill-btn" id="card-back-btn">← Назад в меню</button>' +
         '<div class="card-top-right">' +
@@ -29,7 +27,6 @@ window.Kiosk.card = {
       '</div>' +
       '<div class="size-scale-badge" id="card-scale-badge">Размер XL · scale(1.00)</div>' +
 
-      '<!-- СЛОЙ 1: Полновысотная фото-сцена -->' +
       '<div class="card-photo-stage" id="card-photo-stage">' +
         '<span class="xray-tag" style="top:170px; left:28px;">СЛОЙ 1 · z-index: 1 · Полновысотная сцена + фото</span>' +
         '<div class="card-photo-hero">' +
@@ -40,7 +37,6 @@ window.Kiosk.card = {
         '</div>' +
       '</div>' +
 
-      '<!-- СЛОЙ 2: Матовая полупрозрачная шторка -->' +
       '<div class="card-glass-sheet" id="card-glass-sheet">' +
         '<span class="xray-tag" style="top:14px; right:28px; background:#10B981;">СЛОЙ 2 · z-index: 2 · Матовое стекло (backdrop-filter)</span>' +
 
@@ -55,16 +51,13 @@ window.Kiosk.card = {
             '<div class="sheet-base-price" id="card-base-price">349 ₽</div>' +
           '</div>' +
 
-          '<!-- Парящие визуальные карточки размеров -->' +
           '<div class="size-cards-row" id="card-size-switcher"></div>' +
 
-          '<!-- Гибридная панель выбранных модификаторов -->' +
           '<div class="selected-mods-bar">' +
             '<div class="selected-chips-line" id="selected-chips-line"></div>' +
             '<button class="sel-all-btn hidden" id="sel-all-btn">Все (0) ⌄</button>' +
           '</div>' +
 
-          '<!-- Выпадающий список всех выбранных допов -->' +
           '<div class="selected-drawer hidden" id="selected-drawer">' +
             '<div class="drawer-head">' +
               '<div class="drawer-title" id="drawer-title">Выбранные добавки</div>' +
@@ -74,7 +67,6 @@ window.Kiosk.card = {
           '</div>' +
         '</div>' +
 
-        '<!-- Скроллящаяся зона -->' +
         '<div class="sheet-scroll-body scroll-y" id="sheet-scroll-body">' +
           '<div id="card-removable-block">' +
             '<div class="block-heading">В составе <span>Нажмите, чтобы убрать</span></div>' +
@@ -89,7 +81,6 @@ window.Kiosk.card = {
         '</div>' +
       '</div>' +
 
-      '<!-- СЛОЙ 3: Нижний 2-этажный док -->' +
       '<div class="card-bottom-dock">' +
         '<span class="xray-tag" style="top:-18px; left:32px; background:#EC4899;">СЛОЙ 3 · z-index: 3 · 2-этажный док (184px)</span>' +
         '<div class="dock-summary-row">' +
@@ -110,7 +101,6 @@ window.Kiosk.card = {
       '</div>';
   },
 
-  // Альфа-вырезы для парящих карточек размеров (масштабируются под L/XL/XXL или 0.3/0.4/0.5л)
   getSizeArtSVG: function(svgType, scale) {
     var s = Math.max(0.76, Math.min(1.14, scale || 1));
     var inner = '';
@@ -128,7 +118,6 @@ window.Kiosk.card = {
     return '<svg viewBox="0 0 64 64" width="64" height="64" style="transform:scale(' + s + ')">' + inner + '</svg>';
   },
 
-  // Альфа-вырезы для модификаторов (без белых квадратов и плоских эмодзи)
   getModAlphaSVG: function(mod) {
     var id = (mod.id || '').toLowerCase();
     var body = '';
@@ -147,14 +136,9 @@ window.Kiosk.card = {
     } else if (id.indexOf('onion') !== -1 || id.indexOf('pickles') !== -1) {
       body = '<circle cx="34" cy="38" r="14" fill="none" stroke="#D97706" stroke-width="5"/><circle cx="48" cy="32" r="12" fill="none" stroke="#F59E0B" stroke-width="5"/>';
     } else {
-      // Соусник (чесночный, барбекю, сиропы и пр.)
       body = '<path d="M18 30 L62 30 L56 52 L24 52 Z" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/><ellipse cx="40" cy="30" rx="22" ry="8" fill="#EB7A67" stroke="#D65E4A" stroke-width="2"/>';
     }
     return '<svg viewBox="0 0 80 64" width="80" height="64">' + body + '</svg>';
-  },
-
-  openProduct: function(itemId) {
-    this.open(itemId || window.Kiosk.state.currentItemId);
   },
 
   open: function(itemId) {
@@ -198,17 +182,13 @@ window.Kiosk.card = {
     var size = this.getCurrentSize(prod);
 
     var screenEl = document.getElementById('screen-card');
-    if (screenEl) {
-      screenEl.classList.toggle('theme-light', st.glassTheme === 'light');
-    }
+    if (screenEl) screenEl.classList.toggle('theme-light', st.glassTheme === 'light');
     var themeBtn = document.getElementById('card-theme-btn');
-    if (themeBtn) {
-      themeBtn.textContent = st.glassTheme === 'light' ? '☀️ Светлое стекло' : '🌙 Тёмное стекло';
-    }
+    if (themeBtn) themeBtn.textContent = st.glassTheme === 'light' ? '☀️ Светлое стекло' : '🌙 Тёмное стекло';
 
     document.getElementById('card-title').textContent = prod.name;
     document.getElementById('card-submeta').textContent = prod.desc;
-    document.getElementById('card-base-price').textContent = size.price + ' ₽';
+    document.getElementById('card-base-price').innerHTML = size.price + ' ₽' + (size.oldPrice ? (' <s style="font-size:22px;color:#9CA3AF;font-weight:700;">' + size.oldPrice + ' ₽</s>') : '');
     document.getElementById('card-kcal-pill').textContent = size.weight + ' · ' + size.kcal;
 
     this.renderPhoto(prod, size);

@@ -24,7 +24,6 @@ window.Kiosk.catalog = {
     var typeLabel = orderType === 'takeaway' ? '🛍 С собой' : '🍽 В зале';
 
     root.innerHTML =
-      '<!-- Верхняя видеополоска (строго y=0, 1080x168) -->' +
       '<div class="video-strip" id="video-strip" title="Нажмите, чтобы перейти к акции">' +
         '<video id="strip-video" muted loop playsinline class="hidden"></video>' +
         '<canvas id="strip-canvas" width="1080" height="168"></canvas>' +
@@ -39,7 +38,6 @@ window.Kiosk.catalog = {
         '<div class="vs-progress" id="vs-progress"></div>' +
       '</div>' +
 
-      '<!-- Шапка каталога: логотип + тип заказа + поиск + фильтры -->' +
       '<div class="cat-header">' +
         '<div class="cat-top-row">' +
           '<div class="brand-logo" id="cat-brand-home" style="cursor:pointer;" title="Вернуться на заставку">' +
@@ -56,13 +54,11 @@ window.Kiosk.catalog = {
         '<div class="filters-row" id="cat-filters"></div>' +
       '</div>' +
 
-      '<!-- Тело каталога: 12 категорий слева + сетка товаров справа -->' +
       '<div class="cat-body">' +
         '<aside class="cat-sidebar scroll-y" id="cat-sidebar"></aside>' +
         '<div class="cat-main scroll-y" id="cat-main"></div>' +
       '</div>' +
 
-      '<!-- Нижняя плашка корзины -->' +
       '<div class="cat-cart-bar" id="cat-cart-bar">' +
         '<div class="cat-cart-left">' +
           '<div class="cat-cart-count" id="bar-count">0</div>' +
@@ -80,7 +76,6 @@ window.Kiosk.catalog = {
     var searchInput = document.getElementById('cat-search');
     var clearBtn = document.getElementById('cat-search-clear');
 
-    // Логотип возвращает на Заставку
     var brandHome = document.getElementById('cat-brand-home');
     if (brandHome) {
       brandHome.addEventListener('click', function() {
@@ -88,7 +83,6 @@ window.Kiosk.catalog = {
       });
     }
 
-    // Переключатель «В зале / С собой» прямо в шапке
     var typeBtn = document.getElementById('cat-order-type-btn');
     if (typeBtn) {
       typeBtn.addEventListener('click', function() {
@@ -98,7 +92,6 @@ window.Kiosk.catalog = {
       });
     }
 
-    // Поиск
     searchInput.addEventListener('input', function() {
       window.Kiosk.state.searchQuery = this.value.trim().toLowerCase();
       clearBtn.classList.toggle('hidden', !window.Kiosk.state.searchQuery);
@@ -112,12 +105,10 @@ window.Kiosk.catalog = {
       self.renderCatalogContent();
     });
 
-    // Переход в корзину
     document.getElementById('cat-cart-bar').addEventListener('click', function() {
       window.Kiosk.router.go('cart');
     });
 
-    // Односторонняя синхронизация скролла каталога -> подсветка категории слева
     var mainEl = document.getElementById('cat-main');
     mainEl.addEventListener('scroll', function() {
       var sections = mainEl.querySelectorAll('.cat-section');
@@ -134,7 +125,6 @@ window.Kiosk.catalog = {
       }
     });
 
-    // Клик по верхней видеополоске
     document.getElementById('video-strip').addEventListener('click', function() {
       var scenes = (window.KioskData.VIDEO_STRIP && window.KioskData.VIDEO_STRIP.scenes) || [];
       var scene = scenes[self._sceneIdx];
@@ -146,7 +136,6 @@ window.Kiosk.catalog = {
       }
     });
 
-    // Загрузка пользовательского .mp4 из студийной панели (если она есть)
     var uploadVidBtn = document.getElementById('btn-upload-video');
     var inputVid = document.getElementById('input-video-file');
     if (uploadVidBtn && inputVid && !uploadVidBtn._bound) {
@@ -250,15 +239,17 @@ window.Kiosk.catalog = {
           }).join('') + '</div>';
         }
 
-        // Проверяем кастомное фото из студии, иначе SVG-заглушка
         var customMap = window.Kiosk.state.customPhotos && window.Kiosk.state.customPhotos[prod.id];
         var customSrc = customMap && customMap[defSize.key] ? customMap[defSize.key].dataUrl : null;
         var imgInner = customSrc
           ? '<img src="' + customSrc + '" alt="' + prod.name + '" />'
           : window.KioskData.getFallbackSVG(prod.svgType, '');
 
-        var minPrice = prod.sizes[0].price;
+        var firstSize = prod.sizes[0];
+        var minPrice = firstSize.price;
+        var oldPrice = firstSize.oldPrice || prod.oldPrice || null;
         var priceText = prod.sizes.length > 1 ? ('от ' + minPrice + ' ₽') : (minPrice + ' ₽');
+        var oldPriceHtml = oldPrice ? ('<s class="prod-old-price">' + oldPrice + ' ₽</s>') : '';
 
         card.innerHTML =
           '<div class="prod-img-wrap">' + badgesHtml + imgInner + '</div>' +
@@ -267,7 +258,10 @@ window.Kiosk.catalog = {
             '<p class="prod-desc">' + prod.desc + '</p>' +
             '<div class="prod-meta">' + defSize.weight + ' · ' + defSize.kcal + '</div>' +
             '<div class="prod-bottom">' +
-              '<div class="prod-price">' + priceText + '</div>' +
+              '<div class="prod-price-wrap">' +
+                '<div class="prod-price">' + priceText + '</div>' +
+                oldPriceHtml +
+              '</div>' +
               '<button class="prod-add-btn">' + (prod.isCombo ? 'Собрать' : 'Выбрать') + '</button>' +
             '</div>' +
           '</div>';
@@ -368,7 +362,6 @@ window.Kiosk.catalog = {
     }
     applyScene(0);
 
-    // 60 FPS canvas-анимация углей и света
     var canvas = document.getElementById('strip-canvas');
     if (canvas) {
       var ctx = canvas.getContext('2d');

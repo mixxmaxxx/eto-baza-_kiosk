@@ -136,9 +136,9 @@ window.KioskData.PRODUCTS = [
     tags: ['hit', 'new', 'nopork'], badges: [{ text: 'ХИТ', type: 'hit' }, { text: 'НОВИНКА', type: 'new' }],
     modGroupKey: 'shaurma', removable: ['Свежий лук', 'Помидоры', 'Огурцы марин.', 'Капуста пекинская', 'Укроп'],
     sizes: [
-      { key: 'L', label: 'L · Овал', weight: '380 г', kcal: '510 ккал', price: 299, scale: 0.84, img: 'assets/img/shaurma-mushroom-l.png' },
-      { key: 'XL', label: 'XL · База', weight: '490 г', kcal: '680 ккал', price: 349, scale: 1.00, img: 'assets/img/shaurma-mushroom-xl.png' },
-      { key: 'XXL', label: 'XXL · Гигант', weight: '550 г', kcal: '790 ккал', price: 399, scale: 1.15, img: 'assets/img/shaurma-mushroom-xxl.png' }
+      { key: 'L', label: 'L · Овал', weight: '380 г', kcal: '510 ккал', price: 299, oldPrice: 349, scale: 0.84, img: 'assets/img/shaurma-mushroom-l.png' },
+      { key: 'XL', label: 'XL · База', weight: '490 г', kcal: '680 ккал', price: 349, oldPrice: 399, scale: 1.00, img: 'assets/img/shaurma-mushroom-xl.png' },
+      { key: 'XXL', label: 'XXL · Гигант', weight: '550 г', kcal: '790 ккал', price: 399, oldPrice: 459, scale: 1.15, img: 'assets/img/shaurma-mushroom-xxl.png' }
     ], defaultSize: 'XL', svgType: 'shaurma'
   },
 
@@ -149,9 +149,9 @@ window.KioskData.PRODUCTS = [
     tags: ['new', 'hit'], badges: [{ text: 'НОВИНКА', type: 'new' }],
     modGroupKey: 'shaurma', removable: ['Маринованный лук', 'Помидоры', 'Капуста', 'Зелень'],
     sizes: [
-      { key: 'L', label: 'L · Овал', weight: '370 г', kcal: '560 ккал', price: 319, scale: 0.84, img: 'assets/img/shaurma-pork-l.png' },
-      { key: 'XL', label: 'XL · База', weight: '480 г', kcal: '720 ккал', price: 369, scale: 1.00, img: 'assets/img/shaurma-pork-xl.png' },
-      { key: 'XXL', label: 'XXL · Гигант', weight: '550 г', kcal: '840 ккал', price: 429, scale: 1.15, img: 'assets/img/shaurma-pork-xxl.png' }
+      { key: 'L', label: 'L · Овал', weight: '370 г', kcal: '560 ккал', price: 319, oldPrice: 359, scale: 0.84, img: 'assets/img/shaurma-pork-l.png' },
+      { key: 'XL', label: 'XL · База', weight: '480 г', kcal: '720 ккал', price: 369, oldPrice: 419, scale: 1.00, img: 'assets/img/shaurma-pork-xl.png' },
+      { key: 'XXL', label: 'XXL · Гигант', weight: '550 г', kcal: '840 ккал', price: 429, oldPrice: 479, scale: 1.15, img: 'assets/img/shaurma-pork-xxl.png' }
     ], defaultSize: 'XL', svgType: 'shaurma'
   },
   {
@@ -214,7 +214,7 @@ window.KioskData.PRODUCTS = [
     tags: ['deal', 'nopork'], badges: [{ text: 'ВЫГОДНО', type: 'deal' }],
     modGroupKey: 'burger', removable: ['Томат', 'Салат айсберг'],
     sizes: [
-      { key: 'STD', label: 'Стандарт', weight: '230 г', kcal: '480 ккал', price: 249, scale: 1.00, img: '' }
+      { key: 'STD', label: 'Стандарт', weight: '230 г', kcal: '480 ккал', price: 249, oldPrice: 299, scale: 1.00, img: '' }
     ], defaultSize: 'STD', svgType: 'burger'
   },
 
@@ -251,19 +251,19 @@ window.KioskData.PRODUCTS = [
     ], defaultSize: '30', svgType: 'pizza'
   },
 
-  // 5. КОМБО-НАБОРЫ (Открывают экран Комбо-конструктора)
+  // 5. КОМБО-НАБОРЫ
   {
     id: 'combo-baza', category: 'combo', name: 'Комбо «Это База»', isCombo: true,
     desc: 'Шаурма или Smash-бургер + Картофель фри + Напиток 0.4 л со скидкой 25%',
     tags: ['deal', 'hit', 'nopork'], badges: [{ text: 'КОНСТРУКТОР', type: 'deal' }],
-    sizes: [{ key: 'STD', label: 'Набор', weight: '780 г', kcal: '1050 ккал', price: 499, scale: 1.0 }],
+    sizes: [{ key: 'STD', label: 'Набор', weight: '780 г', kcal: '1050 ккал', price: 499, oldPrice: 660, scale: 1.0 }],
     defaultSize: 'STD', svgType: 'combo'
   },
   {
     id: 'combo-duo', category: 'combo', name: 'Комбо на двоих', isCombo: true,
     desc: 'Две шаурмы XL на выбор + большой картофель фри + два напитка 0.4 л',
     tags: ['deal', 'nopork'], badges: [{ text: 'ВЫГОДА −30%', type: 'deal' }],
-    sizes: [{ key: 'STD', label: 'Набор ×2', weight: '1350 г', kcal: '1890 ккал', price: 899, scale: 1.0 }],
+    sizes: [{ key: 'STD', label: 'Набор ×2', weight: '1350 г', kcal: '1890 ккал', price: 899, oldPrice: 1280, scale: 1.0 }],
     defaultSize: 'STD', svgType: 'combo'
   },
 
@@ -273,7 +273,7 @@ window.KioskData.PRODUCTS = [
     desc: 'Курица гриль с жареными шампиньонами, рис, сливочно-грибной соус и свежий салат',
     tags: ['new', 'deal', 'nopork'], badges: [{ text: 'ЛАНЧ', type: 'deal' }],
     modGroupKey: 'shaurma', removable: ['Кунжут', 'Зелёный лук'],
-    sizes: [{ key: 'STD', label: '420 г', weight: '420 г', kcal: '590 ккал', price: 349, scale: 1.0 }],
+    sizes: [{ key: 'STD', label: '420 г', weight: '420 г', kcal: '590 ккал', price: 349, oldPrice: 419, scale: 1.0 }],
     defaultSize: 'STD', svgType: 'bento'
   },
   {
@@ -281,7 +281,7 @@ window.KioskData.PRODUCTS = [
     desc: 'Сочное филе в соусе терияки, отварной рис, огурцы, кунжут и фирменный соус',
     tags: ['deal', 'nopork'], badges: [{ text: 'ЛАНЧ', type: 'deal' }],
     modGroupKey: 'shaurma', removable: ['Кунжут', 'Огурцы'],
-    sizes: [{ key: 'STD', label: '410 г', weight: '410 г', kcal: '560 ккал', price: 329, scale: 1.0 }],
+    sizes: [{ key: 'STD', label: '410 г', weight: '410 г', kcal: '560 ккал', price: 329, oldPrice: 389, scale: 1.0 }],
     defaultSize: 'STD', svgType: 'bento'
   },
 
@@ -290,7 +290,7 @@ window.KioskData.PRODUCTS = [
     id: 'hotdog-french', category: 'rolls', name: 'Французский хот-дог',
     desc: 'Хрустящая булочка, сочная сосиска гриль, горчица и кетчуп',
     tags: ['deal'], badges: [], modGroupKey: 'shaurma', removable: ['Горчица', 'Кетчуп'],
-    sizes: [{ key: 'STD', label: 'Стандарт', weight: '190 г', kcal: '410 ккал', price: 199, scale: 1.0 }],
+    sizes: [{ key: 'STD', label: 'Стандарт', weight: '190 г', kcal: '410 ккал', price: 199, oldPrice: 239, scale: 1.0 }],
     defaultSize: 'STD', svgType: 'shaurma'
   },
   {

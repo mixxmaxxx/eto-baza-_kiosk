@@ -1,21 +1,27 @@
-#screen-combo { background: var(--bg-soft); }
-.combo-header { padding: 28px 36px 22px; background: #fff; border-bottom: 1.5px solid var(--border); display: flex; flex-direction: column; gap: 18px; flex-shrink: 0; }
-.combo-top { display: flex; align-items: center; gap: 18px; }
-.combo-back { height: 58px; padding: 0 22px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--bg-soft); font-size: 20px; font-weight: 800; cursor: pointer; }
-.combo-title-wrap { flex: 1; }
-.combo-title-wrap h2 { font-size: 34px; font-weight: 900; }
-.combo-title-wrap p { font-size: 19px; font-weight: 700; color: var(--success); margin-top: 3px; }
-.combo-badge { height: 42px; padding: 0 18px; border-radius: 12px; background: var(--success); color: #fff; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; }
-.combo-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.cslot-card { padding: 14px; border-radius: 22px; background: var(--bg-soft); border: 3px solid transparent; display: flex; align-items: center; gap: 12px; cursor: pointer; }
-.cslot-card.active { background: var(--coral-tint); border-color: var(--coral); }
-.cslot-ico { width: 62px; height: 62px; border-radius: 16px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 34px; flex-shrink: 0; }
-.cslot-lbl { font-size: 14px; font-weight: 800; color: var(--text-sec); }
-.cslot-val { font-size: 18px; font-weight: 900; margin-top: 2px; }
-.combo-body { flex: 1; overflow-y: auto; padding: 26px 36px 170px; }
-.combo-step-title { font-size: 28px; font-weight: 900; margin-bottom: 18px; }
-.combo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.combo-dock { position: absolute; left: 0; right: 0; bottom: 0; height: 148px; background: #fff; border-top: 1.5px solid var(--border); padding: 0 36px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.combo-price { font-size: 42px; font-weight: 900; line-height: 1; }
-.combo-save { font-size: 18px; font-weight: 700; color: var(--success); margin-top: 4px; }
-.btn-add-combo { flex: 1; height: 90px; border-radius: 24px; border: none; background: var(--coral); color: #fff; font-size: 28px; font-weight: 900; cursor: pointer; }
+.combo-screen { background: var(--bg); }
+.combo-header {
+  background: var(--dark); color: #fff; padding: 36px 36px 30px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-shrink: 0;
+}
+.combo-header h1 { margin: 8px 0 6px; font-size: 42px; font-weight: 900; }
+.combo-header p { margin: 0; font-size: 21px; color: #D1D5DB; }
+.combo-save-pill { display: inline-block; background: var(--green); color: #fff; padding: 6px 16px; border-radius: 99px; font-size: 17px; font-weight: 800; }
+.combo-body { flex: 1; padding: 28px 36px 40px; display: flex; flex-direction: column; gap: 26px; }
+.combo-slot { background: #fff; border-radius: 30px; padding: 24px 28px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+.combo-slot-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.combo-slot-title { font-size: 26px; font-weight: 900; display: flex; align-items: center; gap: 12px; }
+.combo-slot-num { width: 38px; height: 38px; border-radius: 12px; background: var(--coral-soft); color: var(--coral-dark); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; }
+.combo-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.combo-opt {
+  border: 2px solid var(--line); border-radius: 22px; padding: 18px 16px; background: #F9FAFB;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; transition: all 0.15s;
+}
+.combo-opt.selected { border-color: var(--coral); background: var(--coral-soft); box-shadow: 0 8px 20px rgba(235,122,103,0.18); }
+.combo-opt-ico { font-size: 48px; }
+.combo-opt-name { font-size: 20px; font-weight: 800; line-height: 1.2; }
+.combo-opt-extra { font-size: 18px; font-weight: 800; color: var(--green); }
+.combo-opt-extra.paid { color: var(--coral-dark); }
+.combo-footer {
+  background: #fff; border-top: 1px solid var(--line); padding: 24px 36px 32px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-shrink: 0;
+}

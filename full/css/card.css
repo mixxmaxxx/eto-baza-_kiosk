@@ -4,8 +4,7 @@
    ========================================================= */
 
 .card-screen {
-  position: absolute;
-  inset: 0;
+  position: relative;
   background: #101114;
   color: #FFFFFF;
   --glass-bg: rgba(20, 21, 26, var(--sheet-alpha, 0.74));
@@ -31,8 +30,7 @@
   --dock-border: rgba(24, 24, 27, 0.08);
 }
 
-/* СЛОЙ 1: Полновысотная атмосферная фото-сцена (1080x1920)
-   Благодаря ей сквозь матовое стекло преломляется цвет, а не плоский фон */
+/* СЛОЙ 1: Полновысотная атмосферная фото-сцена (1080x1920) */
 .card-photo-stage {
   position: absolute;
   inset: 0;
@@ -59,7 +57,6 @@
   outline-offset: -12px;
 }
 
-/* Верхняя фото-витрина */
 .card-photo-hero {
   position: absolute;
   top: 0;
@@ -215,7 +212,7 @@
   overflow: hidden;
 }
 
-/* Закреплённая шапка шторки (название + парящие размеры + гибрид допов) */
+/* Закреплённая шапка шторки */
 .sheet-sticky-head {
   padding: 20px 32px 16px;
   border-bottom: 1px solid var(--glass-tile-border);
@@ -263,7 +260,7 @@
   white-space: nowrap;
 }
 
-/* ПАРЯЩИЕ ВИЗУАЛЬНЫЕ КАРТОЧКИ РАЗМЕРОВ (вместо рычажков) */
+/* ПАРЯЩИЕ ВИЗУАЛЬНЫЕ КАРТОЧКИ РАЗМЕРОВ */
 .size-cards-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -579,7 +576,7 @@
   color: #FFFFFF;
 }
 
-/* АЛЬФА-МОДИФИКАТОРЫ (парящие вырезы на стекле, без белых квадратов) */
+/* АЛЬФА-МОДИФИКАТОРЫ */
 .mod-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

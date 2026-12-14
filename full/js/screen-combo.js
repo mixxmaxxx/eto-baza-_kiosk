@@ -99,7 +99,7 @@ window.Kiosk.combo = {
     var extraSum = unitPrice - this._basePrice;
 
     var slotsHtml = slots.map(function(slot, idx) {
-      var cleanTitle = slot.title.replace(/^\\d+\\.\\s*/, '');
+      var cleanTitle = slot.title.replace(/^\d+\.\s*/, '');
       var chosenId = self._selected[slot.id];
       var optsHtml = slot.options.map(function(opt) {
         var isSel = opt.id === chosenId;
