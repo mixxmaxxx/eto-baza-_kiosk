@@ -1,43 +1,255 @@
 window.Kiosk = window.Kiosk || {};
+
 window.Kiosk.queue = {
-  init: function () {
-    const self = this;
-    document.getElementById('btn-queue-back').addEventListener('click', function () { window.Kiosk.router.go('cart'); });
-    document.querySelectorAll('.pay-method-btn').forEach(function (b) { b.addEventListener('click', function () { self.open('done'); }); });
-    document.getElementById('btn-open-tracker').addEventListener('click', function () { self.open('mobile'); });
-    document.getElementById('btn-new-order').addEventListener('click', function () { window.Kiosk.state.cart = []; window.Kiosk.router.go('idle'); });
-    document.getElementById('btn-tracker-exit').addEventListener('click', function () { window.Kiosk.router.go('catalog'); });
-    document.querySelectorAll('.sim-btn[data-st]').forEach(function (b) {
-      b.addEventListener('click', function () { window.Kiosk.state.queueStage = b.dataset.st; self.renderTracker(); });
-    });
+  _mode: 'pay',        // 'pay' | 'processing' | 'tracker'
+  _queueNumber: 'A47',
+  _statusIdx: 0,       // 0: Принят, 1: Готовится, 2: Готов к выдаче
+  _payMethod: 'Карта / NFC',
+  _amount: 0,
+  _simTimer: null,
+
+  init: function() {
+    // Проверяем параметр ?queue=A47 в URL (мобильный трекер очереди)
+    var params = new URLSearchParams(window.location.search);
+    var qParam = params.get('queue');
+    if (qParam) {
+      this._queueNumber = qParam.toUpperCase();
+      this._mode = 'tracker';
+      this._statusIdx = 1;
+    }
+    this.render();
   },
-  buildQR: function () {
-    const p = ['111111101011001111111','100000100100101000001','101110101110101011101','101110100011001011101','101110101010101011101','100000100101001000001','111111101010101111111','000000001100100000000','101101110011011010110','010010001100100101001','110110110111011011010','001001001000100100101','101110110101110110110','000000001010001001001','111111100110110110101','100000101001001001010','101110101110110111011','101110100011001000100','101110101100110110111','100000100110001010001','111111101001110101101'];
-    let r = ''; for (let i = 0; i < p.length; i++) for (let j = 0; j < p[i].length; j++) if (p[i][j] === '1') r += '<rect x="' + (j * 10) + '" y="' + (i * 10) + '" width="10" height="10" rx="1.8" fill="#1A1A1E"/>';
-    return '<svg viewBox="0 0 210 210" fill="none">' + r + '<rect x="82" y="82" width="46" height="46" rx="10" fill="#fff"/><circle cx="105" cy="105" r="14" fill="#EB7A67"/></svg>';
+
+  open: function(step) {
+    var st = window.Kiosk.state || {};
+    if (step === 'mobile') {
+      this._mode = 'tracker';
+      this._queueNumber = st.queueNum || this._queueNumber || this.generateQueueNumber();
+      if (this._statusIdx < 1) this._statusIdx = 1;
+      this.render();
+      this.startStatusSimulation();
+      return;
+    }
+    if (this._mode === 'tracker') {
+      this.render();
+      this.startStatusSimulation();
+      return;
+    }
+    if (this._mode !== 'pay' || !this._amount) {
+      this.openPayment(this.calcFallbackAmount());
+      return;
+    }
+    this.render();
   },
-  open: function (step) {
-    const s = step || 'pay';
-    document.getElementById('queue-pay-step').classList.toggle('active', s === 'pay');
-    document.getElementById('queue-done-step').classList.toggle('active', s === 'done');
-    document.getElementById('queue-mobile-step').classList.toggle('active', s === 'mobile');
-    document.getElementById('queue-pay-sum').textContent = 'К оплате: ' + window.Kiosk.getCartStats().total + ' ₽';
-    document.getElementById('queue-big-num').textContent = window.Kiosk.state.queueNum;
-    document.getElementById('qr-svg-box').innerHTML = this.buildQR();
-    if (s === 'mobile') this.renderTracker();
+
+  openPayment: function(amount) {
+    clearInterval(this._simTimer);
+    this._amount = typeof amount === 'number' ? amount : this.calcFallbackAmount();
+    this._mode = 'pay';
+    this._statusIdx = 0;
+    this.render();
   },
-  renderTracker: function () {
-    const st = window.Kiosk.state.queueStage, num = window.Kiosk.state.queueNum;
-    const hero = document.getElementById('pm-hero'); hero.classList.toggle('ready', st === 'ready');
-    document.getElementById('pm-num').textContent = num;
-    document.getElementById('pm-pill').textContent = st === 'accepted' ? 'Заказ принят кухней' : (st === 'cooking' ? 'Готовится на кухне' : 'Готов к выдаче!');
-    document.getElementById('pm-eta').textContent = st === 'ready' ? ('Подойдите к выдаче и назовите ' + num) : (st === 'cooking' ? 'Осталось ~2–3 мин' : 'Примерное время: ~5–7 мин');
-    const map = { accepted: 0, cooking: 1, ready: 2 }, cur = map[st] || 0;
-    document.querySelectorAll('#pm-steps .pm-step').forEach(function (el) {
-      const idx = map[el.dataset.step]; el.classList.toggle('done', idx < cur); el.classList.toggle('active', idx === cur);
-    });
-    document.querySelectorAll('.sim-btn[data-st]').forEach(function (b) { b.classList.toggle('active', b.dataset.st === st); });
-    const list = ['A44', 'A45', 'A46']; if (st === 'ready') list.push(num);
-    document.getElementById('pm-chips').innerHTML = list.map(function (x) { return '<span class="pm-chip' + (x === num ? ' mine' : '') + '">' + x + '</span>'; }).join('');
+
+  openTracker: function(queueNum) {
+    clearInterval(this._simTimer);
+    this._queueNumber = queueNum || this.generateQueueNumber();
+    this._mode = 'tracker';
+    this._statusIdx = 0;
+    this.render();
+    this.startStatusSimulation();
+  },
+
+  calcFallbackAmount: function() {
+    var st = window.Kiosk.state || {};
+    if (typeof st.lastOrderTotal === 'number' && st.lastOrderTotal > 0) return st.lastOrderTotal;
+    if (window.Kiosk.cart && window.Kiosk.cart.calcTotals) {
+      var t = window.Kiosk.cart.calcTotals();
+      if (t.finalTotal > 0) return t.finalTotal;
+    }
+    return 499;
+  },
+
+  generateQueueNumber: function() {
+    var num = 40 + Math.floor(Math.random() * 55);
+    return 'A' + num;
+  },
+
+  buildQRSVG: function(label) {
+    // Чёткий стилизованный QR-код (детерминированная матрица 11x11)
+    var cells = '';
+    var size = 11;
+    var seed = 0;
+    for (var s = 0; s < label.length; s++) seed += label.charCodeAt(s) * (s + 3);
+
+    function isFinder(r, c) {
+      return (r < 3 && c < 3) || (r < 3 && c >= size - 3) || (r >= size - 3 && c < 3);
+    }
+
+    for (var r = 0; r < size; r++) {
+      for (var c = 0; c < size; c++) {
+        var on = false;
+        if (isFinder(r, c)) {
+          on = (r === 0 || r === 2 || c === 0 || c === 2 || r === size - 1 || r === size - 3 || c === size - 1 || c === size - 3 || (r === 1 && c === 1) || (r === 1 && c === size - 2) || (r === size - 2 && c === 1));
+        } else {
+          on = ((r * 17 + c * 31 + seed) % 5) < 2;
+        }
+        if (on) {
+          cells += '<rect x="' + (c * 20) + '" y="' + (r * 20) + '" width="18" height="18" rx="3" fill="#18181B"/>';
+        }
+      }
+    }
+    return '<svg viewBox="0 0 220 220" width="240" height="240" xmlns="http://www.w3.org/2000/svg">' + cells + '</svg>';
+  },
+
+  startStatusSimulation: function() {
+    var self = this;
+    clearInterval(this._simTimer);
+    this._simTimer = setInterval(function() {
+      if (self._mode !== 'tracker') {
+        clearInterval(self._simTimer);
+        return;
+      }
+      if (self._statusIdx < 2) {
+        self._statusIdx++;
+        self.render();
+      } else {
+        clearInterval(self._simTimer);
+      }
+    }, 3500);
+  },
+
+  render: function() {
+    var root = document.getElementById('screen-queue');
+    if (!root) return;
+
+    root.classList.add('queue-screen');
+    var st = window.Kiosk.state || {};
+    var orderTypeLabel = st.orderType === 'takeaway' ? '🛍 С собой' : '🍽 В зале';
+
+    if (this._mode === 'pay') {
+      var amt = this._amount || this.calcFallbackAmount();
+      root.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<div style="font-size:32px; font-weight:900;">это <span style="color:var(--coral);">база</span></div>' +
+          '<button class="card-back-btn" id="q-back-cart" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.2);">← Вернуться в корзину</button>' +
+        '</div>' +
+
+        '<div class="pay-card">' +
+          '<div style="display:inline-block; background:rgba(235,122,103,0.2); color:#FCA5A5; padding:10px 24px; border-radius:99px; font-size:21px; font-weight:800; margin-bottom:20px;">' + orderTypeLabel + '</div>' +
+          '<div style="font-size:26px; color:#9CA3AF; font-weight:700;">К оплате</div>' +
+          '<div style="font-size:84px; font-weight:900; margin:8px 0 26px;">' + amt + ' ₽</div>' +
+          '<div style="font-size:24px; color:#D1D5DB; margin-bottom:16px;">Выберите способ оплаты</div>' +
+          '<div class="pay-methods">' +
+            '<button class="pay-method-btn" data-pay="Карта / NFC"><span style="font-size:54px;">💳</span><span>Картой / NFC</span></button>' +
+            '<button class="pay-method-btn" data-pay="СБП по QR"><span style="font-size:54px;">📱</span><span>СБП по QR</span></button>' +
+          '</div>' +
+          '<button class="pay-method-btn" data-pay="Наличные на кассе" style="width:100%; flex-direction:row; justify-content:center; padding:24px; font-size:24px;">' +
+            '<span>💵</span><span>Оплатить на кассе</span>' +
+          '</button>' +
+        '</div>' +
+
+        '<div style="text-align:center; font-size:20px; color:#9CA3AF;">После оплаты заказ сразу уйдёт на кухню iikoKDS и появится номер очереди</div>';
+    } else if (this._mode === 'processing') {
+      root.innerHTML =
+        '<div></div>' +
+        '<div class="pay-card">' +
+          '<div style="font-size:72px; margin-bottom:18px;">⏳</div>' +
+          '<div style="font-size:38px; font-weight:900; margin-bottom:12px;">Оплата: ' + this._payMethod + '</div>' +
+          '<div style="font-size:24px; color:#9CA3AF;">Приложите карту к терминалу... Отправляем заказ в Айко</div>' +
+        '</div>' +
+        '<div></div>';
+    } else {
+      var steps = [
+        { icon: '🧾', title: 'Принят' },
+        { icon: '🔥', title: 'Готовится' },
+        { icon: '✅', title: 'Готов к выдаче' }
+      ];
+      var self = this;
+      var stepsHtml = steps.map(function(s, i) {
+        var cls = i < self._statusIdx ? 'done' : (i === self._statusIdx ? 'active' : '');
+        return (
+          '<div class="status-step ' + cls + '" data-sim-step="' + i + '" style="cursor:pointer;">' +
+            '<div style="font-size:40px;">' + s.icon + '</div>' +
+            '<strong>' + s.title + '</strong>' +
+          '</div>'
+        );
+      }).join('');
+
+      var trackerUrl = '?queue=' + encodeURIComponent(this._queueNumber);
+
+      root.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<div style="font-size:32px; font-weight:900;">это <span style="color:var(--coral);">база</span> · Очередь</div>' +
+          '<div style="font-size:20px; color:#9CA3AF; font-weight:700;">' + orderTypeLabel + ' · ' + this._payMethod + '</div>' +
+        '</div>' +
+
+        '<div class="pay-card">' +
+          '<div style="font-size:24px; color:#9CA3AF; font-weight:700; text-transform:uppercase; letter-spacing:1.2px;">Ваш номер очереди</div>' +
+          '<div class="order-num-big">' + this._queueNumber + '</div>' +
+          '<div style="font-size:21px; color:#D1D5DB;">На табло выдачи отображается именно номер очереди</div>' +
+
+          '<div class="status-steps">' + stepsHtml + '</div>' +
+
+          '<div class="qr-box">' + this.buildQRSVG(this._queueNumber) + '</div>' +
+          '<div style="font-size:22px; font-weight:800; margin-bottom:6px;">Отсканируйте QR-код смартфоном</div>' +
+          '<div style="font-size:18px; color:#9CA3AF;">Откроется мобильный трекер статуса: <code style="color:#93C5FD;">' + trackerUrl + '</code></div>' +
+        '</div>' +
+
+        '<div style="display:flex; gap:18px;">' +
+          '<button class="add-to-cart-btn" id="q-new-order-btn" style="justify-content:center;">Новый заказ</button>' +
+        '</div>';
+    }
+
+    this.bindEvents(root);
+  },
+
+  bindEvents: function(root) {
+    var self = this;
+
+    var backBtn = root.querySelector('#q-back-cart');
+    if (backBtn) {
+      backBtn.addEventListener('click', function() {
+        window.Kiosk.router.go('cart');
+      });
+    }
+
+    var payBtns = root.querySelectorAll('[data-pay]');
+    for (var i = 0; i < payBtns.length; i++) {
+      payBtns[i].addEventListener('click', function() {
+        self._payMethod = this.getAttribute('data-pay');
+        self._mode = 'processing';
+        self.render();
+
+        setTimeout(function() {
+          // Очищаем корзину после успешной оплаты
+          if (window.Kiosk.state) {
+            window.Kiosk.state.cart = [];
+            window.Kiosk.state.promoCode = '';
+            if (window.Kiosk.state.loyalty) window.Kiosk.state.loyalty.useBonuses = false;
+          }
+          if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
+          self.openTracker(self.generateQueueNumber());
+        }, 1200);
+      });
+    }
+
+    // Ручное переключение шага статуса для демонстрации разработчикам
+    var stepEls = root.querySelectorAll('[data-sim-step]');
+    for (var s = 0; s < stepEls.length; s++) {
+      stepEls[s].addEventListener('click', function() {
+        clearInterval(self._simTimer);
+        self._statusIdx = parseInt(this.getAttribute('data-sim-step'), 10);
+        self.render();
+      });
+    }
+
+    var newBtn = root.querySelector('#q-new-order-btn');
+    if (newBtn) {
+      newBtn.addEventListener('click', function() {
+        clearInterval(self._simTimer);
+        self._mode = 'pay';
+        window.Kiosk.router.go('idle');
+      });
+    }
   }
 };
