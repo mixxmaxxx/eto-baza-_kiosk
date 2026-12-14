@@ -4,8 +4,8 @@ window.Kiosk.idle = {
   _idx: 0,
   _progress: 0,
   _timer: null,
-  _frostEnabled: true,
-  _frostTimer: null,
+  _seasonTheme: 'newyear', // 'newyear' | 'frost' | 'autumn' | 'off'
+  _meltTimer: null,
   _dragStartX: null,
 
   getSlides: function() {
@@ -57,9 +57,88 @@ window.Kiosk.idle = {
 
     this.buildDOM(root);
     this.drawFrostCrystals();
+    this.applySeasonTheme(this._seasonTheme);
     this.bindEvents(root);
     this.goToSlide(0);
     this.startAutoPlay();
+  },
+
+  buildNewYearSVG: function() {
+    return (
+      '<svg class="ny-decor-svg" viewBox="0 0 1080 360" xmlns="http://www.w3.org/2000/svg">' +
+        '<!-- Тонкая гирлянда по самому верху -->' +
+        '<path d="M0 18 Q270 76 540 24 T1080 20" fill="none" stroke="rgba(253,224,71,0.38)" stroke-width="2.5"/>' +
+        '<circle class="ny-light-1" cx="95" cy="36" r="5" fill="#FDE047"/>' +
+        '<circle class="ny-light-2" cx="215" cy="50" r="4.5" fill="#FB923C"/>' +
+        '<circle class="ny-light-3" cx="350" cy="48" r="5" fill="#FDE047"/>' +
+        '<circle class="ny-light-1" cx="470" cy="34" r="4.5" fill="#FCA5A5"/>' +
+        '<circle class="ny-light-2" cx="620" cy="36" r="5" fill="#FDE047"/>' +
+        '<circle class="ny-light-3" cx="760" cy="52" r="4.5" fill="#FB923C"/>' +
+        '<circle class="ny-light-1" cx="910" cy="46" r="5" fill="#FDE047"/>' +
+        '<circle class="ny-light-2" cx="1010" cy="32" r="4.5" fill="#FCA5A5"/>' +
+
+        '<!-- Аккуратные хвойные веточки в левом и правом верхних углах -->' +
+        '<g opacity="0.72">' +
+          '<path d="M-10 0 Q55 32 125 22 Q70 55 15 72 Z" fill="#14532D"/>' +
+          '<path d="M-10 18 Q42 54 96 64 Q44 86 0 112 Z" fill="#166534"/>' +
+          '<path d="M1090 0 Q1025 32 955 22 Q1010 55 1065 72 Z" fill="#14532D"/>' +
+          '<path d="M1090 18 Q1038 54 984 64 Q1036 86 1080 112 Z" fill="#166534"/>' +
+        '</g>' +
+
+        '<!-- Игрушка 1 (слева, коралловый шар) -->' +
+        '<g class="ny-toy-a">' +
+          '<line x1="138" y1="0" x2="138" y2="112" stroke="rgba(253,224,71,0.65)" stroke-width="2"/>' +
+          '<rect x="131" y="108" width="14" height="9" rx="3" fill="#F59E0B"/>' +
+          '<circle cx="138" cy="144" r="28" fill="#EB7A67"/>' +
+          '<circle cx="129" cy="134" r="8" fill="rgba(255,255,255,0.34)"/>' +
+          '<path d="M114 148 Q138 158 162 148" fill="none" stroke="rgba(253,224,71,0.75)" stroke-width="2.5"/>' +
+        '</g>' +
+
+        '<!-- Игрушка 2 (золотой шарик, выше) -->' +
+        '<g class="ny-toy-b">' +
+          '<line x1="258" y1="0" x2="258" y2="76" stroke="rgba(253,224,71,0.55)" stroke-width="1.8"/>' +
+          '<rect x="252" y="72" width="12" height="8" rx="2.5" fill="#FDE047"/>' +
+          '<circle cx="258" cy="100" r="21" fill="#F59E0B"/>' +
+          '<circle cx="251" cy="93" r="6" fill="rgba(255,255,255,0.38)"/>' +
+        '</g>' +
+
+        '<!-- Игрушка 3 (золотая звезда ближе к центру-праву) -->' +
+        '<g class="ny-toy-a">' +
+          '<line x1="790" y1="0" x2="790" y2="78" stroke="rgba(253,224,71,0.55)" stroke-width="1.8"/>' +
+          '<polygon points="790,76 797,92 814,94 801,105 805,122 790,113 775,122 779,105 766,94 783,92" fill="#FDE047" opacity="0.9"/>' +
+        '</g>' +
+
+        '<!-- Игрушка 4 (справа, изумрудный шар) -->' +
+        '<g class="ny-toy-b">' +
+          '<line x1="948" y1="0" x2="948" y2="104" stroke="rgba(253,224,71,0.65)" stroke-width="2"/>' +
+          '<rect x="941" y="100" width="14" height="9" rx="3" fill="#F59E0B"/>' +
+          '<circle cx="948" cy="134" r="26" fill="#16A34A"/>' +
+          '<circle cx="940" cy="125" r="7.5" fill="rgba(255,255,255,0.34)"/>' +
+          '<path d="M925 137 Q948 146 971 137" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>' +
+        '</g>' +
+      '</svg>'
+    );
+  },
+
+  buildAutumnSVG: function() {
+    return (
+      '<svg class="autumn-decor-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">' +
+        '<g class="autumn-leaf-a" transform="translate(36, 26) rotate(-18)">' +
+          '<path d="M32 0 C48 22, 62 34, 48 54 C38 68, 22 68, 12 54 C2 34, 16 22, 32 0 Z" fill="#EA580C" opacity="0.72"/>' +
+          '<line x1="32" y1="12" x2="32" y2="72" stroke="#FDBA74" stroke-width="2" opacity="0.7"/>' +
+        '</g>' +
+        '<g class="autumn-leaf-b" transform="translate(970, 30) rotate(24)">' +
+          '<path d="M28 0 C42 20, 54 30, 42 48 C34 60, 20 60, 12 48 C2 30, 14 20, 28 0 Z" fill="#F59E0B" opacity="0.72"/>' +
+          '<line x1="28" y1="10" x2="28" y2="62" stroke="#FEF08A" stroke-width="2" opacity="0.7"/>' +
+        '</g>' +
+        '<g class="autumn-leaf-b" transform="translate(26, 1810) rotate(32)">' +
+          '<path d="M26 0 C40 18, 50 28, 38 44 C30 56, 18 56, 10 44 C0 28, 12 18, 26 0 Z" fill="#D97706" opacity="0.65"/>' +
+        '</g>' +
+        '<g class="autumn-leaf-a" transform="translate(995, 1818) rotate(-28)">' +
+          '<path d="M26 0 C40 18, 50 28, 38 44 C30 56, 18 56, 10 44 C0 28, 12 18, 26 0 Z" fill="#EB7A67" opacity="0.68"/>' +
+        '</g>' +
+      '</svg>'
+    );
   },
 
   buildDOM: function(root) {
@@ -112,14 +191,35 @@ window.Kiosk.idle = {
           '<span>Сделать заказ</span><span>→</span>' +
         '</button>' +
       '</div>' +
-      '<button class="frost-toggle-btn" id="frost-toggle-btn">❄️ Иней: ВКЛ</button>' +
-      '<div class="frost-layer" id="frost-layer">' +
-        '<div class="frost-vignette"></div>' +
-        '<canvas id="frost-canvas" width="1080" height="1920"></canvas>' +
+
+      '<!-- Переключатель сезонных тем -->' +
+      '<div class="season-switcher" id="season-switcher">' +
+        '<button class="season-pill" data-season="newyear">🎄 Игрушки</button>' +
+        '<button class="season-pill" data-season="frost">❄️ Иней</button>' +
+        '<button class="season-pill" data-season="autumn">🍂 Осень</button>' +
+        '<button class="season-pill" data-season="off">Выкл</button>' +
+      '</div>' +
+
+      '<!-- Слой 1: Аккуратный «дышащий» иней по краям -->' +
+      '<div class="season-overlay hidden-theme" id="season-layer-frost">' +
+        '<div class="frost-inner">' +
+          '<div class="frost-vignette"></div>' +
+          '<canvas id="frost-canvas" width="1080" height="1920"></canvas>' +
+        '</div>' +
+      '</div>' +
+
+      '<!-- Слой 2: Новогодние игрушки и гирлянда -->' +
+      '<div class="season-overlay hidden-theme" id="season-layer-newyear">' +
+        this.buildNewYearSVG() +
+      '</div>' +
+
+      '<!-- Слой 3: Осенние листья по углам -->' +
+      '<div class="season-overlay hidden-theme" id="season-layer-autumn">' +
+        this.buildAutumnSVG() +
       '</div>';
   },
 
-  // Усиленная «паутинка» ледяных кристаллов — хорошо видна даже при масштабе 40-50%
+  // Аккуратный тонкий иней строго по самой кромке экрана (не закрывает контент)
   drawFrostCrystals: function() {
     var canvas = document.getElementById('frost-canvas');
     if (!canvas) return;
@@ -127,55 +227,71 @@ window.Kiosk.idle = {
     var W = 1080, H = 1920;
     ctx.clearRect(0, 0, W, H);
     ctx.lineCap = 'round';
-    ctx.shadowColor = 'rgba(186, 230, 253, 0.9)';
-    ctx.shadowBlur = 10;
+    ctx.shadowColor = 'rgba(191, 219, 254, 0.55)';
+    ctx.shadowBlur = 3;
 
     function drawBranch(x, y, len, angle, depth, alpha) {
-      if (depth <= 0 || len < 10) return;
+      if (depth <= 0 || len < 5) return;
       var x2 = x + Math.cos(angle) * len;
       var y2 = y + Math.sin(angle) * len;
 
-      ctx.strokeStyle = 'rgba(240, 249, 255, ' + alpha + ')';
-      ctx.lineWidth = Math.max(2.0, depth * 1.45);
+      ctx.strokeStyle = 'rgba(224, 242, 254, ' + alpha + ')';
+      ctx.lineWidth = Math.max(0.7, depth * 0.55);
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x2, y2);
       ctx.stroke();
 
-      drawBranch(x2, y2, len * 0.72, angle - 0.50, depth - 1, alpha * 0.84);
-      drawBranch(x2, y2, len * 0.72, angle + 0.50, depth - 1, alpha * 0.84);
-      if (depth >= 3) {
-        drawBranch(x2, y2, len * 0.58, angle + ((depth % 2 === 0 ? 1 : -1) * 0.16), depth - 2, alpha * 0.75);
-      }
+      drawBranch(x2, y2, len * 0.64, angle - 0.52, depth - 1, alpha * 0.78);
+      drawBranch(x2, y2, len * 0.64, angle + 0.52, depth - 1, alpha * 0.78);
     }
 
-    // Верхняя и нижняя кромки
-    for (var x = 25; x < W; x += 62) {
-      drawBranch(x, 0, 56 + (x % 38), Math.PI / 2 + ((x % 5) - 2) * 0.14, 4, 0.78);
-      drawBranch(x, H, 50 + (x % 34), -Math.PI / 2 + ((x % 5) - 2) * 0.14, 4, 0.72);
+    // Тонкая кайма по верхнему и нижнему краю (18–32 px)
+    for (var x = 24; x < W; x += 72) {
+      drawBranch(x, 0, 20 + (x % 14), Math.PI / 2 + ((x % 5) - 2) * 0.14, 3, 0.44);
+      drawBranch(x, H, 18 + (x % 12), -Math.PI / 2 + ((x % 5) - 2) * 0.14, 3, 0.38);
     }
-    // Левая и правая кромки
-    for (var y = 45; y < H; y += 78) {
-      drawBranch(0, y, 52 + (y % 34), ((y % 5) - 2) * 0.15, 4, 0.74);
-      drawBranch(W, y, 52 + (y % 34), Math.PI + ((y % 5) - 2) * 0.15, 4, 0.74);
+    // Тонкая кайма по левому и правому краю
+    for (var y = 60; y < H; y += 96) {
+      drawBranch(0, y, 18 + (y % 14), ((y % 5) - 2) * 0.15, 3, 0.40);
+      drawBranch(W, y, 18 + (y % 14), Math.PI + ((y % 5) - 2) * 0.15, 3, 0.40);
     }
-    // Выразительные морозные углы
-    drawBranch(0, 0, 128, Math.PI / 4, 5, 0.92);
-    drawBranch(W, 0, 128, (3 * Math.PI) / 4, 5, 0.92);
-    drawBranch(0, H, 118, -Math.PI / 4, 5, 0.88);
-    drawBranch(W, H, 118, -(3 * Math.PI) / 4, 5, 0.88);
+    // Аккуратные морозные уголки (до ~52 px)
+    drawBranch(0, 0, 52, Math.PI / 4, 4, 0.58);
+    drawBranch(W, 0, 52, (3 * Math.PI) / 4, 4, 0.58);
+    drawBranch(0, H, 46, -Math.PI / 4, 4, 0.52);
+    drawBranch(W, H, 46, -(3 * Math.PI) / 4, 4, 0.52);
   },
 
-  meltFrostTemporarily: function() {
-    if (!this._frostEnabled) return;
-    var layer = document.getElementById('frost-layer');
-    if (!layer) return;
+  applySeasonTheme: function(theme) {
+    this._seasonTheme = theme;
+    clearTimeout(this._meltTimer);
 
-    layer.classList.add('melted');
-    clearTimeout(this._frostTimer);
-    this._frostTimer = setTimeout(function() {
-      if (window.Kiosk.idle._frostEnabled) {
-        layer.classList.remove('melted');
+    var themes = ['frost', 'newyear', 'autumn'];
+    for (var i = 0; i < themes.length; i++) {
+      var el = document.getElementById('season-layer-' + themes[i]);
+      if (!el) continue;
+      el.classList.remove('melted');
+      el.classList.toggle('hidden-theme', themes[i] !== theme);
+    }
+
+    var pills = document.querySelectorAll('#season-switcher .season-pill');
+    for (var p = 0; p < pills.length; p++) {
+      pills[p].classList.toggle('active', pills[p].getAttribute('data-season') === theme);
+    }
+  },
+
+  meltSeasonTemporarily: function() {
+    if (this._seasonTheme === 'off') return;
+    var activeLayer = document.getElementById('season-layer-' + this._seasonTheme);
+    if (!activeLayer) return;
+
+    activeLayer.classList.add('melted');
+    clearTimeout(this._meltTimer);
+    var currentTheme = this._seasonTheme;
+    this._meltTimer = setTimeout(function() {
+      if (window.Kiosk.idle._seasonTheme === currentTheme) {
+        activeLayer.classList.remove('melted');
       }
     }, 4000);
   },
@@ -216,11 +332,22 @@ window.Kiosk.idle = {
     var self = this;
     var slides = this.getSlides();
 
+    // Касание экрана мягко приглушает сезонный эффект на 4 сек (кроме клика по самому переключателю тем)
     ['pointerdown', 'touchstart'].forEach(function(evName) {
-      root.addEventListener(evName, function() {
-        self.meltFrostTemporarily();
+      root.addEventListener(evName, function(e) {
+        if (e.target && e.target.closest && e.target.closest('#season-switcher')) return;
+        self.meltSeasonTemporarily();
       }, { passive: true });
     });
+
+    // Переключатель тем (Игрушки / Иней / Осень / Выкл)
+    var pills = root.querySelectorAll('#season-switcher .season-pill');
+    for (var p = 0; p < pills.length; p++) {
+      pills[p].addEventListener('click', function(e) {
+        e.stopPropagation();
+        self.applySeasonTheme(this.getAttribute('data-season'));
+      });
+    }
 
     document.getElementById('idle-prev').addEventListener('click', function() {
       self.goToSlide(self._idx - 1);
@@ -277,16 +404,6 @@ window.Kiosk.idle = {
 
     document.getElementById('idle-start-btn').addEventListener('click', function() {
       window.Kiosk.router.go('catalog');
-    });
-
-    var frostBtn = document.getElementById('frost-toggle-btn');
-    frostBtn.addEventListener('click', function(e) {
-      e.stopPropagation();
-      self._frostEnabled = !self._frostEnabled;
-      var layer = document.getElementById('frost-layer');
-      frostBtn.textContent = self._frostEnabled ? '❄️ Иней: ВКЛ' : '❄️ Иней: ВЫКЛ';
-      frostBtn.classList.toggle('off', !self._frostEnabled);
-      if (layer) layer.classList.toggle('melted', !self._frostEnabled);
     });
   }
 };
