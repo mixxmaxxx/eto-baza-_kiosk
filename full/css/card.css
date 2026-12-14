@@ -195,8 +195,9 @@
 /* СЛОЙ 2: Матовая полупрозрачная шторка (перекрытие фото ~210px) */
 .card-glass-sheet {
   position: absolute;
-  top: 610px;
+  top: var(--sheet-top, 610px);
   left: 0;
+  transition: top 0.12s ease-out;
   right: 0;
   bottom: 184px;
   z-index: 2;
@@ -220,12 +221,30 @@
   z-index: 8;
 }
 
+.card-glass-sheet.dragging {
+  transition: none;
+}
+
+.sheet-grabber-hit {
+  padding: 6px 0 14px;
+  cursor: ns-resize;
+  touch-action: none;
+  display: flex;
+  justify-content: center;
+}
+
 .sheet-grabber {
-  width: 72px;
-  height: 7px;
+  width: 84px;
+  height: 8px;
   background: var(--glass-tile-border);
   border-radius: 99px;
-  margin: 0 auto 14px;
+  transition: background 0.2s, width 0.2s;
+}
+
+.sheet-grabber-hit:hover .sheet-grabber,
+.card-glass-sheet.dragging .sheet-grabber {
+  background: #EB7A67;
+  width: 110px;
 }
 
 .sheet-title-row {

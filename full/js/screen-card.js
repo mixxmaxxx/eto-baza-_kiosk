@@ -9,6 +9,9 @@ window.Kiosk.card = {
     if (!window.Kiosk.state.glassTheme) window.Kiosk.state.glassTheme = 'dark';
     if (!window.Kiosk.state.sheetBlur) window.Kiosk.state.sheetBlur = 30;
     if (!window.Kiosk.state.sheetAlpha) window.Kiosk.state.sheetAlpha = 0.74;
+    if (typeof window.Kiosk.state.photoScale !== 'number') window.Kiosk.state.photoScale = 100;
+    if (typeof window.Kiosk.state.photoOffsetY !== 'number') window.Kiosk.state.photoOffsetY = 0;
+    if (typeof window.Kiosk.state.sheetTop !== 'number') window.Kiosk.state.sheetTop = 610;
 
     this.buildDOM(root);
     this.bindEvents();
@@ -42,7 +45,7 @@ window.Kiosk.card = {
 
         '<div class="sheet-sticky-head">' +
           '<span class="xray-tag" style="bottom:8px; right:28px; background:#D97706;">STICKY-ШАПКА (не уезжает при скролле)</span>' +
-          '<div class="sheet-grabber"></div>' +
+          '<div class="sheet-grabber-hit" id="sheet-grabber-hit" title="Потяните вверх или вниз, чтобы изменить высоту шторки"><div class="sheet-grabber"></div></div>' +
           '<div class="sheet-title-row">' +
             '<div>' +
               '<h1 class="sheet-title" id="card-title">Грибная Шаурма</h1>' +
@@ -205,6 +208,35 @@ window.Kiosk.card = {
     var imgEl = document.getElementById('card-photo-img');
     var svgEl = document.getElementById('card-photo-svg');
     var inner = document.getElementById('card-photo-inner');
+    var grabber = document.getElementById('sheet-grabber-hit');
+    var sheetEl = document.getElementById('card-glass-sheet');
+    if (grabber && sheetEl) {
+      var dragStartY = null;
+      var dragStartTop = 610;
+      grabber.addEventListener('pointerdown', function(e) {
+        dragStartY = e.clientY;
+        dragStartTop = typeof st.sheetTop === 'number' ? st.sheetTop : 610;
+        sheetEl.classList.add('dragging');
+        if (grabber.setPointerCapture) grabber.setPointerCapture(e.pointerId);
+      });
+      grabber.addEventListener('pointermove', function(e) {
+        if (dragStartY === null) return;
+        var scaler = document.getElementById('kiosk-scaler');
+        var ratio = scaler ? (scaler.getBoundingClientRect().height / 1920) : 0.5;
+        if (!ratio || ratio < 0.1) ratio = 0.5;
+        var dy = (e.clientY - dragStartY) / ratio;
+        var nextTop = Math.round(Math.max(420, Math.min(840, dragStartTop + dy)));
+        st.sheetTop = nextTop;
+        self.applyGlassParams();
+      });
+      var endDrag = function() {
+        dragStartY = null;
+        sheetEl.classList.remove('dragging');
+      };
+      grabber.addEventListener('pointerup', endDrag);
+      grabber.addEventListener('pointercancel', endDrag);
+    }
+
     var stage = document.getElementById('card-photo-stage');
     var badge = document.getElementById('card-scale-badge');
 
@@ -219,26 +251,31 @@ window.Kiosk.card = {
     }
 
     var scaleVal = size.scale || 1.0;
+    var userScale = (typeof st.photoScale === 'number' ? st.photoScale : 100) / 100;
+    var userY = typeof st.photoOffsetY === 'number' ? st.photoOffsetY : 0;
 
     if (exactCustom) {
+      var fScaleEx = 1.0 * userScale;
       imgEl.onload = null;
       imgEl.onerror = null;
       imgEl.src = exactCustom.dataUrl;
       imgEl.classList.remove('hidden');
       svgEl.classList.add('hidden');
-      inner.style.transform = 'scale(1)';
+      inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleEx.toFixed(3) + ')';
       badge.textContent = 'Размер ' + size.key + ' · Фото (' + exactCustom.fileName + ')';
     } else if (fallbackCustom) {
+      var fScaleFb = scaleVal * userScale;
       imgEl.onload = null;
       imgEl.onerror = null;
       imgEl.src = fallbackCustom.dataUrl;
       imgEl.classList.remove('hidden');
       svgEl.classList.add('hidden');
-      inner.style.transform = 'scale(' + scaleVal + ')';
-      badge.textContent = 'Размер ' + size.key + ' · scale(' + scaleVal.toFixed(2) + ')';
+      inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleFb.toFixed(3) + ')';
+      badge.textContent = 'Размер ' + size.key + ' · scale(' + fScaleFb.toFixed(2) + ')';
     } else {
-      inner.style.transform = 'scale(' + scaleVal + ')';
-      badge.textContent = 'Размер ' + size.key + ' · scale(' + scaleVal.toFixed(2) + ')';
+      var fScaleDef = scaleVal * userScale;
+      inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleDef.toFixed(3) + ')';
+      badge.textContent = 'Размер ' + size.key + ' · scale(' + fScaleDef.toFixed(2) + ')';
       svgEl.innerHTML = window.KioskData.getFallbackSVG(prod.svgType, size.label);
       imgEl.classList.add('hidden');
       svgEl.classList.remove('hidden');
@@ -547,6 +584,35 @@ window.Kiosk.card = {
       window.Kiosk.router.go('catalog');
     });
 
+    var grabber = document.getElementById('sheet-grabber-hit');
+    var sheetEl = document.getElementById('card-glass-sheet');
+    if (grabber && sheetEl) {
+      var dragStartY = null;
+      var dragStartTop = 610;
+      grabber.addEventListener('pointerdown', function(e) {
+        dragStartY = e.clientY;
+        dragStartTop = typeof st.sheetTop === 'number' ? st.sheetTop : 610;
+        sheetEl.classList.add('dragging');
+        if (grabber.setPointerCapture) grabber.setPointerCapture(e.pointerId);
+      });
+      grabber.addEventListener('pointermove', function(e) {
+        if (dragStartY === null) return;
+        var scaler = document.getElementById('kiosk-scaler');
+        var ratio = scaler ? (scaler.getBoundingClientRect().height / 1920) : 0.5;
+        if (!ratio || ratio < 0.1) ratio = 0.5;
+        var dy = (e.clientY - dragStartY) / ratio;
+        var nextTop = Math.round(Math.max(420, Math.min(840, dragStartTop + dy)));
+        st.sheetTop = nextTop;
+        self.applyGlassParams();
+      });
+      var endDrag = function() {
+        dragStartY = null;
+        sheetEl.classList.remove('dragging');
+      };
+      grabber.addEventListener('pointerup', endDrag);
+      grabber.addEventListener('pointercancel', endDrag);
+    }
+
     var stage = document.getElementById('card-photo-stage');
     stage.addEventListener('dragover', function(e) { e.preventDefault(); stage.classList.add('drag-over'); });
     stage.addEventListener('dragleave', function() { stage.classList.remove('drag-over'); });
@@ -672,6 +738,50 @@ window.Kiosk.card = {
       });
     }
 
+    var rPhotoScale = document.getElementById('range-photo-scale');
+    if (rPhotoScale) {
+      rPhotoScale.value = st.photoScale;
+      rPhotoScale.addEventListener('input', function() {
+        st.photoScale = parseInt(this.value, 10);
+        self.applyGlassParams();
+        var prod = window.Kiosk.getProduct(st.currentItemId);
+        self.renderPhoto(prod, self.getCurrentSize(prod));
+      });
+    }
+
+    var rPhotoY = document.getElementById('range-photo-y');
+    if (rPhotoY) {
+      rPhotoY.value = st.photoOffsetY;
+      rPhotoY.addEventListener('input', function() {
+        st.photoOffsetY = parseInt(this.value, 10);
+        self.applyGlassParams();
+        var prod = window.Kiosk.getProduct(st.currentItemId);
+        self.renderPhoto(prod, self.getCurrentSize(prod));
+      });
+    }
+
+    var rSheetTop = document.getElementById('range-sheet-top');
+    if (rSheetTop) {
+      rSheetTop.value = st.sheetTop;
+      rSheetTop.addEventListener('input', function() {
+        st.sheetTop = parseInt(this.value, 10);
+        self.applyGlassParams();
+      });
+    }
+
+    var btnResetLayout = document.getElementById('btn-reset-layout');
+    if (btnResetLayout) {
+      btnResetLayout.addEventListener('click', function() {
+        st.photoScale = 100;
+        st.photoOffsetY = 0;
+        st.sheetTop = 610;
+        self.applyGlassParams();
+        var prod = window.Kiosk.getProduct(st.currentItemId);
+        self.renderPhoto(prod, self.getCurrentSize(prod));
+        if (window.Kiosk.showToast) window.Kiosk.showToast('Положение фото и шторки сброшено');
+      });
+    }
+
     var xrayBtn = document.getElementById('btn-xray');
     if (xrayBtn) {
       xrayBtn.addEventListener('click', function() {
@@ -694,17 +804,39 @@ window.Kiosk.card = {
 
   applyGlassParams: function() {
     var st = window.Kiosk.state;
+    var topPx = typeof st.sheetTop === 'number' ? st.sheetTop : 610;
+    var pScale = typeof st.photoScale === 'number' ? st.photoScale : 100;
+    var pY = typeof st.photoOffsetY === 'number' ? st.photoOffsetY : 0;
+
     document.documentElement.style.setProperty('--sheet-blur', st.sheetBlur + 'px');
     document.documentElement.style.setProperty('--sheet-alpha', st.sheetAlpha.toFixed(2));
+    document.documentElement.style.setProperty('--sheet-top', topPx + 'px');
+
     var vb = document.getElementById('val-blur');
     var va = document.getElementById('val-alpha');
-    var pre = document.getElementById('studio-css-preview');
+    var vps = document.getElementById('val-photo-scale');
+    var vpy = document.getElementById('val-photo-y');
+    var vst = document.getElementById('val-sheet-top');
+
     if (vb) vb.textContent = st.sheetBlur + 'px';
     if (va) va.textContent = Math.round(st.sheetAlpha * 100) + '%';
+    if (vps) vps.textContent = pScale + '%';
+    if (vpy) vpy.textContent = (pY > 0 ? '+' : '') + pY + 'px';
+    if (vst) vst.textContent = topPx + 'px';
+
+    var rps = document.getElementById('range-photo-scale');
+    var rpy = document.getElementById('range-photo-y');
+    var rst = document.getElementById('range-sheet-top');
+    if (rps && parseInt(rps.value, 10) !== pScale) rps.value = pScale;
+    if (rpy && parseInt(rpy.value, 10) !== pY) rpy.value = pY;
+    if (rst && parseInt(rst.value, 10) !== topPx) rst.value = topPx;
+
+    var pre = document.getElementById('studio-css-preview');
     if (pre) {
       pre.textContent =
         'backdrop-filter: blur(' + st.sheetBlur + 'px) saturate(185%);\n' +
-        'background: rgba(20, 21, 26, ' + st.sheetAlpha.toFixed(2) + ');';
+        'background: rgba(20, 21, 26, ' + st.sheetAlpha.toFixed(2) + ');\n' +
+        'sheet-top: ' + topPx + 'px; photo: scale(' + (pScale / 100).toFixed(2) + ') Y(' + pY + 'px);';
     }
   },
 

@@ -22,6 +22,9 @@ window.Kiosk.state = {
   photoMode: 'png',     // 'png' | 'jpg'
   sheetBlur: 30,
   sheetAlpha: 0.74,
+  photoScale: 100,
+  photoOffsetY: 0,
+  sheetTop: 610,
   xray: false,
   customPhotos: {},
 

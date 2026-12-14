@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Эталон карточки товара · Киоск «это база» (1080×1920)</title>
-  <link rel="stylesheet" href="css/base.css?v=8" />
-  <link rel="stylesheet" href="css/card.css?v=8" />
-  <link rel="stylesheet" href="css/modals.css?v=8" />
+  <link rel="stylesheet" href="css/base.css?v=9" />
+  <link rel="stylesheet" href="css/card.css?v=9" />
+  <link rel="stylesheet" href="css/modals.css?v=9" />
   <style>
     .blueprint-3d .kiosk-scaler {
       transform-style: preserve-3d;
@@ -86,7 +86,24 @@
       </div>
 
       <div class="studio-sec">
-        <div class="studio-label">3. Параметры стекла</div>
+        <div class="studio-label">3. Фото и высота шторки</div>
+        <div class="studio-range-row">
+          <div><span>Размер фото</span><strong id="val-photo-scale">100%</strong></div>
+          <input type="range" id="range-photo-scale" min="60" max="150" value="100" />
+        </div>
+        <div class="studio-range-row">
+          <div><span>Сдвиг фото (вверх / вниз)</span><strong id="val-photo-y">0px</strong></div>
+          <input type="range" id="range-photo-y" min="-220" max="220" value="0" />
+        </div>
+        <div class="studio-range-row">
+          <div><span>Высота шторки (размеры и допы)</span><strong id="val-sheet-top">610px</strong></div>
+          <input type="range" id="range-sheet-top" min="420" max="840" value="610" />
+        </div>
+        <button class="dev-btn" id="btn-reset-layout" style="width:100%; justify-content:center;">↺ Сбросить положение</button>
+      </div>
+
+      <div class="studio-sec">
+        <div class="studio-label">4. Параметры стекла</div>
         <div class="studio-range-row">
           <div><span>Размытие (blur)</span><strong id="val-blur">30px</strong></div>
           <input type="range" id="range-blur" min="0" max="48" value="30" />
@@ -101,10 +118,10 @@ background: rgba(20, 21, 26, 0.74);</div>
     </aside>
   </main>
 
-  <script src="data/promos.js?v=8"></script>
-  <script src="data/menu.js?v=8"></script>
-  <script src="js/state.js?v=8"></script>
-  <script src="js/screen-card.js?v=8"></script>
+  <script src="data/promos.js?v=9"></script>
+  <script src="data/menu.js?v=9"></script>
+  <script src="js/state.js?v=9"></script>
+  <script src="js/screen-card.js?v=9"></script>
   <script>
     (function() {
       window.Kiosk.router = {

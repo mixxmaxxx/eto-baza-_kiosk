@@ -4,19 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Киоск «это база — здесь еда» (Полная модульная версия)</title>
-  <link rel="stylesheet" href="css/base.css?v=8" />
-  <link rel="stylesheet" href="css/idle.css?v=8" />
-  <link rel="stylesheet" href="css/catalog.css?v=8" />
-  <link rel="stylesheet" href="css/card.css?v=8" />
-  <link rel="stylesheet" href="css/combo.css?v=8" />
-  <link rel="stylesheet" href="css/modals.css?v=8" />
+  <link rel="stylesheet" href="css/base.css?v=9" />
+  <link rel="stylesheet" href="css/idle.css?v=9" />
+  <link rel="stylesheet" href="css/catalog.css?v=9" />
+  <link rel="stylesheet" href="css/card.css?v=9" />
+  <link rel="stylesheet" href="css/combo.css?v=9" />
+  <link rel="stylesheet" href="css/modals.css?v=9" />
 </head>
 <body>
   <!-- Верхняя панель переключения экранов -->
   <header class="dev-topbar">
     <div class="dev-brand">
       <span>ЭТО БАЗА · 1080×1920</span>
-      <span class="dev-badge">Полная сборка v8</span>
+      <span class="dev-badge">Полная сборка v9</span>
     </div>
     <nav class="dev-nav">
       <button class="dev-btn" data-nav="idle">1. Заставка</button>
@@ -72,7 +72,24 @@
       </div>
 
       <div class="studio-sec">
-        <div class="studio-label">3. Параметры матового стекла</div>
+        <div class="studio-label">3. Фото и высота шторки</div>
+        <div class="studio-range-row">
+          <div><span>Размер фото</span><strong id="val-photo-scale">100%</strong></div>
+          <input type="range" id="range-photo-scale" min="60" max="150" value="100" />
+        </div>
+        <div class="studio-range-row">
+          <div><span>Сдвиг фото (вверх / вниз)</span><strong id="val-photo-y">0px</strong></div>
+          <input type="range" id="range-photo-y" min="-220" max="220" value="0" />
+        </div>
+        <div class="studio-range-row">
+          <div><span>Высота шторки (размеры и допы)</span><strong id="val-sheet-top">610px</strong></div>
+          <input type="range" id="range-sheet-top" min="420" max="840" value="610" />
+        </div>
+        <button class="dev-btn" id="btn-reset-layout" style="width:100%; justify-content:center;">↺ Сбросить положение</button>
+      </div>
+
+      <div class="studio-sec">
+        <div class="studio-label">4. Параметры матового стекла</div>
         <div class="studio-range-row">
           <div><span>Размытие (blur)</span><strong id="val-blur">30px</strong></div>
           <input type="range" id="range-blur" min="0" max="48" value="30" />
@@ -86,7 +103,7 @@ background: rgba(20, 21, 26, 0.74);</div>
       </div>
 
       <div class="studio-sec">
-        <div class="studio-label">4. Быстрые тесты</div>
+        <div class="studio-label">5. Быстрые тесты</div>
         <button class="dev-btn" id="btn-preset-6mods" style="width:100%;">⚡ Выбрать 6 допов (тест гибрида)</button>
         <button class="dev-btn" id="btn-upload-video" style="width:100%;">🎬 Загрузить свой .mp4 в полоску</button>
         <input type="file" id="input-video-file" accept="video/mp4,video/webm" class="hidden" />
@@ -95,16 +112,16 @@ background: rgba(20, 21, 26, 0.74);</div>
   </main>
 
   <!-- Данные и модули -->
-  <script src="data/promos.js?v=8"></script>
-  <script src="data/menu.js?v=8"></script>
-  <script src="js/state.js?v=8"></script>
-  <script src="js/router.js?v=8"></script>
-  <script src="js/screen-idle.js?v=8"></script>
-  <script src="js/screen-catalog.js?v=8"></script>
-  <script src="js/screen-card.js?v=8"></script>
-  <script src="js/screen-combo.js?v=8"></script>
-  <script src="js/screen-cart.js?v=8"></script>
-  <script src="js/screen-queue.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="data/promos.js?v=9"></script>
+  <script src="data/menu.js?v=9"></script>
+  <script src="js/state.js?v=9"></script>
+  <script src="js/router.js?v=9"></script>
+  <script src="js/screen-idle.js?v=9"></script>
+  <script src="js/screen-catalog.js?v=9"></script>
+  <script src="js/screen-card.js?v=9"></script>
+  <script src="js/screen-combo.js?v=9"></script>
+  <script src="js/screen-cart.js?v=9"></script>
+  <script src="js/screen-queue.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>
