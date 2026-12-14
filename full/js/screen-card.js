@@ -153,6 +153,10 @@ window.Kiosk.card = {
     return '<svg viewBox="0 0 80 64" width="80" height="64">' + body + '</svg>';
   },
 
+  openProduct: function(itemId) {
+    this.open(itemId || window.Kiosk.state.currentItemId);
+  },
+
   open: function(itemId) {
     var st = window.Kiosk.state;
     var prod = window.Kiosk.getProduct(itemId);
