@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>это база — здесь еда · Киоск 1080×1920</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/idle.css" />
+  <link rel="stylesheet" href="css/catalog.css" />
+  <link rel="stylesheet" href="css/card.css" />
+  <link rel="stylesheet" href="css/combo.css" />
+  <link rel="stylesheet" href="css/modals.css" />
+</head>
+<body>
+  <header class="proto-nav">
+    <div class="proto-nav-left">
+      <span class="proto-badge">это база · 1080×1920</span>
+      <button class="nav-btn active" data-go="idle" type="button">1. Заставка</button>
+      <button class="nav-btn" data-go="catalog" type="button">2. Каталог</button>
+      <button class="nav-btn" data-go="card" type="button">3. Карточка</button>
+      <button class="nav-btn" data-go="combo" type="button">4. Комбо</button>
+      <button class="nav-btn" data-go="cart" type="button">5. Корзина</button>
+      <button class="nav-btn" data-go="queue" type="button">6. Оплата + QR</button>
+    </div>
+    <div class="proto-nav-right">
+      <button class="nav-btn nav-xray" id="btn-xray" type="button">🔍 Рентген</button>
+      <button class="nav-btn" id="btn-studio-toggle" type="button">🎛 Студия фото</button>
+      <a class="nav-btn nav-wiki" href="wiki.html">📖 Вики-справочник</a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div class="stage-wrap" id="stage-wrap">
+      <div class="kiosk-frame" id="kiosk-frame">
+
+        <!-- ЭКРАН 1: ЗАСТАВКА -->
+        <section class="kiosk-screen active" id="screen-idle">
+          <div class="idle-progress" id="idle-progress">
+            <div class="idle-pseg" data-idx="0"><div class="idle-pfill" id="ip-0"></div></div>
+            <div class="idle-pseg" data-idx="1"><div class="idle-pfill" id="ip-1"></div></div>
+            <div class="idle-pseg" data-idx="2"><div class="idle-pfill" id="ip-2"></div></div>
+          </div>
+          <div class="idle-top-controls">
+            <div class="idle-brand">это база <span>здесь еда</span></div>
+            <button class="idle-frost-btn active" id="btn-frost-toggle" type="button">❄️ Иней: Вкл</button>
+          </div>
+          <div class="idle-viewport" id="idle-viewport">
+            <div class="idle-track" id="idle-track"></div>
+          </div>
+          <button class="idle-arrow left" id="idle-prev" type="button">‹</button>
+          <button class="idle-arrow right" id="idle-next" type="button">›</button>
+          <div class="idle-cta-zone">
+            <div class="idle-dine-switch" id="idle-dine-switch">
+              <button class="dine-pill active" data-dine="in" type="button">🍽 В зале</button>
+              <button class="dine-pill" data-dine="out" type="button">🛍 С собой</button>
+            </div>
+            <button class="btn-3d-start" id="btn-idle-start" type="button">Сделать заказ →</button>
+          </div>
+          <canvas id="frost-canvas" width="1080" height="1920"></canvas>
+        </section>
+
+        <!-- ЭКРАН 2: КАТАЛОГ -->
+        <section class="kiosk-screen" id="screen-catalog">
+          <div class="video-strip" id="video-strip">
+            <canvas id="video-strip-canvas" width="1080" height="168"></canvas>
+            <video id="video-strip-el" muted autoplay loop playsinline></video>
+            <div class="video-strip-progress"><div class="video-strip-fill" id="video-strip-fill"></div></div>
+          </div>
+          <div class="cat-header">
+            <div class="cat-brand-row">
+              <div class="brand-logo" id="cat-brand-home">
+                <div class="brand-pin"></div>
+                <div>
+                  <div class="brand-name">это база</div>
+                  <div class="brand-sub" id="cat-dine-badge">🍽 В зале · ул. Ленина, 72</div>
+                </div>
+              </div>
+              <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="catalog-search" placeholder="Найти шаурму, бургер, пиццу..." />
+                <button class="search-clear" id="catalog-search-clear" type="button">×</button>
+              </div>
+              <button class="btn-cat-loy" id="btn-cat-loy" type="button">★ Айко</button>
+            </div>
+            <div class="filter-row" id="catalog-filters"></div>
+          </div>
+          <div class="cat-body">
+            <aside class="cat-sidebar" id="catalog-sidebar"></aside>
+            <main class="cat-content" id="catalog-content"></main>
+          </div>
+          <div class="cat-cart-bar" id="catalog-cart-bar">
+            <div class="cat-cart-left">
+              <span class="cat-cart-badge" id="cat-cart-count">0</span>
+              <span class="cat-cart-label">Ваш заказ</span>
+            </div>
+            <div class="cat-cart-right">
+              <span class="cat-cart-total" id="cat-cart-total">0 ₽</span>
+              <span class="cat-cart-arrow">→</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ЭКРАН 3: 3-СЛОЙНАЯ КАРТОЧКА ТОВАРА -->
+        <section class="kiosk-screen" id="screen-card">
+          <div class="card-photo-stage mode-png" id="card-photo-stage">
+            <div class="xray-tag xray-1">СЛОЙ 1 · z-index: 1 · Фото 860px (PNG/JPG)</div>
+            <div class="photo-holder" id="card-photo-holder"></div>
+            <div class="jpg-scrim"></div>
+            <button class="card-back-btn" id="card-back-btn" type="button">← В каталог</button>
+            <div class="card-top-badges" id="card-top-badges"></div>
+          </div>
+
+          <div class="card-glass-sheet" id="card-glass-sheet">
+            <div class="xray-tag xray-2">СЛОЙ 2 · z-index: 2 · Матовая шторка (backdrop-filter: blur)</div>
+            <div class="sheet-sticky-head">
+              <div class="sheet-handle"></div>
+              <div class="sheet-title-row">
+                <div>
+                  <h2 class="sheet-title" id="card-title">Грибная Шаурма</h2>
+                  <div class="sheet-meta" id="card-meta">410 г · 688 ккал</div>
+                </div>
+                <div class="sheet-base-price" id="card-base-price">349 ₽</div>
+              </div>
+              <div class="size-switcher" id="card-sizes"></div>
+              <div class="selected-hybrid" id="card-selected-hybrid">
+                <div class="selected-row">
+                  <div class="selected-chips" id="card-selected-chips"></div>
+                  <button class="btn-all-mods" id="btn-all-mods" type="button">Все (0) ⌄</button>
+                </div>
+                <div class="selected-drawer" id="card-selected-drawer">
+                  <div class="drawer-head">
+                    <span id="drawer-title">Выбранные добавки</span>
+                    <button class="btn-clear-mods" id="btn-clear-mods" type="button">Очистить всё</button>
+                  </div>
+                  <div class="drawer-list" id="drawer-list"></div>
+                </div>
+              </div>
+            </div>
+            <div class="sheet-scroll" id="card-sheet-scroll">
+              <div class="sheet-desc" id="card-desc"></div>
+              <div class="ing-section" id="card-ing-section">
+                <div class="sec-title">В составе <span class="sec-hint">нажмите ×, чтобы убрать</span></div>
+                <div class="ing-list" id="card-ing-list"></div>
+              </div>
+              <div class="mods-section" id="card-mods-section">
+                <div class="mod-tabs" id="card-mod-tabs"></div>
+                <div class="mod-grid" id="card-mod-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="card-dock">
+            <div class="xray-tag xray-3">СЛОЙ 3 · z-index: 3 · Фиксированный 2-этажный док 184px</div>
+            <div class="dock-row-top">
+              <div class="dock-dish-info">
+                <div class="dock-dish-label">Текущее блюдо</div>
+                <div class="dock-dish-price" id="dock-dish-price">349 ₽</div>
+              </div>
+              <div class="dock-qty">
+                <button class="qty-btn" id="dock-qty-minus" type="button">−</button>
+                <span class="qty-val" id="dock-qty-val">1</span>
+                <button class="qty-btn" id="dock-qty-plus" type="button">+</button>
+              </div>
+              <button class="btn-add-cart" id="btn-add-cart" type="button">Добавить · 349 ₽</button>
+            </div>
+            <div class="dock-row-bottom" id="dock-cart-row">
+              <span>🛍 В корзине: <strong id="dock-cart-count">0 поз.</strong></span>
+              <span class="dock-cart-sum" id="dock-cart-sum">0 ₽ →</span>
+            </div>
+          </footer>
+        </section>
+
+        <!-- ЭКРАН 4: КОМБО-КОНСТРУКТОР -->
+        <section class="kiosk-screen" id="screen-combo">
+          <div class="combo-header">
+            <div class="combo-top">
+              <button class="combo-back" id="combo-back-btn" type="button">← В каталог</button>
+              <div class="combo-title-wrap">
+                <h2>Комбо «Это База»</h2>
+                <p>Выгода 140 ₽ · выберите 3 позиции</p>
+              </div>
+              <span class="combo-badge">ВЫГОДНО</span>
+            </div>
+            <div class="combo-slots" id="combo-slots"></div>
+          </div>
+          <div class="combo-body">
+            <h3 class="combo-step-title" id="combo-step-title">1. Основное блюдо</h3>
+            <div class="combo-grid" id="combo-grid"></div>
+          </div>
+          <footer class="combo-dock">
+            <div>
+              <div class="combo-price" id="combo-price">499 ₽</div>
+              <div class="combo-save">Экономия 140 ₽</div>
+            </div>
+            <button class="btn-add-combo" id="btn-add-combo" type="button">Добавить комбо · 499 ₽</button>
+          </footer>
+        </section>
+
+        <!-- ЭКРАН 5: ПОЛНАЯ КОРЗИНА + АЙКО + ПРОМОКОДЫ + UPSELL -->
+        <section class="kiosk-screen" id="screen-cart">
+          <div class="cart-header">
+            <button class="cart-back" id="cart-back-btn" type="button">← В каталог</button>
+            <h2>Ваш заказ</h2>
+            <button class="cart-clear" id="cart-clear-btn" type="button">Очистить</button>
+          </div>
+          <div class="cart-scroll">
+            <div class="cart-box">
+              <div class="cart-box-title" id="cart-count-title">Позиции в заказе</div>
+              <div class="cart-list" id="cart-list"></div>
+            </div>
+            <div class="loyalty-box" id="loyalty-box"></div>
+            <div class="cart-box">
+              <div class="cart-box-title">Промокод (ST30 или ЯК-26)</div>
+              <div class="promo-row">
+                <input type="text" id="promo-input" class="promo-input" placeholder="ST30 (-30%) или ЯК-26 (-150 ₽)" />
+                <button class="btn-promo" id="btn-apply-promo" type="button">Применить</button>
+              </div>
+              <div class="promo-msg" id="promo-msg"></div>
+            </div>
+          </div>
+          <div class="cart-footer">
+            <div class="cart-total-row">
+              <div>
+                <div class="cart-total-lbl">Итого к оплате</div>
+                <div class="cart-save-lbl" id="cart-save-lbl"></div>
+              </div>
+              <strong id="cart-final-total">0 ₽</strong>
+            </div>
+            <button class="btn-pay" id="btn-cart-pay" type="button">Перейти к оплате →</button>
+          </div>
+
+          <!-- Матовое окно допродаж -->
+          <div class="modal-backdrop" id="upsell-modal">
+            <div class="glass-modal">
+              <h3 class="modal-title">Не забудьте к заказу</h3>
+              <div class="upsell-grid" id="upsell-grid"></div>
+              <button class="btn-modal-primary" id="btn-upsell-continue" type="button">Нет, перейти к оплате →</button>
+            </div>
+          </div>
+
+          <!-- Модалка входа по телефону (Айко) -->
+          <div class="modal-backdrop" id="phone-modal">
+            <div class="glass-modal phone-modal-box">
+              <div class="modal-head">
+                <h3>Вход в Айко (iikoCard)</h3>
+                <button class="modal-close" id="btn-phone-close" type="button">×</button>
+              </div>
+              <div class="phone-display" id="phone-display">+7 (___) ___-__-__</div>
+              <div class="numpad" id="phone-numpad">
+                <button data-k="1" type="button">1</button><button data-k="2" type="button">2</button><button data-k="3" type="button">3</button>
+                <button data-k="4" type="button">4</button><button data-k="5" type="button">5</button><button data-k="6" type="button">6</button>
+                <button data-k="7" type="button">7</button><button data-k="8" type="button">8</button><button data-k="9" type="button">9</button>
+                <button data-k="demo" class="num-demo" type="button">Демо</button><button data-k="0" type="button">0</button><button data-k="back" type="button">⌫</button>
+              </div>
+              <button class="btn-modal-primary" id="btn-phone-submit" type="button">Войти · Баланс 180 Б</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ЭКРАН 6 & 7: ОПЛАТА + QR + МОБИЛЬНЫЙ ТРЕКЕР ОЧЕРЕДИ -->
+        <section class="kiosk-screen" id="screen-queue">
+          <div class="queue-pay-step" id="queue-pay-step">
+            <h2>Выберите способ оплаты</h2>
+            <p class="queue-sub" id="queue-pay-sum">К оплате: 0 ₽</p>
+            <div class="pay-methods">
+              <button class="pay-method-btn" data-pay="card" type="button"><span>💳</span><strong>Банковская карта</strong></button>
+              <button class="pay-method-btn" data-pay="sbp" type="button"><span>📱</span><strong>СБП (QR-код)</strong></button>
+            </div>
+            <button class="btn-queue-back" id="btn-queue-back" type="button">← Вернуться в корзину</button>
+          </div>
+
+          <div class="queue-done-step" id="queue-done-step">
+            <div class="done-check">✓</div>
+            <h2>Заказ оплачен!</h2>
+            <p class="queue-sub">Ваш номер в электронной очереди Айко:</p>
+            <div class="queue-big-num" id="queue-big-num">A47</div>
+            <div class="qr-card">
+              <div class="qr-svg-box" id="qr-svg-box"></div>
+              <div class="qr-info">
+                <h3>Следите за готовностью с телефона</h3>
+                <p>Наведите камеру на QR-код — откроется живой статус заказа без приложений.</p>
+                <div class="qr-url">🔗 ?queue=A47</div>
+              </div>
+            </div>
+            <div class="queue-actions">
+              <button class="btn-open-tracker" id="btn-open-tracker" type="button">📱 Открыть трекер телефона</button>
+              <button class="btn-new-order" id="btn-new-order" type="button">Новый заказ</button>
+            </div>
+          </div>
+
+          <div class="queue-mobile-step" id="queue-mobile-step">
+            <div class="tracker-sim-bar">
+              <button class="sim-btn active" data-st="accepted" type="button">1. Принят</button>
+              <button class="sim-btn" data-st="cooking" type="button">2. Готовится</button>
+              <button class="sim-btn" data-st="ready" type="button">3. Готов!</button>
+              <button class="sim-btn" id="btn-tracker-exit" type="button">← В киоск</button>
+            </div>
+            <div class="phone-mockup">
+              <div class="pm-head"><strong>это база</strong><span>очередь</span></div>
+              <div class="pm-hero" id="pm-hero">
+                <div class="pm-pill" id="pm-pill">Заказ принят кухней</div>
+                <div class="pm-num" id="pm-num">A47</div>
+                <div class="pm-eta" id="pm-eta">Примерное время: ~5–7 мин</div>
+                <div class="pm-steps" id="pm-steps">
+                  <div class="pm-step active" data-step="accepted"><div class="pm-bar"></div><span>Принят</span></div>
+                  <div class="pm-step" data-step="cooking"><div class="pm-bar"></div><span>Готовится</span></div>
+                  <div class="pm-step" data-step="ready"><div class="pm-bar"></div><span>Готов!</span></div>
+                </div>
+              </div>
+              <div class="pm-board">
+                <div class="pm-board-title">Сейчас на выдаче</div>
+                <div class="pm-chips" id="pm-chips"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="kiosk-toast" id="kiosk-toast"></div>
+      </div>
+    </div>
+
+    <!-- СТУДИЙНАЯ ПАНЕЛЬ ТЕСТИРОВАНИЯ ФОТО И СЛОЁВ -->
+    <aside class="studio-panel" id="studio-panel">
+      <div class="studio-head">
+        <h3>🎛 Студия фото и слоёв</h3>
+        <button class="studio-close" id="btn-studio-close" type="button">×</button>
+      </div>
+      <div class="studio-block">
+        <div class="studio-label">1. Фото под размеры (L / XL / XXL)</div>
+        <div class="upload-grid">
+          <label class="upload-btn">📷 Фото L <input type="file" accept="image/*" data-upload-size="L" /></label>
+          <label class="upload-btn">📷 Фото XL <input type="file" accept="image/*" data-upload-size="XL" /></label>
+          <label class="upload-btn">📷 Фото XXL <input type="file" accept="image/*" data-upload-size="XXL" /></label>
+        </div>
+        <button class="studio-btn-sec" id="btn-reset-photos" type="button">Сбросить фото</button>
+      </div>
+      <div class="studio-block">
+        <div class="studio-label">2. Режим фото</div>
+        <div class="seg-2">
+          <button class="seg-btn active" data-photo-mode="png" type="button">PNG (альфа)</button>
+          <button class="seg-btn" data-photo-mode="jpg" type="button">JPG (с фоном)</button>
+        </div>
+      </div>
+      <div class="studio-block">
+        <div class="studio-label">3. Матовое стекло шторки</div>
+        <label class="range-row"><span>Блюр (blur)</span><strong id="val-blur">24px</strong></label>
+        <input type="range" id="range-blur" min="0" max="44" value="24" />
+        <label class="range-row"><span>Плотность</span><strong id="val-alpha">82%</strong></label>
+        <input type="range" id="range-alpha" min="45" max="98" value="82" />
+        <pre class="live-css" id="live-css">backdrop-filter: blur(24px);
+background: rgba(255,255,255,0.82);</pre>
+      </div>
+      <div class="studio-block">
+        <div class="studio-label">4. Быстрые тесты</div>
+        <button class="studio-btn-coral" id="btn-demo-6mods" type="button">⚡ Выбрать 6 допов</button>
+        <label class="upload-btn" style="margin-top:6px;">🎬 Загрузить .mp4 в полоску <input type="file" accept="video/mp4,video/webm" id="upload-mp4" /></label>
+      </div>
+    </aside>
+  </div>
+
+  <script src="data/promos.js"></script>
+  <script src="data/menu.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/screen-idle.js"></script>
+  <script src="js/screen-catalog.js"></script>
+  <script src="js/screen-card.js"></script>
+  <script src="js/screen-combo.js"></script>
+  <script src="js/screen-cart.js"></script>
+  <script src="js/screen-queue.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
