@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>это база — Вики-справочник ТЗ киоска</title>
+  <link rel="stylesheet" href="css/wiki.css" />
+</head>
+<body>
+  <header class="wiki-topbar">
+    <div class="wiki-brand">
+      <span class="wiki-dot">Б</span>
+      <strong>это база</strong>
+      <span class="wiki-badge">Вики-справочник ТЗ</span>
+    </div>
+    <a class="wiki-kiosk-link" href="index.html">📱 Открыть киоск 1080×1920 →</a>
+  </header>
+
+  <div class="wiki-layout">
+    <aside class="wiki-sidebar">
+      <div class="wiki-side-head">
+        <input type="text" id="wiki-search" class="wiki-search" placeholder="🔍 Поиск по статьям ТЗ..." />
+        <div class="wiki-tags" id="wiki-tags"></div>
+      </div>
+      <nav class="wiki-toc" id="wiki-toc"></nav>
+    </aside>
+    <main class="wiki-main">
+      <article class="wiki-article" id="wiki-article"></article>
+    </main>
+  </div>
+
+  <script src="data/wiki-articles.js"></script>
+  <script src="js/wiki.js"></script>
+</body>
+</html>
