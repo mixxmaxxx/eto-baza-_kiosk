@@ -1,110 +1,432 @@
 window.Kiosk = window.Kiosk || {};
+
 window.Kiosk.catalog = {
-  _prog: false, _sIdx: 0, _sStart: performance.now(), _hasVid: false,
-  init: function () {
-    const self = this;
-    this.renderFilters(); this.renderSidebar(); this.renderCatalog(); this.updateCartBar();
+  _sceneIdx: 0,
+  _sceneProgress: 0,
+  _stripTimer: null,
+  _rafId: null,
 
-    document.getElementById('cat-brand-home').addEventListener('click', function () { window.Kiosk.router.go('idle'); });
-    document.getElementById('btn-cat-loy').addEventListener('click', function () { window.Kiosk.router.go('cart'); document.getElementById('phone-modal').classList.add('open'); });
+  init: function() {
+    var root = document.getElementById('screen-catalog');
+    if (!root) return;
 
-    const inp = document.getElementById('catalog-search'), clr = document.getElementById('catalog-search-clear');
-    inp.addEventListener('input', function () { window.Kiosk.state.search = this.value; clr.classList.toggle('show', this.value.length > 0); self.renderCatalog(); });
-    clr.addEventListener('click', function () { window.Kiosk.state.search = ''; inp.value = ''; clr.classList.remove('show'); self.renderCatalog(); });
-
-    document.getElementById('catalog-filters').addEventListener('click', function (e) {
-      const b = e.target.closest('.filter-chip'); if (!b) return;
-      window.Kiosk.state.filter = b.dataset.flt; self.renderFilters(); self.renderCatalog();
-    });
-
-    document.getElementById('catalog-sidebar').addEventListener('click', function (e) {
-      const b = e.target.closest('.side-cat'); if (!b) return;
-      window.Kiosk.state.activeCat = b.dataset.cid; self.highlightSidebar(b.dataset.cid);
-      const sec = document.getElementById('cat-sec-' + b.dataset.cid);
-      if (sec) { self._prog = true; document.getElementById('catalog-content').scrollTo({ top: sec.offsetTop - 16, behavior: 'smooth' }); setTimeout(function () { self._prog = false; }, 500); }
-    });
-
-    const content = document.getElementById('catalog-content');
-    content.addEventListener('scroll', function () {
-      if (self._prog) return;
-      const top = content.scrollTop + 80; let cur = window.Kiosk.state.activeCat;
-      content.querySelectorAll('.cat-sec').forEach(function (sec) { if (sec.offsetTop <= top) cur = sec.dataset.cid; });
-      if (cur !== window.Kiosk.state.activeCat) { window.Kiosk.state.activeCat = cur; self.highlightSidebar(cur); }
-    });
-
-    content.addEventListener('click', function (e) {
-      const card = e.target.closest('.prod-card'); if (!card) return;
-      const p = window.Kiosk.getProduct(card.dataset.pid);
-      if (p.isCombo) window.Kiosk.router.go('combo'); else window.Kiosk.router.go('card', { itemId: p.id });
-    });
-
-    document.getElementById('catalog-cart-bar').addEventListener('click', function () { window.Kiosk.router.go('cart'); });
-    document.getElementById('video-strip').addEventListener('click', function () {
-      const sc = window.KioskData.VIDEO_STRIP.scenes[self._sIdx];
-      if (sc.screen) window.Kiosk.router.go(sc.screen); else if (sc.itemId) window.Kiosk.router.go('card', { itemId: sc.itemId });
-    });
-    document.getElementById('upload-mp4').addEventListener('change', function (e) {
-      const f = e.target.files && e.target.files[0]; if (!f) return;
-      const v = document.getElementById('video-strip-el'); v.src = URL.createObjectURL(f); v.classList.add('active'); v.play().catch(function () {});
-      self._hasVid = true; window.Kiosk.showToast('🎬 Видео загружено в полоску');
-    });
-
-    this.startStrip();
+    this.buildDOM(root);
+    this.renderFilters();
+    this.renderSidebar();
+    this.renderCatalogContent();
+    this.bindEvents();
+    this.initVideoStrip();
+    this.updateCartBar();
   },
-  renderFilters: function () {
-    const flt = window.Kiosk.state.filter;
-    document.getElementById('catalog-filters').innerHTML = window.KioskData.FILTERS.map(function (f) {
-      return '<button class="filter-chip' + (f.id === flt ? ' active' : '') + '" data-flt="' + f.id + '" type="button">' + f.label + '</button>';
-    }).join('');
+
+  buildDOM: function(root) {
+    var orderType = (window.Kiosk.state && window.Kiosk.state.orderType) || 'dine-in';
+    var typeLabel = orderType === 'takeaway' ? '🛍 С собой' : '🍽 В зале';
+
+    root.innerHTML =
+      '<!-- Верхняя видеополоска (строго y=0, 1080x168) -->' +
+      '<div class="video-strip" id="video-strip" title="Нажмите, чтобы перейти к акции">' +
+        '<video id="strip-video" muted loop playsinline class="hidden"></video>' +
+        '<canvas id="strip-canvas" width="1080" height="168"></canvas>' +
+        '<div class="video-strip-overlay">' +
+          '<div>' +
+            '<div class="vs-tag" id="vs-tag">ХИТ СЕЗОНА</div>' +
+            '<div class="vs-title" id="vs-title">Грибная Шаурма XXL</div>' +
+            '<div class="vs-sub" id="vs-sub">Жареные шампиньоны и сливочно-грибной соус</div>' +
+          '</div>' +
+          '<div class="vs-cta" id="vs-cta">Выбрать · 399 ₽</div>' +
+        '</div>' +
+        '<div class="vs-progress" id="vs-progress"></div>' +
+      '</div>' +
+
+      '<!-- Шапка каталога: логотип + тип заказа + поиск + фильтры -->' +
+      '<div class="cat-header">' +
+        '<div class="cat-top-row">' +
+          '<div class="brand-logo" id="cat-brand-home" style="cursor:pointer;" title="Вернуться на заставку">' +
+            '<div class="brand-logo-main">это <span>база</span></div>' +
+            '<div class="brand-logo-sub">здесь еда · ул. Ленина, 72</div>' +
+          '</div>' +
+          '<button class="filter-chip" id="cat-order-type-btn" style="background:#FFF1EE; color:#D65E4A; font-weight:800;">' + typeLabel + '</button>' +
+          '<div class="search-box">' +
+            '<span class="search-icon">🔍</span>' +
+            '<input type="text" class="search-input" id="cat-search" placeholder="Найти шаурму, бургер, пиццу..." />' +
+            '<button class="search-clear hidden" id="cat-search-clear">×</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="filters-row" id="cat-filters"></div>' +
+      '</div>' +
+
+      '<!-- Тело каталога: 12 категорий слева + сетка товаров справа -->' +
+      '<div class="cat-body">' +
+        '<aside class="cat-sidebar scroll-y" id="cat-sidebar"></aside>' +
+        '<div class="cat-main scroll-y" id="cat-main"></div>' +
+      '</div>' +
+
+      '<!-- Нижняя плашка корзины -->' +
+      '<div class="cat-cart-bar" id="cat-cart-bar">' +
+        '<div class="cat-cart-left">' +
+          '<div class="cat-cart-count" id="bar-count">0</div>' +
+          '<div>' +
+            '<div class="cat-cart-label">Мой заказ</div>' +
+            '<div class="cat-cart-sub" id="bar-sub">Добавьте блюда из меню</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cat-cart-sum" id="bar-sum">0 ₽</div>' +
+      '</div>';
   },
-  renderSidebar: function () {
-    const act = window.Kiosk.state.activeCat;
-    document.getElementById('catalog-sidebar').innerHTML = window.KioskData.CATEGORIES.map(function (c) {
-      return '<button class="side-cat' + (c.id === act ? ' active' : '') + '" data-cid="' + c.id + '" type="button"><span class="side-cat-ico">' + c.ico + '</span><span class="side-cat-name">' + c.name + '</span></button>';
-    }).join('');
+
+  bindEvents: function() {
+    var self = this;
+    var searchInput = document.getElementById('cat-search');
+    var clearBtn = document.getElementById('cat-search-clear');
+
+    // Логотип возвращает на Заставку
+    var brandHome = document.getElementById('cat-brand-home');
+    if (brandHome) {
+      brandHome.addEventListener('click', function() {
+        window.Kiosk.router.go('idle');
+      });
+    }
+
+    // Переключатель «В зале / С собой» прямо в шапке
+    var typeBtn = document.getElementById('cat-order-type-btn');
+    if (typeBtn) {
+      typeBtn.addEventListener('click', function() {
+        var next = window.Kiosk.state.orderType === 'takeaway' ? 'dine-in' : 'takeaway';
+        window.Kiosk.state.orderType = next;
+        typeBtn.textContent = next === 'takeaway' ? '🛍 С собой' : '🍽 В зале';
+      });
+    }
+
+    // Поиск
+    searchInput.addEventListener('input', function() {
+      window.Kiosk.state.searchQuery = this.value.trim().toLowerCase();
+      clearBtn.classList.toggle('hidden', !window.Kiosk.state.searchQuery);
+      self.renderCatalogContent();
+    });
+
+    clearBtn.addEventListener('click', function() {
+      searchInput.value = '';
+      window.Kiosk.state.searchQuery = '';
+      clearBtn.classList.add('hidden');
+      self.renderCatalogContent();
+    });
+
+    // Переход в корзину
+    document.getElementById('cat-cart-bar').addEventListener('click', function() {
+      window.Kiosk.router.go('cart');
+    });
+
+    // Односторонняя синхронизация скролла каталога -> подсветка категории слева
+    var mainEl = document.getElementById('cat-main');
+    mainEl.addEventListener('scroll', function() {
+      var sections = mainEl.querySelectorAll('.cat-section');
+      var topOffset = mainEl.scrollTop + 90;
+      var currentCat = null;
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].offsetTop <= topOffset) {
+          currentCat = sections[i].getAttribute('data-cat');
+        }
+      }
+      if (currentCat && currentCat !== window.Kiosk.state.activeCategory) {
+        window.Kiosk.state.activeCategory = currentCat;
+        self.highlightSidebar(currentCat);
+      }
+    });
+
+    // Клик по верхней видеополоске
+    document.getElementById('video-strip').addEventListener('click', function() {
+      var scenes = (window.KioskData.VIDEO_STRIP && window.KioskData.VIDEO_STRIP.scenes) || [];
+      var scene = scenes[self._sceneIdx];
+      if (!scene) return;
+      if (scene.targetScreen === 'combo') {
+        window.Kiosk.router.go('combo');
+      } else if (scene.targetItemId) {
+        window.Kiosk.router.go('card', { itemId: scene.targetItemId });
+      }
+    });
+
+    // Загрузка пользовательского .mp4 из студийной панели (если она есть)
+    var uploadVidBtn = document.getElementById('btn-upload-video');
+    var inputVid = document.getElementById('input-video-file');
+    if (uploadVidBtn && inputVid && !uploadVidBtn._bound) {
+      uploadVidBtn._bound = true;
+      uploadVidBtn.addEventListener('click', function() { inputVid.click(); });
+      inputVid.addEventListener('change', function() {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        self.playCustomVideo(URL.createObjectURL(file));
+        window.Kiosk.router.go('catalog');
+        if (window.Kiosk.showToast) window.Kiosk.showToast('Видео загружено в верхнюю полоску');
+      });
+    }
   },
-  highlightSidebar: function (cid) {
-    document.querySelectorAll('#catalog-sidebar .side-cat').forEach(function (el) { el.classList.toggle('active', el.dataset.cid === cid); });
+
+  renderFilters: function() {
+    var self = this;
+    var wrap = document.getElementById('cat-filters');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+
+    window.KioskData.FILTERS.forEach(function(f) {
+      var btn = document.createElement('button');
+      btn.className = 'filter-chip' + (window.Kiosk.state.activeFilter === f.id ? ' active' : '');
+      btn.textContent = f.label;
+      btn.addEventListener('click', function() {
+        window.Kiosk.state.activeFilter = f.id;
+        self.renderFilters();
+        self.renderCatalogContent();
+      });
+      wrap.appendChild(btn);
+    });
   },
-  renderCatalog: function () {
-    const q = window.Kiosk.state.search.trim().toLowerCase(), flt = window.Kiosk.state.filter, isF = q.length > 0 || flt !== 'all';
-    let html = '';
-    window.KioskData.CATEGORIES.forEach(function (cat) {
-      const items = window.KioskData.PRODUCTS.filter(function (p) {
-        const inC = cat.id === 'hits' ? (p.tags && p.tags.indexOf('hit') !== -1) : p.cat === cat.id;
-        return inC && (!q || p.name.toLowerCase().indexOf(q) !== -1) && (flt === 'all' || (p.tags && p.tags.indexOf(flt) !== -1));
+
+  renderSidebar: function() {
+    var self = this;
+    var side = document.getElementById('cat-sidebar');
+    if (!side) return;
+    side.innerHTML = '';
+
+    window.KioskData.CATEGORIES.forEach(function(cat) {
+      var btn = document.createElement('button');
+      btn.className = 'cat-nav-item' + (window.Kiosk.state.activeCategory === cat.id ? ' active' : '');
+      btn.setAttribute('data-cat-btn', cat.id);
+      btn.innerHTML = '<span class="cat-ico">' + cat.icon + '</span><span class="cat-name">' + cat.name + '</span>';
+      btn.addEventListener('click', function() {
+        window.Kiosk.state.activeCategory = cat.id;
+        self.highlightSidebar(cat.id);
+        var sec = document.querySelector('.cat-section[data-cat="' + cat.id + '"]');
+        if (sec) {
+          document.getElementById('cat-main').scrollTo({ top: sec.offsetTop - 16, behavior: 'smooth' });
+        }
+      });
+      side.appendChild(btn);
+    });
+  },
+
+  highlightSidebar: function(catId) {
+    var btns = document.querySelectorAll('.cat-nav-item');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-cat-btn') === catId);
+    }
+  },
+
+  renderCatalogContent: function() {
+    var main = document.getElementById('cat-main');
+    if (!main) return;
+    var q = window.Kiosk.state.searchQuery || '';
+    var flt = window.Kiosk.state.activeFilter || 'all';
+    main.innerHTML = '';
+
+    var totalShown = 0;
+
+    window.KioskData.CATEGORIES.forEach(function(cat) {
+      var items = window.KioskData.PRODUCTS.filter(function(p) {
+        if (p.category !== cat.id) return false;
+        if (flt !== 'all' && (!p.tags || p.tags.indexOf(flt) === -1)) return false;
+        if (q && (p.name.toLowerCase().indexOf(q) === -1 && p.desc.toLowerCase().indexOf(q) === -1)) return false;
+        return true;
       });
       if (!items.length) return;
-      html += '<div class="cat-sec" id="cat-sec-' + cat.id + '" data-cid="' + cat.id + '"><h3 class="cat-sec-title">' + cat.ico + ' ' + cat.name + '</h3><div class="prod-grid">' + items.map(function (p) {
-        const feat = (!isF && p.featured && cat.id === 'shaurma') ? ' featured' : '';
-        return '<article class="prod-card' + feat + '" data-pid="' + p.id + '"><div class="prod-vis">' + (p.badge ? '<span class="prod-badge">' + p.badge + '</span>' : '') + window.KioskData.getFallbackSVG(p.type) + '</div><div class="prod-name">' + p.name + '</div><div class="prod-sub">' + p.weight + ' г · ' + p.kcal + ' ккал</div><div class="prod-price">' + p.price + ' ₽</div></article>';
-      }).join('') + '</div></div>';
+      totalShown += items.length;
+
+      var sec = document.createElement('div');
+      sec.className = 'cat-section';
+      sec.setAttribute('data-cat', cat.id);
+      sec.innerHTML = '<h2 class="cat-section-title"><span>' + cat.icon + '</span><span>' + cat.name + '</span></h2>';
+
+      var grid = document.createElement('div');
+      grid.className = 'cat-grid';
+
+      items.forEach(function(prod) {
+        var defSize = prod.sizes.find(function(s) { return s.key === prod.defaultSize; }) || prod.sizes[0];
+        var card = document.createElement('div');
+        card.className = 'prod-card' + (prod.featured ? ' featured' : '');
+
+        var badgesHtml = '';
+        if (prod.badges && prod.badges.length) {
+          badgesHtml = '<div class="prod-badges">' + prod.badges.map(function(b) {
+            return '<span class="prod-badge ' + (b.type || '') + '">' + b.text + '</span>';
+          }).join('') + '</div>';
+        }
+
+        // Проверяем кастомное фото из студии, иначе SVG-заглушка
+        var customMap = window.Kiosk.state.customPhotos && window.Kiosk.state.customPhotos[prod.id];
+        var customSrc = customMap && customMap[defSize.key] ? customMap[defSize.key].dataUrl : null;
+        var imgInner = customSrc
+          ? '<img src="' + customSrc + '" alt="' + prod.name + '" />'
+          : window.KioskData.getFallbackSVG(prod.svgType, '');
+
+        var minPrice = prod.sizes[0].price;
+        var priceText = prod.sizes.length > 1 ? ('от ' + minPrice + ' ₽') : (minPrice + ' ₽');
+
+        card.innerHTML =
+          '<div class="prod-img-wrap">' + badgesHtml + imgInner + '</div>' +
+          '<div class="prod-info">' +
+            '<h3 class="prod-title">' + prod.name + '</h3>' +
+            '<p class="prod-desc">' + prod.desc + '</p>' +
+            '<div class="prod-meta">' + defSize.weight + ' · ' + defSize.kcal + '</div>' +
+            '<div class="prod-bottom">' +
+              '<div class="prod-price">' + priceText + '</div>' +
+              '<button class="prod-add-btn">' + (prod.isCombo ? 'Собрать' : 'Выбрать') + '</button>' +
+            '</div>' +
+          '</div>';
+
+        card.addEventListener('click', function() {
+          if (prod.isCombo) {
+            window.Kiosk.router.go('combo');
+          } else {
+            window.Kiosk.router.go('card', { itemId: prod.id });
+          }
+        });
+
+        grid.appendChild(card);
+      });
+
+      sec.appendChild(grid);
+      main.appendChild(sec);
     });
-    document.getElementById('catalog-content').innerHTML = html || '<div style="padding:80px;text-align:center;font-size:24px;color:#6E717D;">Ничего не найдено</div>';
-  },
-  updateCartBar: function () {
-    const s = window.Kiosk.getCartStats();
-    document.getElementById('cat-cart-count').textContent = s.count;
-    document.getElementById('cat-cart-total').textContent = s.total + ' ₽';
-  },
-  startStrip: function () {
-    const self = this, ctx = document.getElementById('video-strip-canvas').getContext('2d'), cfg = window.KioskData.VIDEO_STRIP;
-    function tick(now) {
-      if (now - self._sStart >= cfg.durationMs) { self._sIdx = (self._sIdx + 1) % cfg.scenes.length; self._sStart = now; }
-      document.getElementById('video-strip-fill').style.width = Math.min(100, ((now - self._sStart) / cfg.durationMs) * 100).toFixed(1) + '%';
-      if (!self._hasVid && window.Kiosk.state.screen === 'catalog') {
-        const sc = cfg.scenes[self._sIdx];
-        ctx.fillStyle = '#141416'; ctx.fillRect(0, 0, 1080, 168);
-        const sx = ((now * 0.16) % 1400) - 200;
-        const gr = ctx.createRadialGradient(sx, 84, 20, sx, 84, 340); gr.addColorStop(0, sc.glow + '55'); gr.addColorStop(1, 'rgba(20,20,22,0)');
-        ctx.fillStyle = gr; ctx.fillRect(0, 0, 1080, 168);
-        ctx.fillStyle = '#fff'; ctx.font = '900 38px sans-serif'; ctx.fillText(sc.title, 40, 78);
-        ctx.fillStyle = '#C7CAD6'; ctx.font = '600 21px sans-serif'; ctx.fillText(sc.sub, 40, 118);
-        ctx.fillStyle = '#EB7A67'; ctx.beginPath(); ctx.roundRect(838, 52, 204, 64, 18); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = '800 22px sans-serif'; ctx.fillText('Открыть →', 882, 92);
-      }
-      requestAnimationFrame(tick);
+
+    if (totalShown === 0) {
+      main.innerHTML = '<div style="text-align:center; padding:80px 20px; color:var(--muted); font-size:26px; font-weight:700;">Ничего не найдено. Попробуйте другой запрос или фильтр.</div>';
     }
-    requestAnimationFrame(tick);
+  },
+
+  updateCartBar: function() {
+    var cart = window.Kiosk.state.cart || [];
+    var count = 0;
+    var sum = 0;
+    cart.forEach(function(item) {
+      count += item.qty;
+      sum += item.unitPrice * item.qty;
+    });
+    var cntEl = document.getElementById('bar-count');
+    var sumEl = document.getElementById('bar-sum');
+    var subEl = document.getElementById('bar-sub');
+    var typeBtn = document.getElementById('cat-order-type-btn');
+
+    if (cntEl) cntEl.textContent = count;
+    if (sumEl) sumEl.textContent = sum + ' ₽';
+    if (subEl) subEl.textContent = count > 0 ? ('Позиций в заказе: ' + count + ' · Нажмите для оплаты') : 'Добавьте блюда из меню';
+    if (typeBtn) typeBtn.textContent = window.Kiosk.state.orderType === 'takeaway' ? '🛍 С собой' : '🍽 В зале';
+  },
+
+  playCustomVideo: function(src) {
+    var vid = document.getElementById('strip-video');
+    var canvas = document.getElementById('strip-canvas');
+    if (!vid || !canvas) return;
+    vid.src = src;
+    vid.classList.remove('hidden');
+    canvas.classList.add('hidden');
+    vid.play().catch(function() {});
+  },
+
+  initVideoStrip: function() {
+    var self = this;
+    var cfg = window.KioskData.VIDEO_STRIP || {
+      videoUrl: 'assets/video/promo.mp4',
+      scenes: [
+        { tag: 'ХИТ СЕЗОНА', title: 'Грибная Шаурма XXL', sub: 'Жареные шампиньоны и сливочно-грибной соус', cta: 'Выбрать · 399 ₽', targetScreen: 'card', targetItemId: 'shaurma-mushroom', accent: '#EB7A67' },
+        { tag: 'СВИНИНА В ИГРЕ', title: 'Шаурма со свининой гриль', sub: 'Сочная свиная шея на углях и соус BBQ', cta: 'Попробовать · 369 ₽', targetScreen: 'card', targetItemId: 'shaurma-pork', accent: '#F59E0B' },
+        { tag: 'ВЫГОДА −25%', title: 'Комбо «Это База»', sub: 'Основное + картофель фри + напиток 0.4 л', cta: 'Собрать · 499 ₽', targetScreen: 'combo', accent: '#16A34A' }
+      ]
+    };
+
+    var vid = document.getElementById('strip-video');
+    if (vid && cfg.videoUrl) {
+      vid.src = cfg.videoUrl;
+      vid.addEventListener('loadeddata', function() {
+        vid.classList.remove('hidden');
+        var c = document.getElementById('strip-canvas');
+        if (c) c.classList.add('hidden');
+        vid.play().catch(function() {});
+      });
+    }
+
+    var progWrap = document.getElementById('vs-progress');
+    if (progWrap) {
+      progWrap.innerHTML = '';
+      cfg.scenes.forEach(function(_, i) {
+        var bar = document.createElement('div');
+        bar.className = 'vs-bar';
+        bar.innerHTML = '<div class="vs-bar-fill" id="vs-fill-' + i + '"></div>';
+        progWrap.appendChild(bar);
+      });
+    }
+
+    function applyScene(idx) {
+      var sc = cfg.scenes[idx];
+      if (!sc) return;
+      var tagEl = document.getElementById('vs-tag');
+      if (tagEl) { tagEl.textContent = sc.tag; tagEl.style.background = sc.accent || '#EB7A67'; }
+      var tEl = document.getElementById('vs-title');
+      if (tEl) tEl.textContent = sc.title;
+      var sEl = document.getElementById('vs-sub');
+      if (sEl) sEl.textContent = sc.sub;
+      var cEl = document.getElementById('vs-cta');
+      if (cEl) cEl.textContent = sc.cta;
+    }
+    applyScene(0);
+
+    // 60 FPS canvas-анимация углей и света
+    var canvas = document.getElementById('strip-canvas');
+    if (canvas) {
+      var ctx = canvas.getContext('2d');
+      var sparks = [];
+      for (var s = 0; s < 30; s++) {
+        sparks.push({
+          x: Math.random() * 1080,
+          y: Math.random() * 168,
+          r: 1.5 + Math.random() * 3,
+          vx: 0.4 + Math.random() * 1.1,
+          vy: -0.3 - Math.random() * 0.7,
+          a: 0.25 + Math.random() * 0.65
+        });
+      }
+      var tick = 0;
+      if (self._rafId) cancelAnimationFrame(self._rafId);
+      function draw() {
+        tick++;
+        ctx.fillStyle = '#141416';
+        ctx.fillRect(0, 0, 1080, 168);
+
+        var grad = ctx.createRadialGradient(540 + Math.sin(tick * 0.015) * 260, 84, 20, 540, 84, 520);
+        grad.addColorStop(0, 'rgba(235, 122, 103, 0.30)');
+        grad.addColorStop(1, 'rgba(20, 20, 22, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1080, 168);
+
+        for (var i = 0; i < sparks.length; i++) {
+          var p = sparks[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x > 1090) p.x = -10;
+          if (p.y < -10) p.y = 178;
+          ctx.fillStyle = 'rgba(251, 146, 60,' + p.a + ')';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        self._rafId = requestAnimationFrame(draw);
+      }
+      self._rafId = requestAnimationFrame(draw);
+    }
+
+    clearInterval(self._stripTimer);
+    self._stripTimer = setInterval(function() {
+      self._sceneProgress += 4;
+      if (self._sceneProgress >= 100) {
+        self._sceneProgress = 0;
+        self._sceneIdx = (self._sceneIdx + 1) % cfg.scenes.length;
+        applyScene(self._sceneIdx);
+      }
+      for (var i = 0; i < cfg.scenes.length; i++) {
+        var fill = document.getElementById('vs-fill-' + i);
+        if (!fill) continue;
+        if (i < self._sceneIdx) fill.style.width = '100%';
+        else if (i === self._sceneIdx) fill.style.width = self._sceneProgress + '%';
+        else fill.style.width = '0%';
+      }
+    }, 200);
   }
 };
