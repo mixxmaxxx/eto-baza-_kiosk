@@ -1,0 +1,78 @@
+#screen-idle { background: #141416; color: #fff; position: relative; }
+.idle-progress {
+  position: absolute; top: 28px; left: 36px; right: 36px; height: 8px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; z-index: 25;
+}
+.idle-pseg { background: rgba(255,255,255,0.22); border-radius: 999px; overflow: hidden; cursor: pointer; }
+.idle-pfill { height: 100%; width: 0%; background: #fff; }
+.idle-top-controls {
+  position: absolute; top: 58px; left: 40px; right: 40px; z-index: 25;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.idle-brand { font-size: 34px; font-weight: 900; letter-spacing: -0.02em; }
+.idle-brand span { font-size: 18px; font-weight: 600; color: rgba(255,255,255,0.7); margin-left: 8px; }
+.idle-frost-btn {
+  height: 48px; padding: 0 20px; border-radius: 999px;
+  border: 1.5px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1);
+  color: #fff; font-size: 18px; font-weight: 800; cursor: pointer;
+}
+.idle-frost-btn.active { background: rgba(186,230,253,0.22); border-color: #BAE6FD; color: #E0F2FE; }
+
+.idle-viewport { position: absolute; inset: 0; overflow: hidden; cursor: grab; }
+.idle-track { display: flex; width: 3240px; height: 1920px; transition: transform 0.5s cubic-bezier(0.22,1,0.36,1); }
+.idle-slide {
+  width: 1080px; height: 1920px; padding: 170px 64px 390px;
+  display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
+}
+.idle-slide.s0 { background: radial-gradient(circle at 50% 42%, #3D1814 0%, #171416 68%, #0E0E10 100%); }
+.idle-slide.s1 { background: radial-gradient(circle at 50% 42%, #2F261A 0%, #171618 68%, #0E0E10 100%); }
+.idle-slide.s2 { background: radial-gradient(circle at 50% 42%, #133323 0%, #131716 68%, #0E0E10 100%); }
+.idle-kicker {
+  display: inline-flex; align-items: center; height: 50px; padding: 0 22px; border-radius: 999px;
+  background: rgba(235,122,103,0.22); border: 1.5px solid rgba(235,122,103,0.55);
+  color: #FFB4A6; font-size: 21px; font-weight: 800; width: fit-content;
+}
+.idle-h1 { margin-top: 22px; font-size: 86px; font-weight: 900; line-height: 0.98; letter-spacing: -0.03em; }
+.idle-desc { margin-top: 20px; font-size: 30px; line-height: 1.35; color: rgba(255,255,255,0.82); max-width: 820px; }
+.idle-vis { height: 580px; display: flex; align-items: center; justify-content: center; }
+.idle-vis svg { width: 720px; height: 480px; filter: drop-shadow(0 36px 56px rgba(0,0,0,0.55)); }
+.idle-price {
+  display: inline-flex; align-items: baseline; gap: 16px; padding: 18px 32px; border-radius: 26px;
+  background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.18); width: fit-content;
+}
+.idle-price strong { font-size: 56px; font-weight: 900; }
+.idle-price span { font-size: 24px; font-weight: 700; color: #FFB4A6; }
+
+.idle-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 22;
+  width: 68px; height: 68px; border-radius: 50%;
+  background: rgba(255,255,255,0.14); border: 1.5px solid rgba(255,255,255,0.25);
+  color: #fff; font-size: 38px; cursor: pointer;
+}
+.idle-arrow.left { left: 20px; }
+.idle-arrow.right { right: 20px; }
+
+.idle-cta-zone {
+  position: absolute; left: 0; right: 0; bottom: 105px; z-index: 30;
+  display: flex; flex-direction: column; align-items: center; gap: 22px; pointer-events: none;
+}
+.idle-dine-switch {
+  pointer-events: auto; display: inline-flex; gap: 6px; padding: 6px; border-radius: 999px;
+  background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.2);
+}
+.dine-pill {
+  height: 54px; padding: 0 30px; border-radius: 999px; border: none;
+  background: transparent; color: rgba(255,255,255,0.8); font-size: 22px; font-weight: 800; cursor: pointer;
+}
+.dine-pill.active { background: #fff; color: #1A1A1E; }
+.btn-3d-start {
+  pointer-events: auto; width: 620px; height: 120px; border-radius: 999px; border: none;
+  background: linear-gradient(180deg, #F38E7D 0%, #EB7A67 52%, #D96450 100%);
+  color: #fff; font-size: 38px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 26px 52px rgba(235,122,103,0.52), 0 10px 20px rgba(0,0,0,0.38), inset 0 3px 2px rgba(255,255,255,0.45);
+  animation: float3d 3.2s ease-in-out infinite;
+}
+@keyframes float3d { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+
+#frost-canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 45; pointer-events: none; transition: opacity 0.7s ease; }
+#frost-canvas.melted { opacity: 0; }
