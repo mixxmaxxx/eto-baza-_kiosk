@@ -1,5 +1,5 @@
 .idle-screen {
-  background: #141416; color: #FFFFFF; position: relative; user-select: none; touch-action: pan-y;
+  background: #141416; color: #FFFFFF; user-select: none; touch-action: pan-y;
 }
 .idle-slides { position: relative; width: 100%; height: 100%; overflow: hidden; cursor: grab; }
 .idle-slides:active { cursor: grabbing; }

@@ -4,7 +4,6 @@
    ========================================================= */
 
 .card-screen {
-  position: relative;
   background: #101114;
   color: #FFFFFF;
   --glass-bg: rgba(20, 21, 26, var(--sheet-alpha, 0.74));
