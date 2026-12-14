@@ -4,6 +4,7 @@ window.Kiosk.card = {
   init: function() {
     var root = document.getElementById('screen-card');
     if (!root) return;
+    root.classList.add('card-screen');
 
     window.Kiosk.state = window.Kiosk.state || {};
     if (!window.Kiosk.state.glassTheme) window.Kiosk.state.glassTheme = 'dark';
