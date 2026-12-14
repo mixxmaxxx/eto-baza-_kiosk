@@ -10,7 +10,20 @@ window.Kiosk.idle = {
 
   getSlides: function() {
     if (window.KioskData && window.KioskData.IDLE_SLIDES && window.KioskData.IDLE_SLIDES.length) {
-      return window.KioskData.IDLE_SLIDES;
+      return window.KioskData.IDLE_SLIDES.map(function(s) {
+        var backgrounds = {
+          s0: 'radial-gradient(circle at 75% 25%, #3B1C19 0%, #141416 68%)',
+          s1: 'radial-gradient(circle at 25% 30%, #3A2512 0%, #141416 68%)',
+          s2: 'radial-gradient(circle at 70% 35%, #122E21 0%, #141416 68%)'
+        };
+        return Object.assign({}, s, {
+          bg: s.bg || backgrounds[s.cls] || backgrounds.s0,
+          tag: s.tag || s.kicker || 'ХИТ МЕНЮ',
+          sub: s.sub || s.desc || '',
+          svgType: s.svgType || s.type || 'shaurma',
+          targetItemId: s.targetItemId || s.itemId
+        });
+      });
     }
     return [
       {
