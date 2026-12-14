@@ -2,7 +2,7 @@
    ЭКРАН 1: ЗАСТАВКА (СВАЙП-БАННЕРЫ + 3D-КНОПКА + ИНЕЙ)
    ========================================================= */
 
-.idle-screen {
+.idle-screen,`n#screen-idle {
   background: #141416;
   color: #FFFFFF;
   position: relative;
