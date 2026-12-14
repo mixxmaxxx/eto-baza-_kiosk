@@ -96,6 +96,32 @@
     .demo-btn:hover { background: rgba(255, 255, 255, 0.15); }
     .demo-btn.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
 
+    .demo-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.16);
+      margin: 0 2px;
+    }
+
+    .demo-file-label {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px dashed rgba(235, 122, 103, 0.7);
+      background: rgba(235, 122, 103, 0.14);
+      color: #FFB4A6;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .demo-file-label:hover { background: rgba(235, 122, 103, 0.26); color: #FFFFFF; }
+    .demo-file-label input { display: none; }
+
     /* Обёртка сцены 1080×1920 */
     #stage-wrapper {
       flex: 1;
@@ -373,7 +399,7 @@
     .cat-content {
       flex: 1;
       overflow-y: auto;
-      padding: 22px 24px 240px;
+      padding: 22px 24px 310px;
       background: var(--bg-white);
       scroll-behavior: smooth;
     }
@@ -508,9 +534,9 @@
     /* НОВОЕ v2: Нижний акционный баннер + плавающая корзина */
     .cat-bottom-stack {
       position: absolute;
-      left: 24px;
-      right: 24px;
-      bottom: 24px;
+      left: 0;
+      right: 0;
+      bottom: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -519,49 +545,143 @@
       pointer-events: none;
     }
 
-    .cat-promo-banner {
-      width: 100%;
-      height: 82px;
-      padding: 0 28px;
-      border-radius: 24px;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      background: linear-gradient(90deg, #1E1F24 0%, #322426 60%, #E97663 100%);
-      color: #FFFFFF;
-      font-family: inherit;
+    /* =========================================================================
+       ВИДЕОПОЛОСКА (1080 × 168 PX) — CANVAS 60 FPS + ПОДДЕРЖКА .MP4/.WEBM
+       ========================================================================= */
+    #video-strip-top-slot {
+      width: 1080px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    #video-strip-bottom-slot {
+      width: 1080px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .video-strip-banner {
+      width: 1080px;
+      height: 168px;
+      position: relative;
+      overflow: hidden;
+      background: #141416;
       cursor: pointer;
       pointer-events: auto;
-      box-shadow: 0 12px 30px rgba(30, 31, 36, 0.26);
+      flex-shrink: 0;
+      box-shadow: 0 12px 32px rgba(20, 20, 22, 0.34);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.08);
       transition: transform 0.16s var(--ease-out);
     }
-    .cat-promo-banner:active { transform: scale(0.98); }
-    .promo-banner-left {
+    .video-strip-banner:active { transform: scale(0.992); }
+    .video-strip-banner.is-hidden { display: none; }
+
+    .video-strip-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 168px;
+      display: block;
+    }
+
+    .video-strip-video {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 168px;
+      object-fit: cover;
+      display: none;
+      z-index: 2;
+    }
+    .video-strip-video.is-active { display: block; }
+
+    .video-strip-top-meta {
+      position: absolute;
+      top: 12px;
+      left: 24px;
+      z-index: 5;
       display: flex;
       align-items: center;
-      gap: 14px;
-      font-size: 22px;
-      font-weight: 800;
+      gap: 8px;
+      pointer-events: none;
     }
-    .promo-banner-old {
-      text-decoration: line-through;
-      opacity: 0.65;
-      font-weight: 600;
-      font-size: 19px;
-      margin-left: 6px;
-    }
-    .promo-banner-cta {
-      height: 48px;
-      padding: 0 22px;
-      border-radius: 14px;
-      background: #FFFFFF;
-      color: var(--text-main);
-      font-size: 19px;
+
+    .video-strip-pill {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(20, 20, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #E8EAF0;
+      font-size: 12px;
       font-weight: 800;
+      letter-spacing: 0.05em;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      backdrop-filter: blur(6px);
+    }
+    .video-rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #EB7A67;
+      box-shadow: 0 0 8px #EB7A67;
+    }
+
+    .video-strip-dots {
+      position: absolute;
+      top: 12px;
+      right: 24px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .vdot-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(20, 20, 22, 0.65);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .vdot-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .video-strip-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 5px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 0 4px;
+      z-index: 6;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .vprog-seg {
+      height: 100%;
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      border-radius: 999px;
+    }
+    .vprog-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
     }
 
     .cat-floating-cart {
@@ -1523,15 +1643,24 @@
 
   <!-- Внешняя демо-панель -->
   <div id="demo-toolbar">
-    <span class="demo-label">Киоск v2 (1080×1920):</span>
+    <span class="demo-label">Киоск v2:</span>
     <button class="demo-btn active" data-demo="catalog" type="button">Каталог</button>
-    <button class="demo-btn" data-demo="cardSizes" type="button">Карточка: размеры и состав</button>
-    <button class="demo-btn" data-demo="cardMods7" type="button">Карточка: 7 модификаторов</button>
-    <button class="demo-btn" data-demo="combo" type="button">Комбо-конструктор</button>
-    <button class="demo-btn" data-demo="upsell" type="button">Матовое окно допродаж</button>
-    <button class="demo-btn" data-demo="cart" type="button">Корзина + Айко</button>
-    <button class="demo-btn" data-demo="payok" type="button">Оплата + QR</button>
-    <button class="demo-btn" data-demo="mobileQueue" type="button">Очередь на телефоне</button>
+    <button class="demo-btn" data-demo="cardSizes" type="button">Карточка (А)</button>
+    <button class="demo-btn" data-demo="cardModsB" type="button">Модиф. (Б)</button>
+    <button class="demo-btn" data-demo="cardMods7" type="button">7 допов (В)</button>
+    <button class="demo-btn" data-demo="upsell" type="button">Допродажа (Г)</button>
+    <button class="demo-btn" data-demo="combo" type="button">Комбо</button>
+    <button class="demo-btn" data-demo="cart" type="button">Корзина</button>
+    <button class="demo-btn" data-demo="payok" type="button">QR Очередь</button>
+    <button class="demo-btn" data-demo="mobileQueue" type="button">Телефон (QR)</button>
+    <span class="demo-sep"></span>
+    <button class="demo-btn active" data-vpos="bottom" type="button">Полоска: Внизу</button>
+    <button class="demo-btn" data-vpos="top" type="button">Полоска: Сверху</button>
+    <button class="demo-btn" data-vpos="off" type="button">Полоска: Выкл</button>
+    <label class="demo-file-label">
+      <span>▶ Загрузить .mp4</span>
+      <input type="file" id="input-upload-video" accept="video/mp4,video/webm" />
+    </label>
   </div>
 
   <div id="stage-wrapper">
@@ -1560,6 +1689,9 @@
           </div>
         </header>
 
+        <!-- Слот для видеополоски СВЕРХУ (на всю ширину 1080px) -->
+        <div id="video-strip-top-slot"></div>
+
         <div class="cat-body">
           <!-- Левый сайдбар 10 категорий -->
           <aside class="cat-sidebar no-scrollbar" id="cat-sidebar"></aside>
@@ -1586,18 +1718,31 @@
               </div>
             </div>
 
+            <!-- Сквозной каталог -->
             <main class="cat-content thin-scroll" id="cat-content"></main>
           </div>
 
-          <!-- Нижний акционный баннер + плавающая корзина -->
+          <!-- Нижний акционный баннер (видеополоска) + плавающая корзина -->
           <div class="cat-bottom-stack">
-            <button class="cat-promo-banner" id="btn-open-combo-banner" type="button">
-              <div class="promo-banner-left">
-                <span>🔥 Собери Комбо-ланч за 599 ₽</span>
-                <span class="promo-banner-old">749 ₽</span>
+            <div id="video-strip-bottom-slot">
+              <div class="video-strip-banner" id="video-strip-banner" title="Нажмите, чтобы открыть акцию">
+                <canvas class="video-strip-canvas" id="video-strip-canvas" width="1080" height="168"></canvas>
+                <video class="video-strip-video" id="video-strip-video" muted autoplay loop playsinline></video>
+                <div class="video-strip-top-meta">
+                  <span class="video-strip-pill"><span class="video-rec-dot"></span><span id="video-strip-mode-label">ВИДЕО • 16:3</span></span>
+                </div>
+                <div class="video-strip-dots" id="video-strip-dots">
+                  <button class="vdot-btn active" data-vscene="0" type="button">1</button>
+                  <button class="vdot-btn" data-vscene="1" type="button">2</button>
+                  <button class="vdot-btn" data-vscene="2" type="button">3</button>
+                </div>
+                <div class="video-strip-progress">
+                  <div class="vprog-seg"><div class="vprog-fill" id="vprog-0"></div></div>
+                  <div class="vprog-seg"><div class="vprog-fill" id="vprog-1"></div></div>
+                  <div class="vprog-seg"><div class="vprog-fill" id="vprog-2"></div></div>
+                </div>
               </div>
-              <span class="promo-banner-cta">Выбрать ›</span>
-            </button>
+            </div>
 
             <button class="cat-floating-cart" id="btn-cat-floating-cart" type="button">
               <span>🛍</span>
@@ -2194,7 +2339,8 @@
           {
             id: 'shawarma', name: 'Шаурма', svg: 'shawarma', accent: '#E97663',
             items: [
-              { id: 'sh-mush', name: 'Грибная Шаурма XXL', featured: true, weight: 440, price: 449, oldPrice: 529, badges: ['ХИТ', '-15%'], tags: ['hit', 'profit', 'nopork'], svg: 'shawarma', accent: '#E97663', nutri100: { kcal: 168, p: 9, f: 7, c: 18 }, sizes: SHAWARMA_SIZES, defaultSize: 'XXL', baseIngredients: ['Лук маринованный', 'Халапеньо', 'Помидоры', 'Чесночный соус'], desc: 'Курочка гриль, белые грибы в сливочном соусе, свежие овощи, авторский и горчичный соусы в хрустящем лаваше.', modGroups: SHAWARMA_MODS },
+              { id: 'sh-mush', name: 'Грибная Шаурма XXL', featured: true, weight: 440, price: 498, oldPrice: 585, badges: ['ХИТ', '-15%'], tags: ['hit', 'profit', 'nopork'], svg: 'shawarma', accent: '#E97663', nutri100: { kcal: 168, p: 9, f: 7, c: 18 }, sizes: SHAWARMA_SIZES, defaultSize: 'XXL', baseIngredients: ['Лук маринованный', 'Халапеньо', 'Помидоры', 'Чесночный соус'], desc: 'Курочка гриль, белые грибы в сливочном соусе, свежие овощи, авторский и горчичный соусы в хрустящем лаваше.', modGroups: SHAWARMA_MODS },
+              { id: 'sh-pork', name: 'Свинина в игре', weight: 410, price: 349, oldPrice: 419, badges: ['НОВИНКА', '-17%'], tags: ['new', 'profit', 'hit'], svg: 'shawarma', accent: '#D84315', nutri100: { kcal: 196, p: 11, f: 10, c: 17 }, sizes: SHAWARMA_SIZES, defaultSize: 'XL', baseIngredients: ['Красный лук', 'Маринованные огурцы', 'Соус BBQ'], desc: 'Новая сочная шаурма со свининой на углях, хрустящими овощами и дымным соусом барбекю.', modGroups: SHAWARMA_MODS },
               { id: 'sh-mega', name: 'MEGABYTES', weight: 440, price: 499, badges: ['ТОП ПРОДАЖ'], tags: ['hit', 'nopork'], svg: 'shawarma', accent: '#E97663', nutri100: { kcal: 182, p: 11, f: 8, c: 19 }, sizes: SHAWARMA_SIZES, defaultSize: 'XL', baseIngredients: ['Лук маринованный', 'Помидоры', 'Огурцы', 'Чесночный соус'], desc: 'Двойная порция курицы гриль, хрустящие овощи и фирменный сливочно-чесночный соус.', modGroups: SHAWARMA_MODS },
               { id: 'sh-black', name: 'BLACK BBQ Острая', weight: 390, price: 449, badges: ['ОТ ШЕФА'], tags: ['spicy'], svg: 'shawarma', accent: '#2C2C32', nutri100: { kcal: 174, p: 10, f: 8, c: 16 }, sizes: SHAWARMA_SIZES, defaultSize: 'XL', baseIngredients: ['Лук маринованный', 'Халапеньо', 'Соус BBQ'], desc: 'Чёрный пшеничный лаваш, копчёная курочка, хрустящий бекон, халапеньо и дымный соус барбекю.', modGroups: SHAWARMA_MODS }
             ]
@@ -2257,31 +2403,17 @@
             items: [
               { id: 'dr-cola', name: 'Кола', weight: 400, price: 129, badges: [], tags: ['nopork'], svg: 'bubble', accent: '#3B2314', nutri100: { kcal: 42, p: 0, f: 0, c: 10 }, sizes: DRINK_SIZES, defaultSize: '0.4', desc: 'Охлаждённый газированный напиток.', modGroups: BUBBLE_MODS }
             ]
-          }
-        ];
-
-        const COMBO_SLOTS = [
+          },
           {
-            id: 'main', title: '1. Основное блюдо', short: 'Основное',
-            options: [
-              { id: 'cm-sh', name: 'Грибная Шаурма XL', extra: 0, svg: 'shawarma', accent: '#E97663' },
-              { id: 'cm-bg', name: 'Смэш Дижон', extra: 0, svg: 'burger', accent: '#E97663' },
-              { id: 'cm-prem', name: 'Смэш «Гриб Мой» Премиум', extra: 40, svg: 'burger', accent: '#7C3AED' }
+            id: 'sauces-cat', name: 'Соусы', svg: 'sauce', accent: '#FFCA3A',
+            items: [
+              { id: 'sc-cat-1', name: 'Сырный соус', weight: 30, price: 49, badges: ['ХИТ'], tags: ['hit', 'nopork'], svg: 'sauce', accent: '#FFCA3A', nutri100: { kcal: 320, p: 2, f: 30, c: 8 }, desc: 'Густой сливочно-сырный соус.', modGroups: SHAWARMA_MODS.slice(0, 1) }
             ]
           },
           {
-            id: 'snack', title: '2. Закуска', short: 'Закуска',
-            options: [
-              { id: 'cs-fries', name: 'Картофель фри M', extra: 0, svg: 'fries', accent: '#E97663' },
-              { id: 'cs-nug', name: 'Наггетсы 6 шт', extra: 0, svg: 'meat', accent: '#E69E3E' }
-            ]
-          },
-          {
-            id: 'drink', title: '3. Напиток', short: 'Напиток',
-            options: [
-              { id: 'cd-cola', name: 'Кола 0.4 л', extra: 0, svg: 'bubble', accent: '#3B2314' },
-              { id: 'cd-mors', name: 'Морс брусничный', extra: 0, svg: 'bubble', accent: '#E11D48' },
-              { id: 'cd-bm', name: 'Bubble Mix Манго', extra: 60, svg: 'bubble', accent: '#F59E0B' }
+            id: 'bakery', name: 'Выпечка', svg: 'burger', accent: '#D97706',
+            items: [
+              { id: 'bk-1', name: 'Слойка с сыром', weight: 110, price: 119, badges: ['НОВИНКА'], tags: ['new', 'nopork'], svg: 'cheese', accent: '#F59E0B', nutri100: { kcal: 340, p: 9, f: 18, c: 34 }, desc: 'Тёплая хрустящая слойка с тягучим сыром.', modGroups: SHAWARMA_MODS.slice(0, 1) }
             ]
           }
         ];
@@ -2291,6 +2423,40 @@
           { id: 'up-sauce', name: 'Сырный соус', price: 49, svg: 'sauce', accent: '#FFCA3A', hasOptions: false },
           { id: 'up-bm', name: 'Bubble Mix Манго', price: 249, svg: 'bubble', accent: '#F59E0B', hasOptions: true, targetProdId: 'bm-mango' },
           { id: 'up-grib', name: 'Смэш-бургер «Гриб Мой»', price: 399, svg: 'burger', accent: '#E97663', hasOptions: true, targetProdId: 'bg-grib' }
+        ];
+
+        const COMBO_SLOTS = [
+          {
+            id: 'main',
+            short: '1. Основное',
+            title: '1. Выберите основное блюдо',
+            options: [
+              { id: 'cm-sh', name: 'Грибная Шаурма XL', extra: 0, svg: 'shawarma', accent: '#E97663' },
+              { id: 'cm-bg', name: 'Смэш Дижон', extra: 0, svg: 'burger', accent: '#E97663' },
+              { id: 'cm-xxl', name: 'Грибная Шаурма XXL', extra: 50, svg: 'shawarma', accent: '#D84315' },
+              { id: 'cm-grib', name: 'Смэш «Гриб Мой»', extra: 40, svg: 'burger', accent: '#E97663' }
+            ]
+          },
+          {
+            id: 'snack',
+            short: '2. Закуска',
+            title: '2. Выберите закуску',
+            options: [
+              { id: 'cs-fries', name: 'Картофель фри M', extra: 0, svg: 'fries', accent: '#E97663' },
+              { id: 'cs-nug', name: 'Наггетсы 6 шт', extra: 40, svg: 'meat', accent: '#E69E3E' },
+              { id: 'cs-soup', name: 'Том Ям мини', extra: 90, svg: 'soup', accent: '#D84315' }
+            ]
+          },
+          {
+            id: 'drink',
+            short: '3. Напиток',
+            title: '3. Выберите напиток',
+            options: [
+              { id: 'cd-cola', name: 'Кола 0.4 л', extra: 0, svg: 'bubble', accent: '#3B2314' },
+              { id: 'cd-mango', name: 'Bubble Mix Манго', extra: 50, svg: 'bubble', accent: '#F59E0B' },
+              { id: 'cd-berry', name: 'Малиновый бархат', extra: 50, svg: 'bubble', accent: '#E11D48' }
+            ]
+          }
         ];
 
         function findProductById(id) {
@@ -2998,7 +3164,6 @@
           renderComboSheet();
         });
         document.getElementById('btn-combo-close').addEventListener('click', closeComboSheet);
-        document.getElementById('btn-open-combo-banner').addEventListener('click', openComboSheet);
         document.getElementById('btn-add-combo').addEventListener('click', function () {
           const cp = getComboPricing();
           const desc = cp.names.join(' + ');
@@ -3379,26 +3544,267 @@
         });
 
         document.getElementById('demo-toolbar').addEventListener('click', function (e) {
-          const btn = e.target.closest('.demo-btn');
+          const posBtn = e.target.closest('[data-vpos]');
+          if (posBtn) {
+            setVideoStripPosition(posBtn.dataset.vpos);
+            document.querySelectorAll('#demo-toolbar [data-vpos]').forEach(function (b) { b.classList.toggle('active', b === posBtn); });
+            return;
+          }
+          const btn = e.target.closest('.demo-btn[data-demo]');
           if (!btn) return;
           const mode = btn.dataset.demo;
-          document.querySelectorAll('#demo-toolbar .demo-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          document.querySelectorAll('#demo-toolbar .demo-btn[data-demo]').forEach(function (b) { b.classList.toggle('active', b === btn); });
           closePayOkModal();
           closeMobileQueue();
 
           if (mode === 'catalog') { closeCartScreen(); closeUpsellModal(); closeProductCard(); closeComboSheet(); }
           else if (mode === 'cardSizes') { closeCartScreen(); openProductCard(findProductById('sh-mush'), null, false); }
+          else if (mode === 'cardModsB') { closeCartScreen(); openProductCard(findProductById('sh-mush'), null, true); }
           else if (mode === 'cardMods7') {
             closeCartScreen();
             const seven = [['sc-mush', 1], ['sc-cheese', 1], ['ex-cheddar', 2], ['ex-bacon', 1], ['ex-jalapeno', 1], ['ex-mush', 1], ['ex-onionjam', 1]];
             openProductCard(findProductById('sh-mush'), seven, true);
           }
           else if (mode === 'combo') { openComboSheet(); }
-          else if (mode === 'upsell') { closeCartScreen(); closeProductCard(); closeComboSheet(); openUpsellModal('Грибная Шаурма XXL (1 шт.) · 449 ₽', '+ Сливочно-грибной, Сыр Чеддер'); }
+          else if (mode === 'upsell') { closeCartScreen(); closeProductCard(); closeComboSheet(); openUpsellModal('Грибная Шаурма XXL (1 шт.) · 498 ₽', '+ Сливочно-грибной, Сыр Чеддер'); }
           else if (mode === 'cart') { state.loyalty.loggedIn = true; openCartScreen(); }
           else if (mode === 'payok') { openCartScreen(); openPayOkModal(); }
           else if (mode === 'mobileQueue') { openMobileQueue('cooking'); }
         });
+
+        /* =========================================================================
+           10.5. ВИДЕОПОЛОСКА (60 FPS CANVAS + 3 СЦЕНЫ + ЗАГРУЗКА .MP4)
+           ========================================================================= */
+        const videoBanner = document.getElementById('video-strip-banner');
+        const videoCanvas = document.getElementById('video-strip-canvas');
+        const videoCtx = videoCanvas.getContext('2d');
+        const videoEl = document.getElementById('video-strip-video');
+        const topSlot = document.getElementById('video-strip-top-slot');
+        const bottomSlot = document.getElementById('video-strip-bottom-slot');
+
+        const VIDEO_SCENES = [
+          {
+            title: 'СВИНИНА В ИГРЕ',
+            sub: 'Новая сочная шаурма на углях',
+            price: '349 ₽',
+            oldPrice: '419 ₽',
+            cta: 'Открыть →',
+            glow: '#E5482E',
+            glow2: '#F59E0B',
+            action: function () { openProductCard(findProductById('sh-pork'), null, false); }
+          },
+          {
+            title: 'КОМБО ЭТО БАЗА',
+            sub: 'Шаурма + Фри + Напиток · выгода −20%',
+            price: '599 ₽',
+            oldPrice: '749 ₽',
+            cta: 'Собрать →',
+            glow: '#1D9A52',
+            glow2: '#F59E0B',
+            action: function () { openComboSheet(); }
+          },
+          {
+            title: 'ГРИБНАЯ ШАУРМА XXL',
+            sub: 'Хит от шефа · белые грибы в сливках',
+            price: '498 ₽',
+            oldPrice: '585 ₽',
+            cta: 'Выбрать →',
+            glow: '#EB7A67',
+            glow2: '#FBBF24',
+            action: function () { openProductCard(findProductById('sh-mush'), null, false); }
+          }
+        ];
+
+        const SCENE_DURATION = 6000;
+        let currentSceneIdx = 0;
+        let sceneStartTime = performance.now();
+        let hasCustomVideo = false;
+
+        // Частицы углей и пара
+        const embers = [];
+        for (let i = 0; i < 28; i++) {
+          embers.push({
+            x: Math.random() * 1080,
+            y: Math.random() * 168,
+            r: 1.5 + Math.random() * 3.2,
+            vy: 0.35 + Math.random() * 0.9,
+            vx: (Math.random() - 0.5) * 0.5,
+            alpha: 0.3 + Math.random() * 0.7
+          });
+        }
+
+        function setVideoStripPosition(pos) {
+          if (pos === 'off') {
+            videoBanner.classList.add('is-hidden');
+            catContent.style.paddingBottom = '150px';
+          } else if (pos === 'top') {
+            videoBanner.classList.remove('is-hidden');
+            topSlot.appendChild(videoBanner);
+            catContent.style.paddingBottom = '150px';
+          } else {
+            videoBanner.classList.remove('is-hidden');
+            bottomSlot.appendChild(videoBanner);
+            catContent.style.paddingBottom = '310px';
+          }
+        }
+
+        function updateSceneDots() {
+          document.querySelectorAll('#video-strip-dots .vdot-btn').forEach(function (b) {
+            b.classList.toggle('active', parseInt(b.dataset.vscene, 10) === currentSceneIdx);
+          });
+        }
+
+        document.getElementById('video-strip-dots').addEventListener('click', function (e) {
+          const btn = e.target.closest('.vdot-btn');
+          if (!btn) return;
+          e.stopPropagation();
+          currentSceneIdx = parseInt(btn.dataset.vscene, 10);
+          sceneStartTime = performance.now();
+          updateSceneDots();
+        });
+
+        videoBanner.addEventListener('click', function () {
+          VIDEO_SCENES[currentSceneIdx].action();
+        });
+
+        document.getElementById('input-upload-video').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const url = URL.createObjectURL(file);
+          videoEl.src = url;
+          videoEl.classList.add('is-active');
+          videoEl.play().catch(function () {});
+          hasCustomVideo = true;
+          document.getElementById('video-strip-mode-label').textContent = 'MP4 • ' + file.name.slice(0, 18);
+        });
+
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        function animateVideoStrip(now) {
+          const elapsed = now - sceneStartTime;
+          if (elapsed >= SCENE_DURATION) {
+            currentSceneIdx = (currentSceneIdx + 1) % VIDEO_SCENES.length;
+            sceneStartTime = now;
+            updateSceneDots();
+          }
+          const progress = Math.min(1, (now - sceneStartTime) / SCENE_DURATION);
+          for (let i = 0; i < 3; i++) {
+            const fill = document.getElementById('vprog-' + i);
+            if (fill) {
+              fill.style.width = i < currentSceneIdx ? '100%' : (i === currentSceneIdx ? (progress * 100).toFixed(1) + '%' : '0%');
+            }
+          }
+
+          if (!hasCustomVideo && !videoBanner.classList.contains('is-hidden')) {
+            const sc = VIDEO_SCENES[currentSceneIdx];
+            const ctx = videoCtx;
+            ctx.clearRect(0, 0, 1080, 168);
+
+            // Тёмный матовый фон #141416
+            ctx.fillStyle = '#141416';
+            ctx.fillRect(0, 0, 1080, 168);
+
+            // Плывущие лучи света
+            const sweepX = ((now * 0.14) % 1400) - 200;
+            const grad = ctx.createRadialGradient(sweepX, 84, 20, sweepX, 84, 340);
+            grad.addColorStop(0, sc.glow + '55');
+            grad.addColorStop(0.5, sc.glow2 + '22');
+            grad.addColorStop(1, 'rgba(20,20,22,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1080, 168);
+
+            // Правое свечение под фуд-эмблемой
+            const rightGlow = ctx.createRadialGradient(130, 90, 10, 130, 90, 140);
+            rightGlow.addColorStop(0, sc.glow + '66');
+            rightGlow.addColorStop(1, 'rgba(20,20,22,0)');
+            ctx.fillStyle = rightGlow;
+            ctx.fillRect(0, 0, 320, 168);
+
+            // Искры углей и лёгкий пар
+            for (let i = 0; i < embers.length; i++) {
+              const p = embers[i];
+              p.y -= p.vy;
+              p.x += p.vx + Math.sin(now * 0.002 + i) * 0.25;
+              if (p.y < -8) { p.y = 174; p.x = Math.random() * 1080; }
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,' + (p.alpha * 0.25) + ')' : 'rgba(245,158,11,' + (p.alpha * 0.65) + ')';
+              ctx.fill();
+            }
+
+            // Анимированная фуд-эмблема слева
+            const bob = Math.sin(now * 0.004) * 5;
+            ctx.save();
+            ctx.translate(120, 94 + bob);
+            ctx.rotate(-0.12);
+            drawRoundedRect(ctx, -64, -26, 128, 52, 26);
+            ctx.fillStyle = '#F4D5A3';
+            ctx.fill();
+            ctx.strokeStyle = '#DDA963';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = '#9B5A24';
+            ctx.globalAlpha = 0.45;
+            for (let g = -36; g <= 36; g += 24) {
+              ctx.fillRect(g, -22, 5, 44);
+            }
+            ctx.restore();
+
+            // Типографика акции
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '900 36px Inter, sans-serif';
+            ctx.fillText(sc.title, 224, 78);
+
+            ctx.fillStyle = '#C6C8D4';
+            ctx.font = '600 20px Inter, sans-serif';
+            ctx.fillText(sc.sub, 224, 114);
+
+            // Старая зачёркнутая цена + новая цена
+            ctx.fillStyle = '#8E92A4';
+            ctx.font = '700 22px Inter, sans-serif';
+            const oldW = ctx.measureText(sc.oldPrice).width;
+            ctx.fillText(sc.oldPrice, 680, 74);
+            ctx.strokeStyle = '#8E92A4';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(678, 67);
+            ctx.lineTo(682 + oldW, 67);
+            ctx.stroke();
+
+            ctx.fillStyle = '#EB7A67';
+            ctx.font = '900 40px Inter, sans-serif';
+            ctx.fillText(sc.price, 680, 120);
+
+            // Коралловая кнопка CTA справа
+            const pulse = 1 + Math.sin(now * 0.006) * 0.025;
+            ctx.save();
+            ctx.translate(952, 92);
+            ctx.scale(pulse, pulse);
+            drawRoundedRect(ctx, -96, -32, 192, 64, 20);
+            ctx.fillStyle = '#EB7A67';
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '800 22px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(sc.cta, 0, 1);
+            ctx.restore();
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+          }
+
+          requestAnimationFrame(animateVideoStrip);
+        }
+
+        requestAnimationFrame(animateVideoStrip);
 
         /* =========================================================================
            11. СТАРТ ПРОТОТИПА v2
