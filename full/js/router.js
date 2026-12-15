@@ -61,6 +61,13 @@ window.Kiosk.router = {
       return;
     }
 
+    if (preset === '20mods' && window.Kiosk.card) {
+      window.Kiosk.card.open(item || 'shaurma-mushroom');
+      this.go('card');
+      window.Kiosk.card.setModsLanding(true);
+      return;
+    }
+
     if (preset === '6mods' && window.Kiosk.card) {
       window.Kiosk.card.open(item || 'shaurma-mushroom');
       var list = ['m-mush-sauce', 'm-cheddar', 'm-mushrooms', 'm-bacon', 'm-jalapeno', 'm-fried-onion'];

@@ -1,17 +1,22 @@
 window.Kiosk = window.Kiosk || {};
 
 window.Kiosk.card = {
+  _scrollExpanded: false,
+
   init: function() {
     var root = document.getElementById('screen-card');
     if (!root) return;
 
     window.Kiosk.state = window.Kiosk.state || {};
-    if (!window.Kiosk.state.glassTheme) window.Kiosk.state.glassTheme = 'dark';
-    if (!window.Kiosk.state.sheetBlur) window.Kiosk.state.sheetBlur = 26;
-    if (!window.Kiosk.state.sheetAlpha) window.Kiosk.state.sheetAlpha = 0.58;
-    if (typeof window.Kiosk.state.photoScale !== 'number') window.Kiosk.state.photoScale = 100;
-    if (typeof window.Kiosk.state.photoOffsetY !== 'number') window.Kiosk.state.photoOffsetY = 0;
-    if (typeof window.Kiosk.state.sheetTop !== 'number') window.Kiosk.state.sheetTop = 610;
+    var st = window.Kiosk.state;
+    if (!st.glassTheme) st.glassTheme = 'dark';
+    if (!st.sheetBlur) st.sheetBlur = 26;
+    if (!st.sheetAlpha) st.sheetAlpha = 0.58;
+    if (typeof st.photoScale !== 'number') st.photoScale = 100;
+    if (typeof st.photoOffsetY !== 'number') st.photoOffsetY = 0;
+    if (typeof st.baseSheetTop !== 'number') st.baseSheetTop = 600;
+    if (typeof st.sheetTop !== 'number') st.sheetTop = st.baseSheetTop;
+    if (typeof st.autoFitSheet !== 'boolean') st.autoFitSheet = true;
 
     this.buildDOM(root);
     this.bindEvents();
@@ -46,6 +51,9 @@ window.Kiosk.card = {
         '<div class="sheet-sticky-head">' +
           '<span class="xray-tag" style="bottom:8px; right:28px; background:#D97706;">STICKY-ШАПКА (не уезжает при скролле)</span>' +
           '<div class="sheet-grabber-hit" id="sheet-grabber-hit" title="Потяните вверх или вниз, чтобы изменить высоту шторки"><div class="sheet-grabber"></div></div>' +
+          '<div style="display:flex; justify-content:center;">' +
+            '<button class="sheet-collapse-photo-btn hidden" id="sheet-collapse-photo-btn">🖼 Свернуть шторку и показать фото ⌄</button>' +
+          '</div>' +
           '<div class="sheet-title-row">' +
             '<div>' +
               '<h1 class="sheet-title" id="card-title">Грибная Шаурма</h1>' +
@@ -77,9 +85,12 @@ window.Kiosk.card = {
           '</div>' +
 
           '<div id="card-mods-block">' +
-            '<div class="block-heading">Добавить по вкусу <span id="card-mods-counter">Выбрано: 0</span></div>' +
+            '<div class="block-heading">' +
+              '<div>Добавить по вкусу <span id="card-mods-counter" style="margin-left:8px;">Выбрано: 0</span></div>' +
+              '<button class="mod-mode-pill" id="btn-toggle-mods-landing">Все 20 списком ⌃</button>' +
+            '</div>' +
             '<div class="mod-tabs" id="card-mod-tabs"></div>' +
-            '<div class="mod-grid" id="card-mod-grid"></div>' +
+            '<div id="card-mod-content"></div>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -104,6 +115,56 @@ window.Kiosk.card = {
       '</div>';
   },
 
+  computeInitialSheetTop: function(prod) {
+    var st = window.Kiosk.state;
+    var base = typeof st.baseSheetTop === 'number' ? st.baseSheetTop : 600;
+    if (!st.autoFitSheet) return base;
+
+    var hasSizes = prod.sizes && prod.sizes.length > 1;
+    var hasMods = !!prod.modGroupKey;
+    if (!hasSizes && !hasMods) return Math.max(base, 755);
+    if (!hasSizes && hasMods) return Math.max(base, 670);
+    return base;
+  },
+
+  recalcAutoSheetTop: function() {
+    var st = window.Kiosk.state;
+    var prod = window.Kiosk.getProduct(st.currentItemId);
+    if (!prod) return;
+
+    if (st.modsLandingOpen) {
+      st.sheetTop = 124;
+      this.applyGlassParams();
+      return;
+    }
+
+    var startTop = this.computeInitialSheetTop(prod);
+    if (!st.autoFitSheet) {
+      st.sheetTop = startTop;
+      this.applyGlassParams();
+      return;
+    }
+
+    if (this._scrollExpanded) {
+      st.sheetTop = 165;
+      this.applyGlassParams();
+      return;
+    }
+
+    var totalSel = 0;
+    Object.keys(st.selectedMods || {}).forEach(function(id) {
+      totalSel += st.selectedMods[id] || 0;
+    });
+
+    if (totalSel > 0) {
+      // Чем больше выбрано модификаторов, тем выше шторка плавно наезжает на фото
+      st.sheetTop = Math.max(195, startTop - totalSel * 54);
+    } else {
+      st.sheetTop = startTop;
+    }
+    this.applyGlassParams();
+  },
+
   getSizeArtSVG: function(svgType, scale) {
     var s = Math.max(0.76, Math.min(1.14, scale || 1));
     var inner = '';
@@ -126,16 +187,18 @@ window.Kiosk.card = {
     var body = '';
     if (id.indexOf('mush') !== -1) {
       body = '<path d="M18 40 C18 18, 62 18, 62 40 Z" fill="#D6C7B2" stroke="#A8957E" stroke-width="2.5"/><rect x="33" y="38" width="14" height="18" rx="6" fill="#EFE7DC"/><circle cx="30" cy="30" r="3" fill="#B09B82"/><circle cx="48" cy="32" r="2.5" fill="#B09B82"/>';
-    } else if (id.indexOf('cheddar') !== -1 || id.indexOf('cheese') !== -1 || id.indexOf('mozz') !== -1 || id.indexOf('feta') !== -1) {
+    } else if (id.indexOf('cheddar') !== -1 || id.indexOf('cheese') !== -1 || id.indexOf('mozz') !== -1 || id.indexOf('feta') !== -1 || id.indexOf('parm') !== -1) {
       body = '<polygon points="14,48 66,48 54,18 22,26" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5"/><circle cx="32" cy="38" r="4.5" fill="#EAB308"/><circle cx="48" cy="40" r="3.5" fill="#EAB308"/><circle cx="42" cy="28" r="3" fill="#EAB308"/>';
     } else if (id.indexOf('bacon') !== -1) {
       body = '<path d="M14 42 Q28 24 42 36 T68 28 L66 42 Q52 50 38 38 T16 52 Z" fill="#B91C1C"/><path d="M15 46 Q29 29 43 40 T67 33" fill="none" stroke="#FCA5A5" stroke-width="4"/>';
     } else if (id.indexOf('jalapeno') !== -1 || id.indexOf('sriracha') !== -1 || id.indexOf('jal') !== -1) {
       body = '<circle cx="34" cy="36" r="15" fill="#16A34A" stroke="#15803D" stroke-width="3"/><circle cx="34" cy="36" r="9" fill="#86EFAC"/><circle cx="48" cy="28" r="12" fill="#22C55E" stroke="#15803D" stroke-width="2.5"/><circle cx="48" cy="28" r="6" fill="#BBF7D0"/>';
-    } else if (id.indexOf('meat') !== -1 || id.indexOf('patty') !== -1 || id.indexOf('pepp') !== -1) {
+    } else if (id.indexOf('meat') !== -1 || id.indexOf('patty') !== -1 || id.indexOf('pepp') !== -1 || id.indexOf('chicken') !== -1) {
       body = '<ellipse cx="40" cy="38" rx="25" ry="15" fill="#7C2D12" stroke="#451A03" stroke-width="2.5"/><path d="M24 34 L34 42 M36 30 L48 42 M48 32 L56 40" stroke="#451A03" stroke-width="3" stroke-linecap="round"/>';
     } else if (id.indexOf('fries') !== -1) {
       body = '<rect x="22" y="16" width="8" height="38" rx="3" fill="#FACC15" transform="rotate(-12 26 35)"/><rect x="36" y="14" width="8" height="40" rx="3" fill="#EAB308"/><rect x="50" y="18" width="8" height="36" rx="3" fill="#FACC15" transform="rotate(14 54 35)"/>';
+    } else if (id.indexOf('tomato') !== -1) {
+      body = '<circle cx="40" cy="36" r="18" fill="#EF4444" stroke="#B91C1C" stroke-width="2.5"/><circle cx="40" cy="36" r="11" fill="#FCA5A5"/>';
     } else if (id.indexOf('onion') !== -1 || id.indexOf('pickles') !== -1) {
       body = '<circle cx="34" cy="38" r="14" fill="none" stroke="#D97706" stroke-width="5"/><circle cx="48" cy="32" r="12" fill="none" stroke="#F59E0B" stroke-width="5"/>';
     } else {
@@ -154,10 +217,17 @@ window.Kiosk.card = {
     st.removedIngs = {};
     st.cardQty = 1;
     st.drawerOpen = false;
+    st.modsLandingOpen = false;
+    this._scrollExpanded = false;
+
+    var scrollBody = document.getElementById('sheet-scroll-body');
+    if (scrollBody) scrollBody.scrollTop = 0;
 
     var groups = prod.modGroupKey ? window.KioskData.MODIFIER_GROUPS[prod.modGroupKey] : null;
     st.currentModTab = groups && groups.length ? groups[0].id : null;
+    st.sheetTop = this.computeInitialSheetTop(prod);
     this.render();
+    this.applyGlassParams();
   },
 
   getCurrentSize: function(prod) {
@@ -179,13 +249,26 @@ window.Kiosk.card = {
     return null;
   },
 
+  getTotalModifiersCount: function(prod) {
+    if (!prod.modGroupKey) return 0;
+    var groups = window.KioskData.MODIFIER_GROUPS[prod.modGroupKey] || [];
+    var total = 0;
+    for (var g = 0; g < groups.length; g++) {
+      total += (groups[g].items || []).length;
+    }
+    return total;
+  },
+
   render: function() {
     var st = window.Kiosk.state;
     var prod = window.Kiosk.getProduct(st.currentItemId);
     var size = this.getCurrentSize(prod);
 
     var screenEl = document.getElementById('screen-card');
-    if (screenEl) screenEl.classList.toggle('theme-light', st.glassTheme === 'light');
+    if (screenEl) {
+      screenEl.classList.toggle('theme-light', st.glassTheme === 'light');
+      screenEl.classList.toggle('sheet-expanded', (st.sheetTop || 600) < 420);
+    }
     var themeBtn = document.getElementById('card-theme-btn');
     if (themeBtn) themeBtn.textContent = st.glassTheme === 'light' ? '☀️ Светлое стекло' : '🌙 Тёмное стекло';
 
@@ -396,12 +479,39 @@ window.Kiosk.card = {
     });
   },
 
+  buildModCardEl: function(m) {
+    var self = this;
+    var st = window.Kiosk.state;
+    var qty = st.selectedMods[m.id] || 0;
+    var card = document.createElement('div');
+    card.className = 'mod-card' + (qty > 0 ? ' selected' : '');
+
+    var controls = qty > 0
+      ? '<div class="mod-qty-controls"><button class="mod-qty-btn m-dec">−</button><span class="mod-qty-val">' + qty + '</span><button class="mod-qty-btn m-inc">+</button></div>'
+      : '';
+
+    card.innerHTML =
+      '<div class="mod-alpha-art">' + self.getModAlphaSVG(m) + '</div>' +
+      '<div class="mod-name">' + m.name + '</div>' +
+      '<div class="mod-price">+' + m.price + ' ₽</div>' +
+      controls;
+
+    card.addEventListener('click', function(e) {
+      if (e.target.classList.contains('m-dec')) { self.setModQty(m.id, qty - 1); return; }
+      if (e.target.classList.contains('m-inc')) { self.setModQty(m.id, qty + 1); return; }
+      self.setModQty(m.id, qty > 0 ? qty + 1 : 1);
+    });
+
+    return card;
+  },
+
   renderModifiers: function(prod) {
     var self = this;
     var st = window.Kiosk.state;
     var block = document.getElementById('card-mods-block');
     var tabsEl = document.getElementById('card-mod-tabs');
-    var gridEl = document.getElementById('card-mod-grid');
+    var contentEl = document.getElementById('card-mod-content');
+    var landingBtn = document.getElementById('btn-toggle-mods-landing');
 
     if (!prod.modGroupKey) {
       block.classList.add('hidden');
@@ -410,6 +520,48 @@ window.Kiosk.card = {
     block.classList.remove('hidden');
 
     var groups = window.KioskData.MODIFIER_GROUPS[prod.modGroupKey] || [];
+    var totalMods = this.getTotalModifiersCount(prod);
+
+    if (landingBtn) {
+      landingBtn.classList.toggle('hidden', totalMods <= 6);
+      landingBtn.classList.toggle('active', !!st.modsLandingOpen);
+      landingBtn.textContent = st.modsLandingOpen
+        ? 'По группам ⌄'
+        : ('Все ' + totalMods + ' списком ⌃');
+    }
+
+    contentEl.innerHTML = '';
+
+    // РЕЖИМ ДЛИННОГО ЛЕНДИНГА (как в Додо Пицце): все 20+ модификаторов рядами с подъёмом шторки вверх на фото
+    if (st.modsLandingOpen) {
+      tabsEl.classList.add('hidden');
+
+      groups.forEach(function(g) {
+        var sec = document.createElement('div');
+        sec.className = 'mod-landing-section';
+        sec.innerHTML = '<div class="mod-landing-sec-title"><strong>' + g.name + '</strong><span>' + g.items.length + ' шт.</span></div>';
+
+        var grid = document.createElement('div');
+        grid.className = 'mod-grid';
+        g.items.forEach(function(m) {
+          grid.appendChild(self.buildModCardEl(m));
+        });
+        sec.appendChild(grid);
+        contentEl.appendChild(sec);
+      });
+
+      var collapseBottom = document.createElement('button');
+      collapseBottom.className = 'mod-expand-landing-btn';
+      collapseBottom.innerHTML = '<span>🖼 Свернуть список и вернуть фото</span><span>⌄</span>';
+      collapseBottom.addEventListener('click', function() {
+        self.setModsLanding(false);
+      });
+      contentEl.appendChild(collapseBottom);
+      return;
+    }
+
+    // ОБЫЧНЫЙ РЕЖИМ: вкладки категорий + компактная сетка + кнопка раскрытия вверх на фото
+    tabsEl.classList.remove('hidden');
     tabsEl.innerHTML = '';
     var activeGroup = groups[0];
 
@@ -417,7 +569,7 @@ window.Kiosk.card = {
       if (g.id === st.currentModTab) activeGroup = g;
       var btn = document.createElement('button');
       btn.className = 'mod-tab' + (g.id === st.currentModTab ? ' active' : '');
-      btn.textContent = g.name;
+      btn.textContent = g.name + ' (' + g.items.length + ')';
       btn.addEventListener('click', function() {
         st.currentModTab = g.id;
         self.renderModifiers(prod);
@@ -425,32 +577,37 @@ window.Kiosk.card = {
       tabsEl.appendChild(btn);
     });
 
-    gridEl.innerHTML = '';
     if (!activeGroup) return;
 
+    var gridEl = document.createElement('div');
+    gridEl.className = 'mod-grid';
     activeGroup.items.forEach(function(m) {
-      var qty = st.selectedMods[m.id] || 0;
-      var card = document.createElement('div');
-      card.className = 'mod-card' + (qty > 0 ? ' selected' : '');
-
-      var controls = qty > 0
-        ? '<div class="mod-qty-controls"><button class="mod-qty-btn m-dec">−</button><span class="mod-qty-val">' + qty + '</span><button class="mod-qty-btn m-inc">+</button></div>'
-        : '';
-
-      card.innerHTML =
-        '<div class="mod-alpha-art">' + self.getModAlphaSVG(m) + '</div>' +
-        '<div class="mod-name">' + m.name + '</div>' +
-        '<div class="mod-price">+' + m.price + ' ₽</div>' +
-        controls;
-
-      card.addEventListener('click', function(e) {
-        if (e.target.classList.contains('m-dec')) { self.setModQty(m.id, qty - 1); return; }
-        if (e.target.classList.contains('m-inc')) { self.setModQty(m.id, qty + 1); return; }
-        self.setModQty(m.id, qty > 0 ? qty + 1 : 1);
-      });
-
-      gridEl.appendChild(card);
+      gridEl.appendChild(self.buildModCardEl(m));
     });
+    contentEl.appendChild(gridEl);
+
+    if (totalMods > 6) {
+      var expandBtn = document.createElement('button');
+      expandBtn.className = 'mod-expand-landing-btn';
+      expandBtn.innerHTML = '<span>📜 Раскрыть все ' + totalMods + ' добавок вверх на фото</span><span>⌃</span>';
+      expandBtn.addEventListener('click', function() {
+        self.setModsLanding(true);
+      });
+      contentEl.appendChild(expandBtn);
+    }
+  },
+
+  setModsLanding: function(open) {
+    var st = window.Kiosk.state;
+    st.modsLandingOpen = !!open;
+    if (!open) {
+      this._scrollExpanded = false;
+      var sb = document.getElementById('sheet-scroll-body');
+      if (sb) sb.scrollTop = 0;
+    }
+    this.recalcAutoSheetTop();
+    var prod = window.Kiosk.getProduct(st.currentItemId);
+    this.renderModifiers(prod);
   },
 
   setModQty: function(modId, newQty) {
@@ -464,6 +621,7 @@ window.Kiosk.card = {
       st.selectedModsOrder = [modId].concat(st.selectedModsOrder.filter(function(id) { return id !== modId; }));
     }
     var prod = window.Kiosk.getProduct(st.currentItemId);
+    this.recalcAutoSheetTop();
     this.renderSelectedModsBar(prod);
     this.renderModifiers(prod);
     this.renderDock(prod, this.getCurrentSize(prod));
@@ -496,8 +654,36 @@ window.Kiosk.card = {
 
     document.getElementById('card-theme-btn').addEventListener('click', function() {
       st.glassTheme = st.glassTheme === 'dark' ? 'light' : 'dark';
+      if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
       self.render();
     });
+
+    var collapsePhotoBtn = document.getElementById('sheet-collapse-photo-btn');
+    if (collapsePhotoBtn) {
+      collapsePhotoBtn.addEventListener('click', function() {
+        self.setModsLanding(false);
+      });
+    }
+
+    var toggleLandingBtn = document.getElementById('btn-toggle-mods-landing');
+    if (toggleLandingBtn) {
+      toggleLandingBtn.addEventListener('click', function() {
+        self.setModsLanding(!st.modsLandingOpen);
+      });
+    }
+
+    // Автоподъём шторки при прокрутке модификаторов вниз и возврат к фото наверху
+    var scrollBody = document.getElementById('sheet-scroll-body');
+    if (scrollBody) {
+      scrollBody.addEventListener('scroll', function() {
+        if (!st.autoFitSheet || st.modsLandingOpen) return;
+        var shouldExpand = scrollBody.scrollTop > 18;
+        if (shouldExpand !== self._scrollExpanded) {
+          self._scrollExpanded = shouldExpand;
+          self.recalcAutoSheetTop();
+        }
+      }, { passive: true });
+    }
 
     document.getElementById('sel-all-btn').addEventListener('click', function() {
       st.drawerOpen = !st.drawerOpen;
@@ -508,6 +694,7 @@ window.Kiosk.card = {
       st.selectedMods = {};
       st.selectedModsOrder = [];
       st.drawerOpen = false;
+      self.recalcAutoSheetTop();
       self.render();
     });
 
@@ -563,10 +750,10 @@ window.Kiosk.card = {
     var sheetEl = document.getElementById('card-glass-sheet');
     if (grabber && sheetEl) {
       var dragStartY = null;
-      var dragStartTop = 610;
+      var dragStartTop = 600;
       grabber.addEventListener('pointerdown', function(e) {
         dragStartY = e.clientY;
-        dragStartTop = typeof st.sheetTop === 'number' ? st.sheetTop : 610;
+        dragStartTop = typeof st.sheetTop === 'number' ? st.sheetTop : 600;
         sheetEl.classList.add('dragging');
         if (grabber.setPointerCapture) grabber.setPointerCapture(e.pointerId);
       });
@@ -576,13 +763,16 @@ window.Kiosk.card = {
         var ratio = scaler ? (scaler.getBoundingClientRect().height / 1920) : 0.5;
         if (!ratio || ratio < 0.1) ratio = 0.5;
         var dy = (e.clientY - dragStartY) / ratio;
-        var nextTop = Math.round(Math.max(420, Math.min(840, dragStartTop + dy)));
+        var nextTop = Math.round(Math.max(124, Math.min(840, dragStartTop + dy)));
         st.sheetTop = nextTop;
+        st.baseSheetTop = nextTop;
+        st.modsLandingOpen = nextTop <= 180;
         self.applyGlassParams();
       });
       var endDrag = function() {
         dragStartY = null;
         sheetEl.classList.remove('dragging');
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
       };
       grabber.addEventListener('pointerup', endDrag);
       grabber.addEventListener('pointercancel', endDrag);
@@ -602,6 +792,7 @@ window.Kiosk.card = {
   },
 
   loadPhotoFile: function(itemId, sizeKey, file) {
+    var self = this;
     var reader = new FileReader();
     reader.onload = function(ev) {
       var st = window.Kiosk.state;
@@ -610,9 +801,14 @@ window.Kiosk.card = {
       st.customPhotos[itemId][sizeKey] = { dataUrl: ev.target.result, fileName: file.name };
       st.currentItemId = itemId;
       st.currentSizeKey = sizeKey;
+      st.modsLandingOpen = false;
+      self._scrollExpanded = false;
+      var prod = window.Kiosk.getProduct(itemId);
+      st.sheetTop = self.computeInitialSheetTop(prod);
+      self.applyGlassParams();
       window.Kiosk.router.go('card');
       if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
-      if (window.Kiosk.showToast) window.Kiosk.showToast('Фото для ' + sizeKey + ' загружено');
+      if (window.Kiosk.showToast) window.Kiosk.showToast('Фото для ' + sizeKey + ' загружено и подстроено');
     };
     reader.readAsDataURL(file);
   },
@@ -682,10 +878,13 @@ window.Kiosk.card = {
     var pngBtn = document.getElementById('mode-png-btn');
     var jpgBtn = document.getElementById('mode-jpg-btn');
     if (pngBtn && jpgBtn) {
+      pngBtn.classList.toggle('active', st.photoMode === 'png');
+      jpgBtn.classList.toggle('active', st.photoMode === 'jpg');
       pngBtn.addEventListener('click', function() {
         st.photoMode = 'png';
         pngBtn.classList.add('active');
         jpgBtn.classList.remove('active');
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
         self.render();
         if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
       });
@@ -693,8 +892,22 @@ window.Kiosk.card = {
         st.photoMode = 'jpg';
         jpgBtn.classList.add('active');
         pngBtn.classList.remove('active');
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
         self.render();
         if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
+      });
+    }
+
+    var autoFitBtn = document.getElementById('btn-toggle-autofit');
+    if (autoFitBtn) {
+      autoFitBtn.classList.toggle('active', !!st.autoFitSheet);
+      autoFitBtn.textContent = st.autoFitSheet ? '✨ Автоподстройка: ВКЛ' : '✨ Автоподстройка: ВЫКЛ';
+      autoFitBtn.addEventListener('click', function() {
+        st.autoFitSheet = !st.autoFitSheet;
+        autoFitBtn.classList.toggle('active', st.autoFitSheet);
+        autoFitBtn.textContent = st.autoFitSheet ? '✨ Автоподстройка: ВКЛ' : '✨ Автоподстройка: ВЫКЛ';
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+        self.recalcAutoSheetTop();
       });
     }
 
@@ -703,6 +916,7 @@ window.Kiosk.card = {
       rBlur.value = st.sheetBlur;
       rBlur.addEventListener('input', function() {
         st.sheetBlur = parseInt(this.value, 10);
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
         self.applyGlassParams();
       });
     }
@@ -712,6 +926,7 @@ window.Kiosk.card = {
       rAlpha.value = Math.round(st.sheetAlpha * 100);
       rAlpha.addEventListener('input', function() {
         st.sheetAlpha = parseInt(this.value, 10) / 100;
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
         self.applyGlassParams();
       });
     }
@@ -721,6 +936,7 @@ window.Kiosk.card = {
       rPhotoScale.value = st.photoScale;
       rPhotoScale.addEventListener('input', function() {
         st.photoScale = parseInt(this.value, 10);
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
         self.applyGlassParams();
         var prod = window.Kiosk.getProduct(st.currentItemId);
         self.renderPhoto(prod, self.getCurrentSize(prod));
@@ -732,6 +948,7 @@ window.Kiosk.card = {
       rPhotoY.value = st.photoOffsetY;
       rPhotoY.addEventListener('input', function() {
         st.photoOffsetY = parseInt(this.value, 10);
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
         self.applyGlassParams();
         var prod = window.Kiosk.getProduct(st.currentItemId);
         self.renderPhoto(prod, self.getCurrentSize(prod));
@@ -740,9 +957,13 @@ window.Kiosk.card = {
 
     var rSheetTop = document.getElementById('range-sheet-top');
     if (rSheetTop) {
-      rSheetTop.value = st.sheetTop;
+      rSheetTop.value = st.baseSheetTop;
       rSheetTop.addEventListener('input', function() {
-        st.sheetTop = parseInt(this.value, 10);
+        var val = parseInt(this.value, 10);
+        st.baseSheetTop = val;
+        st.sheetTop = val;
+        st.modsLandingOpen = val <= 180;
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
         self.applyGlassParams();
       });
     }
@@ -750,13 +971,13 @@ window.Kiosk.card = {
     var btnResetLayout = document.getElementById('btn-reset-layout');
     if (btnResetLayout) {
       btnResetLayout.addEventListener('click', function() {
-        st.photoScale = 100;
-        st.photoOffsetY = 0;
-        st.sheetTop = 610;
+        if (window.Kiosk.resetPrefs) window.Kiosk.resetPrefs();
+        st.modsLandingOpen = false;
+        self._scrollExpanded = false;
         self.applyGlassParams();
-        var prod = window.Kiosk.getProduct(st.currentItemId);
-        self.renderPhoto(prod, self.getCurrentSize(prod));
-        if (window.Kiosk.showToast) window.Kiosk.showToast('Положение фото и шторки сброшено');
+        self.render();
+        if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
+        if (window.Kiosk.showToast) window.Kiosk.showToast('Все настройки сброшены к стандартным');
       });
     }
 
@@ -774,21 +995,42 @@ window.Kiosk.card = {
         var preset = ['m-mush-sauce', 'm-cheddar', 'm-mushrooms', 'm-bacon', 'm-jalapeno', 'm-fried-onion'];
         preset.forEach(function(id) { st.selectedMods[id] = 1; });
         st.selectedModsOrder = preset.slice().reverse();
+        self.recalcAutoSheetTop();
         window.Kiosk.router.go('card');
-        if (window.Kiosk.showToast) window.Kiosk.showToast('Выбрано 6 добавок — нажмите «Все (6) ⌄»');
+        if (window.Kiosk.showToast) window.Kiosk.showToast('Выбрано 6 добавок — шторка поднялась на фото');
+      });
+    }
+
+    var preset20Btn = document.getElementById('btn-preset-20mods');
+    if (preset20Btn) {
+      preset20Btn.addEventListener('click', function() {
+        self.open('shaurma-mushroom');
+        window.Kiosk.router.go('card');
+        self.setModsLanding(true);
+        if (window.Kiosk.showToast) window.Kiosk.showToast('Раскрыты все 20 добавок вверх на фото');
       });
     }
   },
 
   applyGlassParams: function() {
     var st = window.Kiosk.state;
-    var topPx = typeof st.sheetTop === 'number' ? st.sheetTop : 610;
+    var topPx = typeof st.sheetTop === 'number' ? st.sheetTop : 600;
     var pScale = typeof st.photoScale === 'number' ? st.photoScale : 100;
     var pY = typeof st.photoOffsetY === 'number' ? st.photoOffsetY : 0;
 
     document.documentElement.style.setProperty('--sheet-blur', st.sheetBlur + 'px');
     document.documentElement.style.setProperty('--sheet-alpha', st.sheetAlpha.toFixed(2));
     document.documentElement.style.setProperty('--sheet-top', topPx + 'px');
+
+    var screenEl = document.getElementById('screen-card');
+    if (screenEl) {
+      screenEl.classList.toggle('sheet-expanded', topPx < 420);
+    }
+
+    var collapseBtn = document.getElementById('sheet-collapse-photo-btn');
+    if (collapseBtn) {
+      collapseBtn.classList.toggle('hidden', topPx >= 340);
+    }
 
     var vb = document.getElementById('val-blur');
     var va = document.getElementById('val-alpha');
@@ -802,9 +1044,13 @@ window.Kiosk.card = {
     if (vpy) vpy.textContent = (pY > 0 ? '+' : '') + pY + 'px';
     if (vst) vst.textContent = topPx + 'px';
 
+    var rbl = document.getElementById('range-blur');
+    var ral = document.getElementById('range-alpha');
     var rps = document.getElementById('range-photo-scale');
     var rpy = document.getElementById('range-photo-y');
     var rst = document.getElementById('range-sheet-top');
+    if (rbl && parseInt(rbl.value, 10) !== st.sheetBlur) rbl.value = st.sheetBlur;
+    if (ral && parseInt(ral.value, 10) !== Math.round(st.sheetAlpha * 100)) ral.value = Math.round(st.sheetAlpha * 100);
     if (rps && parseInt(rps.value, 10) !== pScale) rps.value = pScale;
     if (rpy && parseInt(rpy.value, 10) !== pY) rpy.value = pY;
     if (rst && parseInt(rst.value, 10) !== topPx) rst.value = topPx;
