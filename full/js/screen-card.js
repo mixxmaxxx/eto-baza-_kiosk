@@ -21,6 +21,9 @@ window.Kiosk.card = {
     if (!st.mediaMode) st.mediaMode = 'video';
     if (!st.sheetBlur) st.sheetBlur = 26;
     if (!st.sheetAlpha) st.sheetAlpha = 0.58;
+    if (!st.glassTintHex) st.glassTintHex = '#12161F';
+    if (typeof st.glassTintStrength !== 'number') st.glassTintStrength = 12;
+    if (typeof st.glassSat !== 'number') st.glassSat = 135;
     if (typeof st.photoScale !== 'number') st.photoScale = 100;
     if (typeof st.photoOffsetY !== 'number') st.photoOffsetY = 0;
     if (typeof st.baseSheetTop !== 'number') st.baseSheetTop = 600;
@@ -1131,7 +1134,13 @@ window.Kiosk.card = {
 
     document.getElementById('card-theme-btn').addEventListener('click', function() {
       st.glassTheme = st.glassTheme === 'dark' ? 'light' : 'dark';
+      if (st.glassTheme === 'light' && st.glassTintHex === '#12161F') {
+        st.glassTintHex = '#E2E8F0';
+      } else if (st.glassTheme === 'dark' && st.glassTintHex === '#E2E8F0') {
+        st.glassTintHex = '#12161F';
+      }
       if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+      self.applyGlassParams();
       self.render();
     });
 
@@ -1598,6 +1607,63 @@ window.Kiosk.card = {
       });
     }
 
+    var swatches = document.querySelectorAll('[data-glass-swatch]');
+    for (var sw = 0; sw < swatches.length; sw++) {
+      swatches[sw].addEventListener('click', function() {
+        var hex = this.getAttribute('data-glass-swatch');
+        st.glassTintHex = hex;
+        if (hex === '#12161F' || hex === '#E2E8F0') {
+          st.glassTintStrength = 12;
+        } else if ((st.glassTintStrength || 0) < 18) {
+          st.glassTintStrength = 24;
+        }
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+        self.applyGlassParams();
+      });
+    }
+
+    var colorPicker = document.getElementById('input-glass-color');
+    if (colorPicker) {
+      colorPicker.value = st.glassTintHex || '#12161F';
+      colorPicker.addEventListener('input', function() {
+        st.glassTintHex = this.value.toUpperCase();
+        if ((st.glassTintStrength || 0) < 15) st.glassTintStrength = 24;
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+        self.applyGlassParams();
+      });
+    }
+
+    var rHue = document.getElementById('range-glass-hue');
+    if (rHue) {
+      rHue.addEventListener('input', function() {
+        var hue = parseInt(this.value, 10);
+        st.glassTintHex = self.hslToHex(hue, 72, st.glassTheme === 'light' ? 68 : 42);
+        if ((st.glassTintStrength || 0) < 15) st.glassTintStrength = 24;
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+        self.applyGlassParams();
+      });
+    }
+
+    var rTintStr = document.getElementById('range-tint-strength');
+    if (rTintStr) {
+      rTintStr.value = typeof st.glassTintStrength === 'number' ? st.glassTintStrength : 12;
+      rTintStr.addEventListener('input', function() {
+        st.glassTintStrength = parseInt(this.value, 10);
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+        self.applyGlassParams();
+      });
+    }
+
+    var rSat = document.getElementById('range-glass-sat');
+    if (rSat) {
+      rSat.value = typeof st.glassSat === 'number' ? st.glassSat : 135;
+      rSat.addEventListener('input', function() {
+        st.glassSat = parseInt(this.value, 10);
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+        self.applyGlassParams();
+      });
+    }
+
     var rPhotoScale = document.getElementById('range-photo-scale');
     if (rPhotoScale) {
       rPhotoScale.value = st.photoScale;
@@ -1717,15 +1783,80 @@ window.Kiosk.card = {
     }
   },
 
+  hexToRgb: function(hex) {
+    var clean = (hex || '#12161F').replace('#', '');
+    if (clean.length === 3) {
+      clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+    }
+    var num = parseInt(clean, 16);
+    if (isNaN(num)) return { r: 18, g: 22, b: 31 };
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  },
+
+  hslToHex: function(h, s, l) {
+    s /= 100;
+    l /= 100;
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    var m = l - c / 2;
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; b = 0; }
+    else if (h < 120) { r = x; g = c; b = 0; }
+    else if (h < 180) { r = 0; g = c; b = x; }
+    else if (h < 240) { r = 0; g = x; b = c; }
+    else if (h < 300) { r = x; g = 0; b = c; }
+    else { r = c; g = 0; b = x; }
+    function toHex(v) {
+      var n = Math.round((v + m) * 255);
+      return (n < 16 ? '0' : '') + n.toString(16).toUpperCase();
+    }
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+  },
+
+  rgbToHue: function(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var d = max - min;
+    if (d === 0) return 220;
+    var h = 0;
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h = Math.round(h * 60);
+    return h < 0 ? h + 360 : h;
+  },
+
   applyGlassParams: function() {
     var st = window.Kiosk.state;
     var topPx = typeof st.sheetTop === 'number' ? st.sheetTop : 600;
     var pScale = typeof st.photoScale === 'number' ? st.photoScale : 100;
     var pY = typeof st.photoOffsetY === 'number' ? st.photoOffsetY : 0;
+    var tintHex = st.glassTintHex || '#12161F';
+    var tintStr = typeof st.glassTintStrength === 'number' ? st.glassTintStrength : 12;
+    var satVal = typeof st.glassSat === 'number' ? st.glassSat : 135;
+
+    // Нейтральная база (холодный графит для тёмного стекла / прозрачный хрусталь для светлого — без коричневого и молочного налёта)
+    var isLight = st.glassTheme === 'light';
+    var baseRgb = isLight ? { r: 244, g: 246, b: 250 } : { r: 16, g: 19, b: 26 };
+    var tintRgb = this.hexToRgb(tintHex);
+    var mix = Math.max(0, Math.min(0.65, tintStr / 100));
+
+    var r = Math.round(baseRgb.r * (1 - mix) + tintRgb.r * mix);
+    var g = Math.round(baseRgb.g * (1 - mix) + tintRgb.g * mix);
+    var b = Math.round(baseRgb.b * (1 - mix) + tintRgb.b * mix);
+    var alphaVal = isLight ? Math.min(0.86, st.sheetAlpha) : st.sheetAlpha;
+
+    var rgbaMain = 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alphaVal.toFixed(2) + ')';
+    var rgbaTopGlint = isLight
+      ? 'rgba(255, 255, 255, 0.36)'
+      : 'rgba(' + Math.min(255, r + 26) + ', ' + Math.min(255, g + 28) + ', ' + Math.min(255, b + 34) + ', 0.22)';
+    var sheetFill = 'linear-gradient(180deg, ' + rgbaTopGlint + ' 0%, rgba(255,255,255,0) 72px), ' + rgbaMain;
 
     document.documentElement.style.setProperty('--sheet-blur', st.sheetBlur + 'px');
-    document.documentElement.style.setProperty('--sheet-alpha', st.sheetAlpha.toFixed(2));
+    document.documentElement.style.setProperty('--sheet-alpha', alphaVal.toFixed(2));
+    document.documentElement.style.setProperty('--sheet-sat', satVal + '%');
     document.documentElement.style.setProperty('--sheet-top', topPx + 'px');
+    document.documentElement.style.setProperty('--glass-sheet-fill', sheetFill);
 
     var prodForTop = window.Kiosk.getProduct(st.currentItemId);
     var defaultTop = prodForTop ? this.computeInitialSheetTop(prodForTop) : 600;
@@ -1744,33 +1875,56 @@ window.Kiosk.card = {
 
     var vb = document.getElementById('val-blur');
     var va = document.getElementById('val-alpha');
+    var vts = document.getElementById('val-tint-strength');
+    var vsat = document.getElementById('val-glass-sat');
+    var vhex = document.getElementById('val-glass-hex');
     var vps = document.getElementById('val-photo-scale');
     var vpy = document.getElementById('val-photo-y');
     var vst = document.getElementById('val-sheet-top');
 
     if (vb) vb.textContent = st.sheetBlur + 'px';
-    if (va) va.textContent = Math.round(st.sheetAlpha * 100) + '%';
+    if (va) va.textContent = Math.round(alphaVal * 100) + '%';
+    if (vts) vts.textContent = tintStr + '%';
+    if (vsat) vsat.textContent = satVal + '%';
+    if (vhex) vhex.textContent = tintHex.toUpperCase();
     if (vps) vps.textContent = pScale + '%';
     if (vpy) vpy.textContent = (pY > 0 ? '+' : '') + pY + 'px';
     if (vst) vst.textContent = topPx + 'px';
 
     var rbl = document.getElementById('range-blur');
     var ral = document.getElementById('range-alpha');
+    var rts = document.getElementById('range-tint-strength');
+    var rsat = document.getElementById('range-glass-sat');
+    var rhue = document.getElementById('range-glass-hue');
+    var cp = document.getElementById('input-glass-color');
     var rps = document.getElementById('range-photo-scale');
     var rpy = document.getElementById('range-photo-y');
     var rst = document.getElementById('range-sheet-top');
+
     if (rbl && parseInt(rbl.value, 10) !== st.sheetBlur) rbl.value = st.sheetBlur;
-    if (ral && parseInt(ral.value, 10) !== Math.round(st.sheetAlpha * 100)) ral.value = Math.round(st.sheetAlpha * 100);
+    if (ral && parseInt(ral.value, 10) !== Math.round(alphaVal * 100)) ral.value = Math.round(alphaVal * 100);
+    if (rts && parseInt(rts.value, 10) !== tintStr) rts.value = tintStr;
+    if (rsat && parseInt(rsat.value, 10) !== satVal) rsat.value = satVal;
+    if (cp && cp.value.toUpperCase() !== tintHex.toUpperCase()) cp.value = tintHex;
+    if (rhue) {
+      var curHue = this.rgbToHue(tintRgb.r, tintRgb.g, tintRgb.b);
+      if (Math.abs(parseInt(rhue.value, 10) - curHue) > 8) rhue.value = curHue;
+    }
     if (rps && parseInt(rps.value, 10) !== pScale) rps.value = pScale;
     if (rpy && parseInt(rpy.value, 10) !== pY) rpy.value = pY;
     if (rst && parseInt(rst.value, 10) !== topPx) rst.value = topPx;
 
+    var swatches = document.querySelectorAll('[data-glass-swatch]');
+    for (var s = 0; s < swatches.length; s++) {
+      swatches[s].classList.toggle('active', swatches[s].getAttribute('data-glass-swatch').toUpperCase() === tintHex.toUpperCase());
+    }
+
     var pre = document.getElementById('studio-css-preview');
     if (pre) {
       pre.textContent =
-        'backdrop-filter: blur(' + st.sheetBlur + 'px) saturate(185%);\n' +
-        'background: rgba(20, 21, 26, ' + st.sheetAlpha.toFixed(2) + ');\n' +
-        'sheet-top: ' + topPx + 'px; photo: scale(' + (pScale / 100).toFixed(2) + ') Y(' + pY + 'px);';
+        'backdrop-filter: blur(' + st.sheetBlur + 'px) saturate(' + satVal + '%);\n' +
+        'background: ' + rgbaMain + ';\n' +
+        'tint: ' + tintHex.toUpperCase() + ' (' + tintStr + '%) · sheet-top: ' + topPx + 'px;';
     }
   },
 

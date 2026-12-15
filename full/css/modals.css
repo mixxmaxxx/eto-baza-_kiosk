@@ -402,3 +402,59 @@
   overflow-y: auto;
   padding-right: 4px;
 }
+
+
+/* Палитра оттенков матового стекла в панели Настройки */
+.glass-palette-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.glass-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+}
+.glass-swatch:hover {
+  transform: scale(1.12);
+}
+.glass-swatch.active {
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2.5px var(--coral);
+  transform: scale(1.12);
+}
+.glass-color-picker-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  background: #16181D;
+  border: 1px solid #2D313C;
+  border-radius: 8px;
+  padding: 3px 7px;
+  font-size: 11px;
+  color: #D1D5DB;
+  cursor: pointer;
+}
+.glass-color-picker-wrap input[type="color"] {
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+input[type="range"].hue-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ef4444 0%, #eab308 17%, #22c55e 33%, #06b6d4 50%, #3b82f6 67%, #a855f7 83%, #ef4444 100%);
+  outline: none;
+}

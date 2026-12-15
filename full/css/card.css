@@ -35,20 +35,20 @@
   inset: 0;
   z-index: 1;
   background:
-    radial-gradient(circle at 50% 24%, rgba(235, 122, 103, 0.34) 0%, rgba(235, 122, 103, 0.08) 40%, transparent 68%),
-    radial-gradient(circle at 20% 78%, rgba(245, 158, 11, 0.22) 0%, transparent 55%),
-    radial-gradient(circle at 82% 72%, rgba(235, 122, 103, 0.20) 0%, transparent 52%),
-    linear-gradient(180deg, #1E1A1B 0%, #141418 52%, #0E0F12 100%);
+    radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.09) 0%, rgba(148, 163, 184, 0.03) 42%, transparent 68%),
+    radial-gradient(circle at 22% 78%, rgba(56, 189, 248, 0.07) 0%, transparent 54%),
+    radial-gradient(circle at 80% 74%, rgba(129, 140, 248, 0.07) 0%, transparent 52%),
+    linear-gradient(180deg, #16181F 0%, #101217 52%, #0B0C10 100%);
   overflow: hidden;
   transition: background 0.3s ease;
 }
 
 .card-screen.theme-light .card-photo-stage {
   background:
-    radial-gradient(circle at 50% 24%, rgba(235, 122, 103, 0.26) 0%, rgba(251, 191, 36, 0.12) 42%, transparent 70%),
-    radial-gradient(circle at 18% 80%, rgba(235, 122, 103, 0.22) 0%, transparent 55%),
-    radial-gradient(circle at 84% 75%, rgba(251, 146, 60, 0.20) 0%, transparent 52%),
-    linear-gradient(180deg, #FFF7F5 0%, #F2ECEA 55%, #E7E5E4 100%);
+    radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.85) 0%, rgba(226, 232, 240, 0.35) 45%, transparent 72%),
+    radial-gradient(circle at 20% 80%, rgba(186, 230, 253, 0.26) 0%, transparent 55%),
+    radial-gradient(circle at 82% 75%, rgba(224, 231, 255, 0.24) 0%, transparent 52%),
+    linear-gradient(180deg, #F6F7F9 0%, #ECEEF2 55%, #E2E5EB 100%);
 }
 
 .card-photo-stage.drag-over {
@@ -207,9 +207,9 @@
   right: 0;
   bottom: 184px;
   z-index: 2;
-  background: var(--glass-bg);
-  backdrop-filter: blur(var(--sheet-blur, 26px)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--sheet-blur, 26px)) saturate(185%);
+  background: var(--glass-sheet-fill, var(--glass-bg));
+  backdrop-filter: blur(var(--sheet-blur, 26px)) saturate(var(--sheet-sat, 135%));
+  -webkit-backdrop-filter: blur(var(--sheet-blur, 26px)) saturate(var(--sheet-sat, 135%));
   border-top: 2px solid var(--glass-border);
   border-radius: 46px 46px 0 0;
   box-shadow: 0 -22px 54px rgba(0, 0, 0, 0.28);

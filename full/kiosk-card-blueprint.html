@@ -111,19 +111,46 @@
       </div>
 
       <div class="studio-sec">
-        <div class="studio-label">4. Параметры стекла</div>
+        <div class="studio-label" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>4. Палитра и матовое стекло</span>
+          <span id="val-glass-hex" style="font-family:monospace; color:#93C5FD;">#12161F</span>
+        </div>
+        <div class="glass-palette-row">
+          <button type="button" class="glass-swatch active" data-glass-swatch="#12161F" style="background:#12161F;" title="Холодный графит (без коричневого)"></button>
+          <button type="button" class="glass-swatch" data-glass-swatch="#1E293B" style="background:#1E293B;" title="Глубокий синий сланец"></button>
+          <button type="button" class="glass-swatch" data-glass-swatch="#0F2922" style="background:#0F2922;" title="Тёмный изумруд"></button>
+          <button type="button" class="glass-swatch" data-glass-swatch="#23192D" style="background:#23192D;" title="Графитовый аметист"></button>
+          <button type="button" class="glass-swatch" data-glass-swatch="#0EA5E9" style="background:#0EA5E9;" title="Ледяной хрусталь"></button>
+          <button type="button" class="glass-swatch" data-glass-swatch="#EB7A67" style="background:#EB7A67;" title="Фирменный коралл"></button>
+          <label class="glass-color-picker-wrap" title="Выбрать любой цвет стекла">
+            <span>Свой</span>
+            <input type="color" id="input-glass-color" value="#12161F" />
+          </label>
+        </div>
+        <div class="studio-range-row">
+          <div><span>Оттенок спектра (бегунок)</span></div>
+          <input type="range" class="hue-slider" id="range-glass-hue" min="0" max="359" value="220" />
+        </div>
+        <div class="studio-range-row">
+          <div><span>Интенсивность оттенка</span><strong id="val-tint-strength">12%</strong></div>
+          <input type="range" id="range-tint-strength" min="0" max="55" value="12" />
+        </div>
         <div class="studio-range-row">
           <div><span>Размытие (blur)</span><strong id="val-blur">26px</strong></div>
           <input type="range" id="range-blur" min="0" max="48" value="26" />
         </div>
         <div class="studio-range-row">
-          <div><span>Плотность</span><strong id="val-alpha">58%</strong></div>
-          <input type="range" id="range-alpha" min="35" max="96" value="58" />
+          <div><span>Плотность подложки</span><strong id="val-alpha">58%</strong></div>
+          <input type="range" id="range-alpha" min="25" max="92" value="58" />
         </div>
-        <div class="studio-code" id="studio-css-preview">backdrop-filter: blur(26px) saturate(185%);
-background: rgba(20, 21, 26, 0.58);</div>
+        <div class="studio-range-row">
+          <div><span>Насыщенность сквозь стекло</span><strong id="val-glass-sat">135%</strong></div>
+          <input type="range" id="range-glass-sat" min="90" max="200" value="135" />
+        </div>
+        <div class="studio-code" id="studio-css-preview">backdrop-filter: blur(26px) saturate(135%);
+background: rgba(16, 19, 26, 0.58);</div>
       </div>
-    </aside>
+        </aside>
   </main>
 
   <script src="data/assets-inline.js?v=25"></script>
