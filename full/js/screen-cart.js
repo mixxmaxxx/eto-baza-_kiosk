@@ -3,6 +3,9 @@ window.Kiosk = window.Kiosk || {};
 window.Kiosk.cart = {
   _upsellOpen: false,
   _upsellAdded: {},
+  _inlineUpsellExpanded: false,
+  _inlineUpsellCat: 'Все',
+  _modalUpsellExpanded: false,
 
   init: function() {
     window.Kiosk.state = window.Kiosk.state || {};
@@ -130,9 +133,27 @@ window.Kiosk.cart = {
       }).join('') + '</div>';
     }
 
-    // Блок допродаж прямо в корзине
-    var upsellsList = this.getUpsells();
-    var inCartUpsellTiles = upsellsList.map(function(u) {
+    // Блок допродаж прямо в корзине (сначала 4 популярных, по кнопке «Ещё» — весь список)
+    var allUpsellsList = this.getUpsells();
+    var inlineExpanded = !!this._inlineUpsellExpanded;
+    var inlineCat = this._inlineUpsellCat || 'Все';
+    var inlineVisible = inlineExpanded
+      ? allUpsellsList.filter(function(u) { return inlineCat === 'Все' || u.cat === inlineCat; })
+      : allUpsellsList.slice(0, 4);
+
+    var inlineCatsHtml = '';
+    if (inlineExpanded) {
+      var uCats = ['Все'];
+      allUpsellsList.forEach(function(item) {
+        if (item.cat && uCats.indexOf(item.cat) === -1) uCats.push(item.cat);
+      });
+      inlineCatsHtml = '<div class="upsell-cat-pills">' + uCats.map(function(cn) {
+        var lbl = cn === 'Все' ? ('Все (' + allUpsellsList.length + ')') : cn;
+        return '<button type="button" class="upsell-cat-pill' + (inlineCat === cn ? ' active' : '') + '" data-inline-ucat="' + cn + '">' + lbl + '</button>';
+      }).join('') + '</div>';
+    }
+
+    var inCartUpsellTiles = inlineVisible.map(function(u) {
       var existingQty = 0;
       for (var c = 0; c < cart.length; c++) {
         if (cart[c].upsellId === u.id || cart[c].name === u.name) {
@@ -153,13 +174,21 @@ window.Kiosk.cart = {
       );
     }).join('');
 
+    var inlineExpandBtnHtml = allUpsellsList.length > 4
+      ? ('<button type="button" class="upsell-expand-btn" id="btn-inline-upsell-expand">' +
+          (inlineExpanded ? 'Свернуть до 4 популярных ▲' : ('➕ Ещё · Показать весь список (' + allUpsellsList.length + ') ⌄')) +
+        '</button>')
+      : '';
+
     var inCartUpsellHtml =
       '<div class="cart-card-box">' +
         '<div class="cart-box-title">' +
           '<span>🔥 Добавить к заказу</span>' +
-          '<span style="font-size:16px; color:var(--muted); font-weight:700;">В одно касание</span>' +
+          '<span style="font-size:16px; color:var(--muted); font-weight:700;">' + (inlineExpanded ? ('Весь список · ' + allUpsellsList.length + ' поз.') : 'Топ-4 в одно касание') + '</span>' +
         '</div>' +
+        inlineCatsHtml +
         '<div class="cart-upsell-grid">' + inCartUpsellTiles + '</div>' +
+        inlineExpandBtnHtml +
       '</div>';
 
     // Блок Айко (iikoCard)
@@ -218,10 +247,12 @@ window.Kiosk.cart = {
         '</div>' +
       '</div>';
 
-    // Матовое окно допродаж поверх корзины
+    // Матовое окно допродаж поверх корзины (с расширением до полного списка)
     var upsellHtml = '';
     if (this._upsellOpen) {
-      var upsells = this.getUpsells().slice(0, 3);
+      var allModalUpsells = this.getUpsells();
+      var modalExp = !!this._modalUpsellExpanded;
+      var upsells = modalExp ? allModalUpsells : allModalUpsells.slice(0, 3);
       var self = this;
       var uCards = upsells.map(function(u) {
         var added = !!self._upsellAdded[u.id];
@@ -234,12 +265,19 @@ window.Kiosk.cart = {
         );
       }).join('');
 
+      var modalExpandBtn = allModalUpsells.length > 3
+        ? ('<button type="button" class="upsell-expand-btn" id="btn-modal-upsell-expand" style="margin-top:0; margin-bottom:22px;">' +
+            (modalExp ? 'Свернуть до 3 популярных ▲' : ('➕ Ещё · Показать весь список (' + allModalUpsells.length + ') ⌄')) +
+          '</button>')
+        : '';
+
       upsellHtml =
         '<div class="upsell-backdrop" id="upsell-backdrop">' +
           '<div class="upsell-modal">' +
             '<h3>Не забудьте к заказу</h3>' +
-            '<p>Чаще всего гости добавляют перед оплатой — в одно касание</p>' +
-            '<div class="upsell-grid">' + uCards + '</div>' +
+            '<p>Чаще всего гости добавляют перед оплатой — или откройте весь список</p>' +
+            '<div class="upsell-grid' + (modalExp ? ' expanded-scroll' : '') + '">' + uCards + '</div>' +
+            modalExpandBtn +
             '<div style="display:flex; gap:16px;">' +
               '<button class="card-back-btn" id="upsell-skip-btn" style="flex:1; justify-content:center; height:84px; background:var(--bg);">Нет, спасибо</button>' +
               '<button class="add-to-cart-btn" id="upsell-pay-btn" style="flex:2; justify-content:center;">Перейти к оплате · ' + totals.finalTotal + ' ₽</button>' +
@@ -456,12 +494,38 @@ window.Kiosk.cart = {
       });
     }
 
+    var inlineExpBtn = root.querySelector('#btn-inline-upsell-expand');
+    if (inlineExpBtn) {
+      inlineExpBtn.addEventListener('click', function() {
+        self._inlineUpsellExpanded = !self._inlineUpsellExpanded;
+        if (!self._inlineUpsellExpanded) self._inlineUpsellCat = 'Все';
+        self.render();
+      });
+    }
+
+    var inlineCatPills = root.querySelectorAll('[data-inline-ucat]');
+    for (var ic = 0; ic < inlineCatPills.length; ic++) {
+      inlineCatPills[ic].addEventListener('click', function() {
+        self._inlineUpsellCat = this.getAttribute('data-inline-ucat');
+        self.render();
+      });
+    }
+
+    var modalExpBtn = root.querySelector('#btn-modal-upsell-expand');
+    if (modalExpBtn) {
+      modalExpBtn.addEventListener('click', function() {
+        self._modalUpsellExpanded = !self._modalUpsellExpanded;
+        self.render();
+      });
+    }
+
     // Переход к оплате -> сначала показываем матовое окно допродаж
     var checkoutBtn = root.querySelector('#cart-checkout-btn');
     if (checkoutBtn) {
       checkoutBtn.addEventListener('click', function() {
         if (!cart.length) return;
         self._upsellOpen = true;
+        self._modalUpsellExpanded = false;
         self._upsellAdded = {};
         self.render();
       });

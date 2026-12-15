@@ -6,6 +6,8 @@ window.Kiosk.card = {
   _steamRafId: null,
   _steamPuffs: null,
   _addUpsellOpen: false,
+  _addUpsellExpanded: false,
+  _addUpsellCat: 'Все',
   _addUpsellItemName: '',
   _addUpsellAdded: {},
 
@@ -132,8 +134,10 @@ window.Kiosk.card = {
         '<div class="card-upsell-modal">' +
           '<div class="card-upsell-badge" id="card-upsell-badge">✓ Добавлено в заказ</div>' +
           '<h3>Отлично! Добавить к заказу?</h3>' +
-          '<p>Популярные дополнения в одно касание</p>' +
+          '<p>Популярные дополнения в одно касание — или раскройте весь список</p>' +
+          '<div class="upsell-cat-pills hidden" id="card-upsell-cats"></div>' +
           '<div class="card-upsell-grid" id="card-upsell-grid"></div>' +
+          '<button class="card-upsell-expand-btn" id="card-upsell-expand-btn">➕ Ещё · Показать весь список (12) ⌄</button>' +
           '<div class="card-upsell-actions">' +
             '<button class="card-upsell-skip" id="card-upsell-skip-btn">Продолжить выбор</button>' +
             '<button class="card-upsell-tocart" id="card-upsell-cart-btn">Перейти в корзину →</button>' +
@@ -255,6 +259,8 @@ window.Kiosk.card = {
     this._scrollExpanded = false;
     this._photoPinned = false;
     this._addUpsellOpen = false;
+    this._addUpsellExpanded = false;
+    this._addUpsellCat = 'Все';
     this._addUpsellAdded = {};
 
     var scrollBody = document.getElementById('sheet-scroll-body');
@@ -283,6 +289,8 @@ window.Kiosk.card = {
     this._scrollExpanded = false;
     this._photoPinned = false;
     this._addUpsellOpen = false;
+    this._addUpsellExpanded = false;
+    this._addUpsellCat = 'Все';
     this._addUpsellAdded = {};
 
     var scrollBody = document.getElementById('sheet-scroll-body');
@@ -1002,11 +1010,49 @@ window.Kiosk.card = {
       toCartBtn.textContent = 'В корзину (' + totalQty + ') · ' + totalSum + ' ₽ →';
     }
 
+    var allUpsells = this.getUpsells();
+    var catsWrap = document.getElementById('card-upsell-cats');
+    var expandBtn = document.getElementById('card-upsell-expand-btn');
     var grid = document.getElementById('card-upsell-grid');
     if (!grid) return;
+
+    if (expandBtn) {
+      expandBtn.classList.toggle('hidden', allUpsells.length <= 4);
+      expandBtn.textContent = self._addUpsellExpanded
+        ? 'Свернуть до 4 популярных ▲'
+        : ('➕ Ещё · Показать весь список (' + allUpsells.length + ') ⌄');
+    }
+
+    if (catsWrap) {
+      catsWrap.classList.toggle('hidden', !self._addUpsellExpanded);
+      catsWrap.innerHTML = '';
+      if (self._addUpsellExpanded) {
+        var cats = ['Все'];
+        allUpsells.forEach(function(item) {
+          if (item.cat && cats.indexOf(item.cat) === -1) cats.push(item.cat);
+        });
+        cats.forEach(function(catName) {
+          var pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'upsell-cat-pill' + (self._addUpsellCat === catName ? ' active' : '');
+          pill.textContent = catName === 'Все' ? ('Все (' + allUpsells.length + ')') : catName;
+          pill.addEventListener('click', function() {
+            self._addUpsellCat = catName;
+            self.renderAddUpsellOverlay();
+          });
+          catsWrap.appendChild(pill);
+        });
+      }
+    }
+
+    grid.classList.toggle('expanded-scroll', !!self._addUpsellExpanded);
     grid.innerHTML = '';
 
-    this.getUpsells().forEach(function(u) {
+    var visibleList = self._addUpsellExpanded
+      ? allUpsells.filter(function(u) { return self._addUpsellCat === 'Все' || u.cat === self._addUpsellCat; })
+      : allUpsells.slice(0, 4);
+
+    visibleList.forEach(function(u) {
       var isAdded = !!self._addUpsellAdded[u.id];
       var tile = document.createElement('div');
       tile.className = 'card-upsell-tile' + (isAdded ? ' added' : '');
@@ -1209,6 +1255,8 @@ window.Kiosk.card = {
 
       if (st.upsellOnAdd !== false && prod.category !== 'sauces') {
         self._addUpsellOpen = true;
+        self._addUpsellExpanded = false;
+        self._addUpsellCat = 'Все';
         self._addUpsellItemName = prod.name + ' (' + size.key + ')';
         self._addUpsellAdded = {};
         self.renderAddUpsellOverlay();
@@ -1217,6 +1265,15 @@ window.Kiosk.card = {
         window.Kiosk.router.go('catalog');
       }
     });
+
+    var cardUpsellExpand = document.getElementById('card-upsell-expand-btn');
+    if (cardUpsellExpand) {
+      cardUpsellExpand.addEventListener('click', function() {
+        self._addUpsellExpanded = !self._addUpsellExpanded;
+        if (!self._addUpsellExpanded) self._addUpsellCat = 'Все';
+        self.renderAddUpsellOverlay();
+      });
+    }
 
     var cardUpsellSkip = document.getElementById('card-upsell-skip-btn');
     if (cardUpsellSkip) {

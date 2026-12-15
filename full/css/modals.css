@@ -312,3 +312,93 @@
   cursor: pointer;
   box-shadow: 0 14px 30px rgba(235, 122, 103, 0.38);
 }
+
+
+/* Кнопка расширения списка допродаж («Ещё / Показать весь список») */
+.upsell-expand-btn {
+  width: 100%;
+  margin-top: 14px;
+  height: 56px;
+  border-radius: 18px;
+  border: 2px dashed rgba(235, 122, 103, 0.55);
+  background: var(--coral-soft);
+  color: var(--coral-dark);
+  font-size: 19px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.18s ease;
+}
+.upsell-expand-btn:hover {
+  background: #FADCD6;
+  border-style: solid;
+}
+
+.card-upsell-expand-btn {
+  width: 100%;
+  margin-bottom: 20px;
+  height: 60px;
+  border-radius: 20px;
+  border: 2px dashed rgba(235, 122, 103, 0.65);
+  background: rgba(235, 122, 103, 0.14);
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.18s ease;
+}
+.card-upsell-expand-btn:hover {
+  background: rgba(235, 122, 103, 0.28);
+  border-style: solid;
+}
+
+.upsell-cat-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.upsell-cat-pill {
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: 1.5px solid var(--line);
+  background: #F9FAFB;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.upsell-cat-pill.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFFFF;
+}
+
+.card-upsell-modal .upsell-cat-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #D1D5DB;
+}
+.card-upsell-modal .upsell-cat-pill.active {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #FFFFFF;
+}
+
+.card-upsell-grid.expanded-scroll {
+  max-height: 780px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.upsell-grid.expanded-scroll {
+  max-height: 680px;
+  overflow-y: auto;
+  padding-right: 4px;
+}

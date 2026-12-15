@@ -76,10 +76,21 @@ window.KioskData.COMBO_SLOTS = [
 ];
 
 window.KioskData.UPSELLS = [
-  { id: 'u-fries', productId: 'snacks-fries', sizeKey: 'M', name: 'Картофель Фри M', sub: 'Хрустящий с морской солью', icon: '🍟', price: 159 },
-  { id: 'u-sauce', productId: 'sauce-mush-cup', sizeKey: '40', name: 'Соус Сливочно-грибной', sub: 'Фирменный дип, 40 г', icon: '🥫', price: 49 },
-  { id: 'u-bubble', productId: 'bubble-mango', sizeKey: '0.4', name: 'Bubble Juice Манго 0.4', sub: 'С джус-боллами, 400 мл', icon: '🧋', price: 249 },
-  { id: 'u-latte', productId: 'coffee-latte', sizeKey: '0.4', name: 'Латте на зерне 0.4', sub: '100% арабика, 400 мл', icon: '☕', price: 219 }
+  // Топ-4 показаны сразу в кратком списке
+  { id: 'u-fries', cat: 'Снеки', productId: 'snacks-fries', sizeKey: 'M', name: 'Картофель Фри M', sub: 'Хрустящий с морской солью', icon: '🍟', price: 159 },
+  { id: 'u-sauce', cat: 'Соусы', productId: 'sauce-mush-cup', sizeKey: '40', name: 'Соус Сливочно-грибной', sub: 'Фирменный дип, 40 г', icon: '🥫', price: 49 },
+  { id: 'u-bubble', cat: 'Напитки', productId: 'bubble-mango', sizeKey: '0.4', name: 'Bubble Juice Манго 0.4', sub: 'С джус-боллами, 400 мл', icon: '🧋', price: 249 },
+  { id: 'u-latte', cat: 'Напитки', productId: 'coffee-latte', sizeKey: '0.4', name: 'Латте на зерне 0.4', sub: '100% арабика, 400 мл', icon: '☕', price: 219 },
+
+  // Полный список (раскрывается по кнопке «Ещё / Весь список»)
+  { id: 'u-nuggets', cat: 'Снеки', productId: 'snacks-nuggets', sizeKey: '6', name: 'Куриные наггетсы 6 шт', sub: 'Золотистая панировка', icon: '🍗', price: 169 },
+  { id: 'u-cheese-sticks', cat: 'Снеки', productId: 'snacks-cheese', sizeKey: '5', name: 'Сырные палочки 5 шт', sub: 'Тягучая моцарелла', icon: '🧀', price: 219 },
+  { id: 'u-sauce-garlic', cat: 'Соусы', productId: 'sauce-garlic-cup', sizeKey: '40', name: 'Соус Чесночный фирменный', sub: 'Свежий чеснок и зелень, 40 г', icon: '🧄', price: 39 },
+  { id: 'u-sauce-cheese', cat: 'Соусы', productId: 'sauce-cheese-cup', sizeKey: '40', name: 'Соус Сырный Heinz', sub: 'Густой сырный дип, 40 г', icon: '🧀', price: 45 },
+  { id: 'u-bubble-berry', cat: 'Напитки', productId: 'bubble-berry', sizeKey: '0.4', name: 'Bubble Tea Ягодный 0.4', sub: 'С тапиокой и джус-боллами', icon: '🫐', price: 259 },
+  { id: 'u-cappuccino', cat: 'Напитки', productId: 'coffee-cappuccino', sizeKey: '0.3', name: 'Капучино 0.3', sub: '100% арабика, плотная пенка', icon: '☕', price: 169 },
+  { id: 'u-donut', cat: 'Десерты', productId: 'dessert-donut', sizeKey: 'STD', name: 'Донат Шоколадный', sub: 'Бельгийская шоколадная глазурь', icon: '🍩', price: 119 },
+  { id: 'u-cheesecake', cat: 'Десерты', productId: 'dessert-cheesecake', sizeKey: 'STD', name: 'Чизкейк Нью-Йорк', sub: 'Сливочный на песочной основе', icon: '🍰', price: 199 }
 ];
 
 window.KioskData.PROMOCODES = {
