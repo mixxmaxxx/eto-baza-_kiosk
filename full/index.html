@@ -4,20 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Киоск «это база — здесь еда» (Полная модульная версия)</title>
-  <link rel="stylesheet" href="css/base.css?v=26" />
-  <link rel="stylesheet" href="css/idle.css?v=26" />
-  <link rel="stylesheet" href="css/catalog.css?v=26" />
-  <link rel="stylesheet" href="css/card.css?v=26" />
-  <link rel="stylesheet" href="css/combo.css?v=26" />
-  <link rel="stylesheet" href="css/modals.css?v=26" />
-  <link rel="stylesheet" href="css/spec-hints.css?v=26" />
+  <link rel="stylesheet" href="css/base.css?v=27" />
+  <link rel="stylesheet" href="css/idle.css?v=27" />
+  <link rel="stylesheet" href="css/catalog.css?v=27" />
+  <link rel="stylesheet" href="css/card.css?v=27" />
+  <link rel="stylesheet" href="css/combo.css?v=27" />
+  <link rel="stylesheet" href="css/modals.css?v=27" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=27" />
 </head>
 <body>
   <!-- Верхняя панель переключения экранов -->
   <header class="dev-topbar">
     <div class="dev-brand">
       <span>ЭТО БАЗА · 1080×1920</span>
-      <span class="dev-badge">Полная сборка v26</span>
+      <span class="dev-badge">Полная сборка v27</span>
     </div>
     <nav class="dev-nav">
       <button class="dev-btn" data-nav="idle">1. Заставка</button>
@@ -164,6 +164,16 @@ background: rgba(16, 19, 26, 0.58);</div>
         <button class="studio-toggle active" id="btn-toggle-upsell-add" style="width:100%;">🎁 Допродажи при добавлении: ВКЛ</button>
         <button class="dev-btn" id="btn-preset-20mods" style="width:100%;">📜 Тест: 20 добавок (лендинг вверх)</button>
         <button class="dev-btn" id="btn-preset-6mods" style="width:100%;">⚡ Выбрать 6 допов (наезд на фото)</button>
+        <div style="font-size:11px; color:#9CA3AF; font-weight:700; margin-top:4px;">Анимация цен со скидкой (зачёркнутая):</div>
+        <div class="studio-toggle-row">
+          <button type="button" class="studio-toggle active" data-deal-anim="pulse">💚 Пульс</button>
+          <button type="button" class="studio-toggle" data-deal-anim="pop">💥 Прыжок</button>
+          <button type="button" class="studio-toggle" data-deal-anim="flash">⚡ Вспышка</button>
+        </div>
+        <div class="studio-toggle-row">
+          <button type="button" class="studio-toggle" data-deal-anim="badge">🏷 Стикер</button>
+          <button type="button" class="studio-toggle" data-deal-anim="off">Выкл</button>
+        </div>
         <div style="font-size:11px; color:#9CA3AF; font-weight:700; margin-top:4px;">Положение полоски-баннера (Каталог)</div>
         <div class="studio-toggle-row">
           <button class="studio-toggle active" data-banner-pos="top">Сверху</button>
@@ -177,18 +187,18 @@ background: rgba(16, 19, 26, 0.58);</div>
   </main>
 
   <!-- Данные и модули -->
-  <script src="data/assets-inline.js?v=26"></script>
-  <script src="data/promos.js?v=26"></script>
-  <script src="data/menu.js?v=26"></script>
-  <script src="js/state.js?v=26"></script>
-  <script src="js/router.js?v=26"></script>
-  <script src="js/screen-idle.js?v=26"></script>
-  <script src="js/screen-catalog.js?v=26"></script>
-  <script src="js/screen-card.js?v=26"></script>
-  <script src="js/screen-combo.js?v=26"></script>
-  <script src="js/screen-cart.js?v=26"></script>
-  <script src="js/screen-queue.js?v=26"></script>
-  <script src="js/spec-hints.js?v=26"></script>
-  <script src="js/app.js?v=26"></script>
+  <script src="data/assets-inline.js?v=27"></script>
+  <script src="data/promos.js?v=27"></script>
+  <script src="data/menu.js?v=27"></script>
+  <script src="js/state.js?v=27"></script>
+  <script src="js/router.js?v=27"></script>
+  <script src="js/screen-idle.js?v=27"></script>
+  <script src="js/screen-catalog.js?v=27"></script>
+  <script src="js/screen-card.js?v=27"></script>
+  <script src="js/screen-combo.js?v=27"></script>
+  <script src="js/screen-cart.js?v=27"></script>
+  <script src="js/screen-queue.js?v=27"></script>
+  <script src="js/spec-hints.js?v=27"></script>
+  <script src="js/app.js?v=27"></script>
 </body>
 </html>

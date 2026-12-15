@@ -36,6 +36,9 @@ window.Kiosk.card = {
     this.bindEvents();
     this.bindStudioEvents();
     this.applyGlassParams();
+    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+    }
   },
 
   buildDOM: function(root) {
@@ -169,6 +172,9 @@ window.Kiosk.card = {
     if (st.modsLandingOpen) {
       st.sheetTop = 124;
       this.applyGlassParams();
+    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+    }
       return;
     }
 
@@ -176,18 +182,27 @@ window.Kiosk.card = {
     if (!st.autoFitSheet) {
       st.sheetTop = startTop;
       this.applyGlassParams();
+    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+    }
       return;
     }
 
     if (this._photoPinned) {
       st.sheetTop = startTop;
       this.applyGlassParams();
+    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+    }
       return;
     }
 
     if (this._scrollExpanded) {
       st.sheetTop = 165;
       this.applyGlassParams();
+    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+    }
       return;
     }
 
@@ -203,6 +218,9 @@ window.Kiosk.card = {
       st.sheetTop = startTop;
     }
     this.applyGlassParams();
+    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+    }
   },
 
   getSizeArtSVG: function(svgType, scale) {
@@ -274,6 +292,9 @@ window.Kiosk.card = {
     st.sheetTop = this.computeInitialSheetTop(prod);
     this.render();
     this.applyGlassParams();
+    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+    }
   },
 
   openForEdit: function(cartIndex, cartItem) {
@@ -383,7 +404,10 @@ window.Kiosk.card = {
 
     document.getElementById('card-title').textContent = prod.name;
     document.getElementById('card-submeta').textContent = prod.desc;
-    document.getElementById('card-base-price').innerHTML = size.price + ' ₽' + (size.oldPrice ? (' <s style="font-size:22px;color:#9CA3AF;font-weight:700;">' + size.oldPrice + ' ₽</s>') : '');
+    var cDisc = (size.oldPrice && size.oldPrice > size.price) ? Math.round((1 - size.price / size.oldPrice) * 100) : 0;
+    document.getElementById('card-base-price').innerHTML = size.oldPrice
+      ? ('<span class="deal-price-box"><span>' + size.price + ' ₽</span> <s style="font-size:22px;color:#9CA3AF;font-weight:700;">' + size.oldPrice + ' ₽</s>' + (cDisc > 0 ? ('<span class="deal-flash-tag">−' + cDisc + '%</span>') : '') + '</span>')
+      : (size.price + ' ₽');
     document.getElementById('card-kcal-pill').textContent = size.weight + ' · ' + size.kcal;
 
     this.renderPhoto(prod, size);
@@ -921,6 +945,9 @@ window.Kiosk.card = {
     var prod = window.Kiosk.getProduct(st.currentItemId);
     st.sheetTop = this.computeInitialSheetTop(prod);
     this.applyGlassParams();
+    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+    }
     this.renderSelectedModsBar(prod);
     this.renderModifiers(prod);
   },
@@ -1769,6 +1796,19 @@ window.Kiosk.card = {
         if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
         self.render();
         if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
+      });
+    }
+
+    var dealAnimBtns = document.querySelectorAll('[data-deal-anim]');
+    for (var da = 0; da < dealAnimBtns.length; da++) {
+      dealAnimBtns[da].addEventListener('click', function() {
+        var mode = this.getAttribute('data-deal-anim');
+        if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+          window.Kiosk.catalog.applyDealAnimMode(mode);
+        } else {
+          st.dealAnimMode = mode;
+        }
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
       });
     }
 

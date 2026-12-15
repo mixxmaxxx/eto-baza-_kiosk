@@ -17,6 +17,7 @@ window.Kiosk.DEFAULT_PREFS = {
   baseSheetTop: 600,
   autoFitSheet: true,
   upsellOnAdd: true,
+  dealAnimMode: 'pulse',
   steamMode: 'hot',
   bannerPos: 'top'
 };
@@ -58,6 +59,7 @@ window.Kiosk.state = {
   sheetTop: 600,
   autoFitSheet: true,
   upsellOnAdd: true,
+  dealAnimMode: 'pulse',
   steamMode: 'hot',
   studioOpen: false,
   hintsMode: false,

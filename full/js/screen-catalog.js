@@ -18,6 +18,7 @@ window.Kiosk.catalog = {
     this.bindEvents();
     this.initVideoStrip();
     this.applyBannerPos((window.Kiosk.state && window.Kiosk.state.bannerPos) || 'top');
+    this.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
     this.bindBannerStudioControls();
     this.updateCartBar();
   },
@@ -316,7 +317,14 @@ window.Kiosk.catalog = {
         var minPrice = firstSize.price;
         var oldPrice = firstSize.oldPrice || prod.oldPrice || null;
         var priceText = prod.sizes.length > 1 ? ('от ' + minPrice + ' ₽') : (minPrice + ' ₽');
-        var oldPriceHtml = oldPrice ? ('<s class="prod-old-price">' + oldPrice + ' ₽</s>') : '';
+        var discPct = (oldPrice && oldPrice > minPrice) ? Math.round((1 - minPrice / oldPrice) * 100) : 0;
+        var priceBlockHtml = oldPrice
+          ? ('<div class="deal-price-box">' +
+              '<div class="prod-price">' + priceText + '</div>' +
+              '<s class="prod-old-price">' + oldPrice + ' ₽</s>' +
+              (discPct > 0 ? ('<span class="deal-flash-tag">−' + discPct + '%</span>') : '') +
+            '</div>')
+          : ('<div class="prod-price">' + priceText + '</div>');
 
         card.innerHTML =
           '<div class="prod-img-wrap">' + badgesHtml + imgInner + '</div>' +
@@ -326,8 +334,7 @@ window.Kiosk.catalog = {
             '<div class="prod-meta">' + defSize.weight + ' · ' + defSize.kcal + '</div>' +
             '<div class="prod-bottom">' +
               '<div class="prod-price-wrap">' +
-                '<div class="prod-price">' + priceText + '</div>' +
-                oldPriceHtml +
+                priceBlockHtml +
               '</div>' +
               '<button class="prod-add-btn">' + (prod.isCombo ? 'Собрать' : 'Выбрать') + '</button>' +
             '</div>' +
@@ -595,6 +602,24 @@ window.Kiosk.catalog = {
     }, 200);
   }
 ,
+
+  applyDealAnimMode: function(mode) {
+    var m = mode || 'pulse';
+    window.Kiosk.state = window.Kiosk.state || {};
+    window.Kiosk.state.dealAnimMode = m;
+    var modes = ['pulse', 'pop', 'flash', 'badge', 'off'];
+    var catEl = document.getElementById('screen-catalog');
+    var cardEl = document.getElementById('screen-card');
+    for (var i = 0; i < modes.length; i++) {
+      var cls = 'deal-anim-' + modes[i];
+      if (catEl) catEl.classList.toggle(cls, modes[i] === m);
+      if (cardEl) cardEl.classList.toggle(cls, modes[i] === m);
+    }
+    var btns = document.querySelectorAll('[data-deal-anim]');
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].classList.toggle('active', btns[b].getAttribute('data-deal-anim') === m);
+    }
+  },
 
   applyBannerPos: function(pos) {
     var root = document.getElementById('screen-catalog');

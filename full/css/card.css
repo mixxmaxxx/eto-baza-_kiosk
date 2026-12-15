@@ -1158,3 +1158,39 @@
   background: rgba(235, 122, 103, 0.16);
   color: #B93824;
 }
+
+
+.card-screen .deal-price-box {
+  padding: 4px 12px;
+  border-radius: 16px;
+}
+.card-screen.deal-anim-pulse .deal-price-box {
+  animation: dealPulseGlow 2.4s ease-in-out infinite;
+}
+.card-screen.deal-anim-pop .deal-price-box {
+  animation: dealPopBounce 3.2s ease-in-out infinite;
+}
+.card-screen.deal-anim-flash .deal-price-box {
+  animation: dealColorFlash 2.8s ease-in-out infinite;
+  color: #FFFFFF;
+}
+.card-screen.deal-anim-flash .deal-flash-tag,
+.card-screen.deal-anim-badge .deal-flash-tag {
+  display: inline-flex;
+  align-items: center;
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 900;
+  padding: 5px 12px;
+  border-radius: 99px;
+  margin-left: 8px;
+  vertical-align: middle;
+  animation: dealStickerPop 2.6s ease-in-out infinite;
+}
+.card-screen.deal-anim-off .deal-price-box {
+  animation: none !important;
+}
+.card-screen.deal-anim-off .deal-flash-tag {
+  display: none !important;
+}
