@@ -261,18 +261,19 @@ window.Kiosk.catalog = {
           ? ('<img src="' + builtInSrc + '" alt="' + prod.name + '"' + fitStyle + ' onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">' + fallbackSvg + '</div>')
           : fallbackSvg;
 
+        var customVids = st.customCardVideos || {};
+        var vObj = customVids[prod.id] || (prod.featured ? customVids['*'] : null);
+        var cardVideoSrc = (vObj && vObj.url) || prod.video || '';
         var imgInner = staticImgHtml;
-        if (prod.featured) {
-          var customVids = st.customCardVideos || {};
-          var vObj = customVids[prod.id] || customVids['*'];
-          var fVideoSrc = (vObj && vObj.url) || prod.video || '';
-          var wantFeatSteam = (st.steamMode || 'hot') !== 'off';
+
+        if (prod.featured || cardVideoSrc) {
+          var wantFeatSteam = prod.featured && ((st.steamMode || 'hot') !== 'off');
           var demoSteamOverlay = wantFeatSteam
             ? '<div class="feat-glint"></div><canvas class="feat-steam-canvas" width="300" height="240"></canvas>'
             : '';
-          if (fVideoSrc) {
+          if (cardVideoSrc) {
             imgInner =
-              '<video class="feat-card-video hidden" src="' + fVideoSrc + '" muted loop playsinline ' +
+              '<video class="feat-card-video hidden" src="' + cardVideoSrc + '" muted loop playsinline ' +
                 'onloadeddata="this.classList.remove(\'hidden\'); var s=this.parentElement.querySelector(\'.feat-static-wrap\'); if(s) s.classList.add(\'hidden\'); this.play().catch(function(){});" ' +
                 'onerror="this.remove();"></video>' +
               '<div class="feat-static-wrap" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;">' +
@@ -331,6 +332,25 @@ window.Kiosk.catalog = {
 
   initFeaturedSteam: function() {
     var self = this;
+    // Автопауза видео в каталоге, когда карточка уходит за пределы экрана при скролле
+    if (window.IntersectionObserver) {
+      if (self._vidObserver) self._vidObserver.disconnect();
+      var scrollRoot = document.getElementById('cat-main');
+      self._vidObserver = new IntersectionObserver(function(entries) {
+        for (var e = 0; e < entries.length; e++) {
+          var v = entries[e].target;
+          if (entries[e].isIntersecting && window.Kiosk.state.screen === 'catalog') {
+            v.play().catch(function() {});
+          } else {
+            try { v.pause(); } catch (err) {}
+          }
+        }
+      }, { root: scrollRoot, threshold: 0.15 });
+      var allCatVids = document.querySelectorAll('#cat-main .feat-card-video');
+      for (var av = 0; av < allCatVids.length; av++) {
+        self._vidObserver.observe(allCatVids[av]);
+      }
+    }
     var canvases = document.querySelectorAll('#cat-main .feat-steam-canvas');
     if (self._featSteamRaf) cancelAnimationFrame(self._featSteamRaf);
     if (!canvases.length) return;
