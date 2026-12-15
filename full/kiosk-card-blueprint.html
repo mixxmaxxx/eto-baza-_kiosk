@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Эталон карточки товара · Киоск «это база» (1080×1920)</title>
-  <link rel="stylesheet" href="css/base.css?v=13" />
-  <link rel="stylesheet" href="css/card.css?v=13" />
-  <link rel="stylesheet" href="css/modals.css?v=13" />
+  <link rel="stylesheet" href="css/base.css?v=15" />
+  <link rel="stylesheet" href="css/card.css?v=15" />
+  <link rel="stylesheet" href="css/modals.css?v=15" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=15" />
   <style>
     .blueprint-3d .kiosk-scaler {
       transform-style: preserve-3d;
@@ -42,6 +43,7 @@
       <a href="index.html" class="dev-btn">Открыть киоск</a>
       <button class="dev-btn active" id="bp-preset-shaurma">🌯 Шаурма (L/XL/XXL)</button>
       <button class="dev-btn" id="bp-preset-drink">☕ Стаканчики (0.3/0.4/0.5)</button>
+      <button class="dev-btn" id="btn-toggle-hints">💡 Описание ТЗ</button>
       <button class="dev-btn" id="btn-xray">🔍 Рентген слоёв</button>
       <button class="dev-btn" id="bp-btn-3d">🧊 3D-разрез</button>
       <button class="dev-btn" id="btn-preset-20mods">📜 20 допов (лендинг)</button>
@@ -119,10 +121,11 @@ background: rgba(20, 21, 26, 0.58);</div>
     </aside>
   </main>
 
-  <script src="data/promos.js?v=13"></script>
-  <script src="data/menu.js?v=13"></script>
-  <script src="js/state.js?v=13"></script>
-  <script src="js/screen-card.js?v=13"></script>
+  <script src="data/promos.js?v=15"></script>
+  <script src="data/menu.js?v=15"></script>
+  <script src="js/state.js?v=15"></script>
+  <script src="js/screen-card.js?v=15"></script>
+  <script src="js/spec-hints.js?v=15"></script>
   <script>
     (function() {
       window.Kiosk.router = {
@@ -144,13 +147,17 @@ background: rgba(20, 21, 26, 0.58);</div>
 
       document.addEventListener('DOMContentLoaded', function() {
         window.Kiosk.card.init();
+        window.Kiosk.state.screen = 'card';
         window.Kiosk.card.open('shaurma-mushroom');
+        if (window.Kiosk.hints) window.Kiosk.hints.init();
 
         var btnSh = document.getElementById('bp-preset-shaurma');
         var btnDr = document.getElementById('bp-preset-drink');
         btnSh.addEventListener('click', function() {
           btnSh.classList.add('active'); btnDr.classList.remove('active');
-          window.Kiosk.card.open('shaurma-mushroom');
+          window.Kiosk.state.screen = 'card';
+        window.Kiosk.card.open('shaurma-mushroom');
+        if (window.Kiosk.hints) window.Kiosk.hints.init();
         });
         btnDr.addEventListener('click', function() {
           btnDr.classList.add('active'); btnSh.classList.remove('active');

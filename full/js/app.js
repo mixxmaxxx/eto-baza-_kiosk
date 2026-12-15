@@ -34,6 +34,7 @@
     if (window.Kiosk.combo) window.Kiosk.combo.init();
     if (window.Kiosk.cart) window.Kiosk.cart.init();
     if (window.Kiosk.queue) window.Kiosk.queue.init();
+    if (window.Kiosk.hints) window.Kiosk.hints.init();
 
     // Кнопки верхней панели
     var navBtns = document.querySelectorAll('.dev-btn[data-nav]');

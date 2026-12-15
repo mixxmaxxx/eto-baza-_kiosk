@@ -4,19 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Киоск «это база — здесь еда» (Полная модульная версия)</title>
-  <link rel="stylesheet" href="css/base.css?v=13" />
-  <link rel="stylesheet" href="css/idle.css?v=13" />
-  <link rel="stylesheet" href="css/catalog.css?v=13" />
-  <link rel="stylesheet" href="css/card.css?v=13" />
-  <link rel="stylesheet" href="css/combo.css?v=13" />
-  <link rel="stylesheet" href="css/modals.css?v=13" />
+  <link rel="stylesheet" href="css/base.css?v=15" />
+  <link rel="stylesheet" href="css/idle.css?v=15" />
+  <link rel="stylesheet" href="css/catalog.css?v=15" />
+  <link rel="stylesheet" href="css/card.css?v=15" />
+  <link rel="stylesheet" href="css/combo.css?v=15" />
+  <link rel="stylesheet" href="css/modals.css?v=15" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=15" />
 </head>
 <body>
   <!-- Верхняя панель переключения экранов -->
   <header class="dev-topbar">
     <div class="dev-brand">
       <span>ЭТО БАЗА · 1080×1920</span>
-      <span class="dev-badge">Полная сборка v13</span>
+      <span class="dev-badge">Полная сборка v15</span>
     </div>
     <nav class="dev-nav">
       <button class="dev-btn" data-nav="idle">1. Заставка</button>
@@ -27,6 +28,7 @@
       <button class="dev-btn" data-nav="queue">6. Оплата / QR</button>
       <button class="dev-btn active" id="btn-mode-live" style="background:#16A34A; border-color:#22C55E; color:#fff;">🚀 Боевой режим</button>
       <button class="dev-btn" id="btn-toggle-studio">🎛 Настройка</button>
+      <button class="dev-btn" id="btn-toggle-hints">💡 Описание ТЗ</button>
       <button class="dev-btn" id="btn-xray">🔍 Рентген</button>
       <a href="wiki.html" class="dev-btn wiki-link">📚 Вики ТЗ</a>
       <a href="kiosk-card-blueprint.html" class="dev-btn wiki-link">✨ Эталон</a>
@@ -110,6 +112,7 @@ background: rgba(20, 21, 26, 0.58);</div>
 
       <div class="studio-sec">
         <div class="studio-label">5. Быстрые тесты</div>
+        <button class="studio-toggle active" id="btn-toggle-upsell-add" style="width:100%;">🎁 Допродажи при добавлении: ВКЛ</button>
         <button class="dev-btn" id="btn-preset-20mods" style="width:100%;">📜 Тест: 20 добавок (лендинг вверх)</button>
         <button class="dev-btn" id="btn-preset-6mods" style="width:100%;">⚡ Выбрать 6 допов (наезд на фото)</button>
         <div style="font-size:11px; color:#9CA3AF; font-weight:700; margin-top:4px;">Положение полоски-баннера (Каталог)</div>
@@ -125,16 +128,17 @@ background: rgba(20, 21, 26, 0.58);</div>
   </main>
 
   <!-- Данные и модули -->
-  <script src="data/promos.js?v=13"></script>
-  <script src="data/menu.js?v=13"></script>
-  <script src="js/state.js?v=13"></script>
-  <script src="js/router.js?v=13"></script>
-  <script src="js/screen-idle.js?v=13"></script>
-  <script src="js/screen-catalog.js?v=13"></script>
-  <script src="js/screen-card.js?v=13"></script>
-  <script src="js/screen-combo.js?v=13"></script>
-  <script src="js/screen-cart.js?v=13"></script>
-  <script src="js/screen-queue.js?v=13"></script>
-  <script src="js/app.js?v=13"></script>
+  <script src="data/promos.js?v=15"></script>
+  <script src="data/menu.js?v=15"></script>
+  <script src="js/state.js?v=15"></script>
+  <script src="js/router.js?v=15"></script>
+  <script src="js/screen-idle.js?v=15"></script>
+  <script src="js/screen-catalog.js?v=15"></script>
+  <script src="js/screen-card.js?v=15"></script>
+  <script src="js/screen-combo.js?v=15"></script>
+  <script src="js/screen-cart.js?v=15"></script>
+  <script src="js/screen-queue.js?v=15"></script>
+  <script src="js/spec-hints.js?v=15"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>

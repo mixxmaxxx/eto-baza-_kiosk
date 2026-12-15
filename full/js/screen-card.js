@@ -2,6 +2,10 @@ window.Kiosk = window.Kiosk || {};
 
 window.Kiosk.card = {
   _scrollExpanded: false,
+  _photoPinned: false,
+  _addUpsellOpen: false,
+  _addUpsellItemName: '',
+  _addUpsellAdded: {},
 
   init: function() {
     var root = document.getElementById('screen-card');
@@ -17,6 +21,7 @@ window.Kiosk.card = {
     if (typeof st.baseSheetTop !== 'number') st.baseSheetTop = 600;
     if (typeof st.sheetTop !== 'number') st.sheetTop = st.baseSheetTop;
     if (typeof st.autoFitSheet !== 'boolean') st.autoFitSheet = true;
+    if (typeof st.upsellOnAdd !== 'boolean') st.upsellOnAdd = true;
 
     this.buildDOM(root);
     this.bindEvents();
@@ -52,7 +57,7 @@ window.Kiosk.card = {
           '<span class="xray-tag" style="bottom:8px; right:28px; background:#D97706;">STICKY-ШАПКА (не уезжает при скролле)</span>' +
           '<div class="sheet-grabber-hit" id="sheet-grabber-hit" title="Потяните вверх или вниз, чтобы изменить высоту шторки"><div class="sheet-grabber"></div></div>' +
           '<div style="display:flex; justify-content:center;">' +
-            '<button class="sheet-collapse-photo-btn hidden" id="sheet-collapse-photo-btn">🖼 Свернуть шторку и показать фото ⌄</button>' +
+            '<button class="sheet-collapse-photo-btn hidden" id="sheet-collapse-photo-btn">🖼 Опустить модификаторы и показать фото целиком ⌄</button>' +
           '</div>' +
           '<div class="sheet-title-row">' +
             '<div>' +
@@ -112,6 +117,19 @@ window.Kiosk.card = {
             '<span id="card-add-total">349 ₽</span>' +
           '</button>' +
         '</div>' +
+      '</div>' +
+
+      '<div class="card-upsell-backdrop hidden" id="card-upsell-backdrop">' +
+        '<div class="card-upsell-modal">' +
+          '<div class="card-upsell-badge" id="card-upsell-badge">✓ Добавлено в заказ</div>' +
+          '<h3>Отлично! Добавить к заказу?</h3>' +
+          '<p>Популярные дополнения в одно касание</p>' +
+          '<div class="card-upsell-grid" id="card-upsell-grid"></div>' +
+          '<div class="card-upsell-actions">' +
+            '<button class="card-upsell-skip" id="card-upsell-skip-btn">Продолжить выбор</button>' +
+            '<button class="card-upsell-tocart" id="card-upsell-cart-btn">Перейти в корзину →</button>' +
+          '</div>' +
+        '</div>' +
       '</div>';
   },
 
@@ -140,6 +158,12 @@ window.Kiosk.card = {
 
     var startTop = this.computeInitialSheetTop(prod);
     if (!st.autoFitSheet) {
+      st.sheetTop = startTop;
+      this.applyGlassParams();
+      return;
+    }
+
+    if (this._photoPinned) {
       st.sheetTop = startTop;
       this.applyGlassParams();
       return;
@@ -219,6 +243,9 @@ window.Kiosk.card = {
     st.drawerOpen = false;
     st.modsLandingOpen = false;
     this._scrollExpanded = false;
+    this._photoPinned = false;
+    this._addUpsellOpen = false;
+    this._addUpsellAdded = {};
 
     var scrollBody = document.getElementById('sheet-scroll-body');
     if (scrollBody) scrollBody.scrollTop = 0;
@@ -283,6 +310,7 @@ window.Kiosk.card = {
     this.renderRemovable(prod);
     this.renderModifiers(prod);
     this.renderDock(prod, size);
+    this.renderAddUpsellOverlay();
     this.renderStudioUploads(prod);
   },
 
@@ -292,6 +320,13 @@ window.Kiosk.card = {
     var svgEl = document.getElementById('card-photo-svg');
     var inner = document.getElementById('card-photo-inner');
     var stage = document.getElementById('card-photo-stage');
+    stage.addEventListener('click', function() {
+      var prod = window.Kiosk.getProduct(st.currentItemId);
+      var startTop = self.computeInitialSheetTop(prod);
+      if ((st.sheetTop || 600) < startTop - 25) {
+        self.collapseToPhoto();
+      }
+    });
     var badge = document.getElementById('card-scale-badge');
 
     stage.classList.toggle('mode-jpg', st.photoMode === 'jpg');
@@ -597,10 +632,27 @@ window.Kiosk.card = {
     }
   },
 
+  collapseToPhoto: function() {
+    var st = window.Kiosk.state;
+    st.modsLandingOpen = false;
+    st.drawerOpen = false;
+    this._scrollExpanded = false;
+    this._photoPinned = true;
+    var sb = document.getElementById('sheet-scroll-body');
+    if (sb) sb.scrollTop = 0;
+    var prod = window.Kiosk.getProduct(st.currentItemId);
+    st.sheetTop = this.computeInitialSheetTop(prod);
+    this.applyGlassParams();
+    this.renderSelectedModsBar(prod);
+    this.renderModifiers(prod);
+  },
+
   setModsLanding: function(open) {
     var st = window.Kiosk.state;
     st.modsLandingOpen = !!open;
-    if (!open) {
+    if (open) {
+      this._photoPinned = false;
+    } else {
       this._scrollExpanded = false;
       var sb = document.getElementById('sheet-scroll-body');
       if (sb) sb.scrollTop = 0;
@@ -612,6 +664,7 @@ window.Kiosk.card = {
 
   setModQty: function(modId, newQty) {
     var st = window.Kiosk.state;
+    this._photoPinned = false;
     if (newQty <= 0) {
       delete st.selectedMods[modId];
       st.selectedModsOrder = st.selectedModsOrder.filter(function(id) { return id !== modId; });
@@ -644,6 +697,90 @@ window.Kiosk.card = {
     document.getElementById('card-add-total').textContent = total + ' ₽';
   },
 
+  getUpsells: function() {
+    if (window.KioskData && window.KioskData.UPSELLS && window.KioskData.UPSELLS.length) {
+      return window.KioskData.UPSELLS;
+    }
+    return [
+      { id: 'u-fries', name: 'Картофель Фри M', sub: 'Хрустящий с морской солью', icon: '🍟', price: 159 },
+      { id: 'u-sauce', name: 'Соус Сливочно-грибной', sub: 'Фирменный дип, 40 г', icon: '🥫', price: 49 },
+      { id: 'u-bubble', name: 'Bubble Juice Манго 0.4', sub: 'С джус-боллами, 400 мл', icon: '🧋', price: 249 },
+      { id: 'u-latte', name: 'Латте на зерне 0.4', sub: '100% арабика, 400 мл', icon: '☕', price: 219 }
+    ];
+  },
+
+  renderAddUpsellOverlay: function() {
+    var self = this;
+    var st = window.Kiosk.state;
+    var backdrop = document.getElementById('card-upsell-backdrop');
+    if (!backdrop) return;
+
+    backdrop.classList.toggle('hidden', !this._addUpsellOpen);
+    if (!this._addUpsellOpen) return;
+
+    var badge = document.getElementById('card-upsell-badge');
+    if (badge) {
+      badge.textContent = '✓ Добавлено: ' + (this._addUpsellItemName || 'Блюдо');
+    }
+
+    var totalQty = 0;
+    var totalSum = 0;
+    (st.cart || []).forEach(function(it) {
+      totalQty += it.qty;
+      totalSum += it.unitPrice * it.qty;
+    });
+
+    var toCartBtn = document.getElementById('card-upsell-cart-btn');
+    if (toCartBtn) {
+      toCartBtn.textContent = 'В корзину (' + totalQty + ') · ' + totalSum + ' ₽ →';
+    }
+
+    var grid = document.getElementById('card-upsell-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    this.getUpsells().forEach(function(u) {
+      var isAdded = !!self._addUpsellAdded[u.id];
+      var tile = document.createElement('div');
+      tile.className = 'card-upsell-tile' + (isAdded ? ' added' : '');
+      tile.innerHTML =
+        '<div class="c-u-left">' +
+          '<div class="c-u-ico">' + u.icon + '</div>' +
+          '<div>' +
+            '<div class="c-u-name">' + u.name + '</div>' +
+            '<div class="c-u-sub">' + (u.sub || 'К вашему заказу') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="c-u-price">' + (isAdded ? '✓ В заказе' : ('+' + u.price + ' ₽')) + '</div>';
+
+      tile.addEventListener('click', function() {
+        if (self._addUpsellAdded[u.id]) {
+          // Убрать при повторном нажатии
+          var cid = self._addUpsellAdded[u.id];
+          st.cart = (st.cart || []).filter(function(item) { return item.id !== cid; });
+          delete self._addUpsellAdded[u.id];
+        } else {
+          var newId = Date.now() + Math.random();
+          self._addUpsellAdded[u.id] = newId;
+          st.cart.push({
+            id: newId,
+            upsellId: u.id,
+            name: u.name,
+            sizeLabel: 'Допродажа',
+            qty: 1,
+            unitPrice: u.price,
+            mods: [],
+            removed: []
+          });
+        }
+        if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
+        self.renderAddUpsellOverlay();
+      });
+
+      grid.appendChild(tile);
+    });
+  },
+
   bindEvents: function() {
     var self = this;
     var st = window.Kiosk.state;
@@ -661,7 +798,7 @@ window.Kiosk.card = {
     var collapsePhotoBtn = document.getElementById('sheet-collapse-photo-btn');
     if (collapsePhotoBtn) {
       collapsePhotoBtn.addEventListener('click', function() {
-        self.setModsLanding(false);
+        self.collapseToPhoto();
       });
     }
 
@@ -677,6 +814,7 @@ window.Kiosk.card = {
     if (scrollBody) {
       scrollBody.addEventListener('scroll', function() {
         if (!st.autoFitSheet || st.modsLandingOpen) return;
+        if (scrollBody.scrollTop > 18) self._photoPinned = false;
         var shouldExpand = scrollBody.scrollTop > 18;
         if (shouldExpand !== self._scrollExpanded) {
           self._scrollExpanded = shouldExpand;
@@ -742,9 +880,35 @@ window.Kiosk.card = {
       });
 
       if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
-      if (window.Kiosk.showToast) window.Kiosk.showToast('Добавлено: ' + prod.name + ' (' + size.key + ')');
-      window.Kiosk.router.go('catalog');
+
+      if (st.upsellOnAdd !== false && prod.category !== 'sauces') {
+        self._addUpsellOpen = true;
+        self._addUpsellItemName = prod.name + ' (' + size.key + ')';
+        self._addUpsellAdded = {};
+        self.renderAddUpsellOverlay();
+      } else {
+        if (window.Kiosk.showToast) window.Kiosk.showToast('Добавлено: ' + prod.name + ' (' + size.key + ')');
+        window.Kiosk.router.go('catalog');
+      }
     });
+
+    var cardUpsellSkip = document.getElementById('card-upsell-skip-btn');
+    if (cardUpsellSkip) {
+      cardUpsellSkip.addEventListener('click', function() {
+        self._addUpsellOpen = false;
+        self.renderAddUpsellOverlay();
+        window.Kiosk.router.go('catalog');
+      });
+    }
+
+    var cardUpsellCart = document.getElementById('card-upsell-cart-btn');
+    if (cardUpsellCart) {
+      cardUpsellCart.addEventListener('click', function() {
+        self._addUpsellOpen = false;
+        self.renderAddUpsellOverlay();
+        window.Kiosk.router.go('cart');
+      });
+    }
 
     var grabber = document.getElementById('sheet-grabber-hit');
     var sheetEl = document.getElementById('card-glass-sheet');
@@ -779,6 +943,13 @@ window.Kiosk.card = {
     }
 
     var stage = document.getElementById('card-photo-stage');
+    stage.addEventListener('click', function() {
+      var prod = window.Kiosk.getProduct(st.currentItemId);
+      var startTop = self.computeInitialSheetTop(prod);
+      if ((st.sheetTop || 600) < startTop - 25) {
+        self.collapseToPhoto();
+      }
+    });
     stage.addEventListener('dragover', function(e) { e.preventDefault(); stage.classList.add('drag-over'); });
     stage.addEventListener('dragleave', function() { stage.classList.remove('drag-over'); });
     stage.addEventListener('drop', function(e) {
@@ -895,6 +1066,18 @@ window.Kiosk.card = {
         if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
         self.render();
         if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
+      });
+    }
+
+    var upsellAddBtn = document.getElementById('btn-toggle-upsell-add');
+    if (upsellAddBtn) {
+      upsellAddBtn.classList.toggle('active', st.upsellOnAdd !== false);
+      upsellAddBtn.textContent = (st.upsellOnAdd !== false) ? '🎁 Допродажи при добавлении: ВКЛ' : '🎁 Допродажи при добавлении: ВЫКЛ';
+      upsellAddBtn.addEventListener('click', function() {
+        st.upsellOnAdd = !(st.upsellOnAdd !== false);
+        upsellAddBtn.classList.toggle('active', st.upsellOnAdd);
+        upsellAddBtn.textContent = st.upsellOnAdd ? '🎁 Допродажи при добавлении: ВКЛ' : '🎁 Допродажи при добавлении: ВЫКЛ';
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
       });
     }
 
@@ -1022,14 +1205,19 @@ window.Kiosk.card = {
     document.documentElement.style.setProperty('--sheet-alpha', st.sheetAlpha.toFixed(2));
     document.documentElement.style.setProperty('--sheet-top', topPx + 'px');
 
+    var prodForTop = window.Kiosk.getProduct(st.currentItemId);
+    var defaultTop = prodForTop ? this.computeInitialSheetTop(prodForTop) : 600;
+    var isRaised = topPx < (defaultTop - 25);
+
     var screenEl = document.getElementById('screen-card');
     if (screenEl) {
       screenEl.classList.toggle('sheet-expanded', topPx < 420);
+      screenEl.classList.toggle('sheet-raised', isRaised);
     }
 
     var collapseBtn = document.getElementById('sheet-collapse-photo-btn');
     if (collapseBtn) {
-      collapseBtn.classList.toggle('hidden', topPx >= 340);
+      collapseBtn.classList.toggle('hidden', !isRaised);
     }
 
     var vb = document.getElementById('val-blur');

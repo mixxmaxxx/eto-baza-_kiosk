@@ -30,6 +30,11 @@ window.Kiosk.router = {
     } else if (screenName === 'queue' && window.Kiosk.queue) {
       window.Kiosk.queue.render();
     }
+
+    if (window.Kiosk.hints && window.Kiosk.state.hintsMode) {
+      window.Kiosk.hints._activeId = opts.hintId || null;
+      setTimeout(function() { window.Kiosk.hints.render(); }, 80);
+    }
   },
 
   focusElement: function(id) {
@@ -50,6 +55,12 @@ window.Kiosk.router = {
     var preset = params.get('preset');
     var queue = params.get('queue');
     var focus = params.get('focus');
+    var hints = params.get('hints');
+    var hintId = params.get('hint');
+
+    if (hints === '1' && window.Kiosk.hints) {
+      window.Kiosk.state.hintsMode = true;
+    }
 
     if (xray === '1' && window.Kiosk.card) {
       window.Kiosk.card.setXray(true);
@@ -86,10 +97,14 @@ window.Kiosk.router = {
 
     var allowed = ['idle', 'catalog', 'card', 'combo', 'cart', 'queue'];
     if (screen && allowed.indexOf(screen) !== -1) {
-      this.go(screen);
+      this.go(screen, { hintId: hintId });
       this.focusElement(focus);
     } else {
-      this.go('idle');
+      this.go('idle', { hintId: hintId });
+    }
+
+    if (hints === '1' && window.Kiosk.hints) {
+      setTimeout(function() { window.Kiosk.hints.setEnabled(true, hintId); }, 140);
     }
   }
 };

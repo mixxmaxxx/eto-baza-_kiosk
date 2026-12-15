@@ -3,6 +3,7 @@ window.WikiArticles = [
     id: 'card-blueprint', tag: 'Слои/CSS',
     title: '00. Эталон карточки товара (Живое стекло + 3D-разрез)',
     lead: 'Отдельный интерактивный прототип-эталон для разработчиков: 4 слоя, тёмное и светлое матовое стекло, парящие карточки размеров (шаурма / стаканчики), альфа-модификаторы и 3D-разрез слоёв.',
+    hintsUrl: 'index.html?screen=card&item=shaurma-mushroom&hints=1&hint=card-sheet',
     kioskUrl: 'kiosk-card-blueprint.html',
     kioskBtn: '✨ Открыть Эталон карточки →',
     sections: [
@@ -33,6 +34,7 @@ window.WikiArticles = [
     id: 'idle-frost', tag: 'UX',
     title: '02. Интерактивная заставка, 3D-кнопка и сезонный иней',
     lead: 'Гость листает рекламные баннеры свайпом/стрелками, а вход в меню выполняется по плавающей 3D-кнопке с выбором «В зале / С собой».',
+    hintsUrl: 'index.html?screen=idle&hints=1&hint=idle-season',
     kioskUrl: 'index.html?screen=idle',
     kioskBtn: 'Открыть экран Заставки →',
     sections: [
@@ -47,6 +49,7 @@ window.WikiArticles = [
     id: 'video-strip', tag: 'Допродажи',
     title: '03. Верхняя видеополоска каталога (1080 × 168 px)',
     lead: 'Закреплена строго в самом верху экрана каталога (y = 0) над строкой поиска и категориями.',
+    hintsUrl: 'index.html?screen=catalog&hints=1&hint=cat-videostrip',
     kioskUrl: 'index.html?screen=catalog&focus=video-strip',
     kioskBtn: 'Показать видеополоску в каталоге →',
     sections: [
@@ -61,6 +64,7 @@ window.WikiArticles = [
     id: 'catalog-nav', tag: 'UX',
     title: '04. Каталог: 12 категорий, зачёркнутые цены и карточка 2×2',
     lead: 'Быстрая навигация по меню без лишних переходов между экранами.',
+    hintsUrl: 'index.html?screen=catalog&hints=1&hint=cat-sidebar',
     kioskUrl: 'index.html?screen=catalog',
     kioskBtn: 'Открыть Каталог →',
     sections: [
@@ -75,6 +79,7 @@ window.WikiArticles = [
     id: 'hybrid-mods', tag: 'UX',
     title: '05. Гибридная панель выбранных модификаторов (6+ допов)',
     lead: 'Решает проблему «раздувания» шапки, когда гость добавляет 5–10 соусов и топпингов.',
+    hintsUrl: 'index.html?screen=card&item=shaurma-mushroom&hints=1&hint=card-mods-landing',
     kioskUrl: 'index.html?screen=card&item=shaurma-mushroom&preset=20mods',
     kioskBtn: 'Запустить тест: 20 добавок (лендинг вверх) →',
     sections: [
@@ -89,6 +94,7 @@ window.WikiArticles = [
     id: 'combo-builder', tag: 'Допродажи',
     title: '06. Комбо-конструктор (3 слота с доплатами)',
     lead: 'Повышает средний чек за счёт прозрачной выгоды −25% и возможности апгрейда слотов.',
+    hintsUrl: 'index.html?screen=combo&hints=1&hint=combo-slots',
     kioskUrl: 'index.html?screen=combo',
     kioskBtn: 'Открыть Комбо-конструктор →',
     sections: [
@@ -102,13 +108,15 @@ window.WikiArticles = [
     id: 'cart-iiko-upsell', tag: 'Айко/iiko',
     title: '07. Корзина, Айко (iikoCard), промокоды и допродажи',
     lead: 'Финальная точка допродаж и применения бонусов перед оплатой.',
+    hintsUrl: 'index.html?screen=cart&hints=1&hint=cart-upsell',
     kioskUrl: 'index.html?screen=cart',
     kioskBtn: 'Открыть Корзину →',
     sections: [
       { h: 'Функционал корзины', list: [
         'Вход в Айко (iikoCard) по номеру телефона: показ баланса бонусов, списание до 50% чека и расчёт кэшбэка 5%.',
         'Промокоды ST30 (−30%) и ЯК-26 (−150 ₽).',
-        'Матовое окно допродаж «Не забудьте к заказу» поверх размытой корзины перед оплатой.'
+        'Допродажи при отправке блюда из карточки в корзину («Отлично! Добавить к заказу?») с выбором дополнений в 1 касание и переходом в корзину или каталог.',
+        'Блок допродаж «Добавить к заказу» прямо внутри экрана Корзины + финальное окно допродаж перед переходом к оплате.'
       ]}
     ]
   },
@@ -116,6 +124,7 @@ window.WikiArticles = [
     id: 'queue-qr', tag: 'Айко/iiko',
     title: '08. Оплата, номер очереди и мобильный трекер по QR',
     lead: 'Гость сканирует QR на финальном экране и следит за статусом заказа со своего смартфона.',
+    hintsUrl: 'index.html?screen=queue&hints=1&hint=queue-qr',
     kioskUrl: 'index.html?screen=queue',
     kioskBtn: 'Открыть экран Оплаты и QR →',
     sections: [

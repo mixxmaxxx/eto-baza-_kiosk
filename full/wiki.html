@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Вики-справочник ТЗ · Киоск «это база»</title>
-  <link rel="stylesheet" href="css/wiki.css?v=13" />
+  <link rel="stylesheet" href="css/wiki.css?v=15" />
 </head>
 <body>
   <aside class="wiki-sidebar">
@@ -23,13 +23,16 @@
 
   <main class="wiki-main" id="wiki-main"></main>
 
-  <script src="data/wiki-articles.js?v=13"></script>
+  <script src="data/wiki-articles.js?v=15"></script>
   <script>
     (function() {
       var articles = window.WikiArticles || [];
       var activeTag = 'Все';
       var search = '';
-      var activeId = articles.length ? articles[0].id : null;
+      var urlParams = new URLSearchParams(window.location.search);
+      var reqArticle = urlParams.get('article');
+      var foundReq = reqArticle ? articles.find(function(a) { return a.id === reqArticle; }) : null;
+      var activeId = foundReq ? foundReq.id : (articles.length ? articles[0].id : null);
 
       var tags = ['Все'];
       articles.forEach(function(a) {
@@ -97,7 +100,10 @@
           '<p class="article-lead">' + art.lead + '</p>' +
           '<div class="article-cta-bar">' +
             '<span style="font-size:14px; font-weight:700; color:#4B5563;">Интерактивный просмотр в живом прототипе:</span>' +
-            '<a class="article-cta-btn primary" href="' + art.kioskUrl + '">' + art.kioskBtn + '</a>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:10px;">' +
+              (art.hintsUrl ? ('<a class="article-cta-btn" style="background:#2563EB;" href="' + art.hintsUrl + '">📍 Показать точки ТЗ на экране →</a>') : '') +
+              '<a class="article-cta-btn primary" href="' + art.kioskUrl + '">' + art.kioskBtn + '</a>' +
+            '</div>' +
           '</div>' +
           secHtml;
       }

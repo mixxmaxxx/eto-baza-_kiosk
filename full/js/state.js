@@ -9,6 +9,7 @@ window.Kiosk.DEFAULT_PREFS = {
   photoOffsetY: 0,
   baseSheetTop: 600,
   autoFitSheet: true,
+  upsellOnAdd: true,
   bannerPos: 'top'
 };
 
@@ -41,7 +42,9 @@ window.Kiosk.state = {
   baseSheetTop: 600,
   sheetTop: 600,
   autoFitSheet: true,
+  upsellOnAdd: true,
   studioOpen: false,
+  hintsMode: false,
   xray: false,
   customPhotos: {},
 
