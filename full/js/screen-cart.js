@@ -29,9 +29,10 @@ window.Kiosk.cart = {
       return window.KioskData.UPSELLS;
     }
     return [
-      { id: 'u-fries', name: 'Картофель Фри M', icon: '🍟', price: 159 },
-      { id: 'u-sauce', name: 'Соус Сливочно-грибной', icon: '🥫', price: 49 },
-      { id: 'u-bubble', name: 'Bubble Juice Манго 0.4', icon: '🧋', price: 249 }
+      { id: 'u-fries', name: 'Картофель Фри M', sub: 'Хрустящий с морской солью', icon: '🍟', price: 159 },
+      { id: 'u-sauce', name: 'Соус Сливочно-грибной', sub: 'Фирменный дип, 40 г', icon: '🥫', price: 49 },
+      { id: 'u-bubble', name: 'Bubble Juice Манго 0.4', sub: 'С джус-боллами, 400 мл', icon: '🧋', price: 249 },
+      { id: 'u-latte', name: 'Латте на зерне 0.4', sub: '100% арабика, 400 мл', icon: '☕', price: 219 }
     ];
   },
 
@@ -127,6 +128,38 @@ window.Kiosk.cart = {
       }).join('') + '</div>';
     }
 
+    // Блок допродаж прямо в корзине
+    var upsellsList = this.getUpsells();
+    var inCartUpsellTiles = upsellsList.map(function(u) {
+      var existingQty = 0;
+      for (var c = 0; c < cart.length; c++) {
+        if (cart[c].upsellId === u.id || cart[c].name === u.name) {
+          existingQty += cart[c].qty;
+        }
+      }
+      return (
+        '<div class="cart-upsell-tile' + (existingQty > 0 ? ' in-cart' : '') + '" data-cart-upsell="' + u.id + '">' +
+          '<div class="cut-left">' +
+            '<div class="cut-ico">' + u.icon + '</div>' +
+            '<div>' +
+              '<div class="cut-name">' + u.name + '</div>' +
+              '<div class="cut-sub">' + (u.sub || 'Популярное дополнение') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<button class="cut-btn">' + (existingQty > 0 ? ('✓ ×' + existingQty + ' (+)') : ('+' + u.price + ' ₽')) + '</button>' +
+        '</div>'
+      );
+    }).join('');
+
+    var inCartUpsellHtml =
+      '<div class="cart-card-box">' +
+        '<div class="cart-box-title">' +
+          '<span>🔥 Добавить к заказу</span>' +
+          '<span style="font-size:16px; color:var(--muted); font-weight:700;">В одно касание</span>' +
+        '</div>' +
+        '<div class="cart-upsell-grid">' + inCartUpsellTiles + '</div>' +
+      '</div>';
+
     // Блок Айко (iikoCard)
     var loyaltyHtml = '';
     if (!loyalty.connected) {
@@ -186,7 +219,7 @@ window.Kiosk.cart = {
     // Матовое окно допродаж поверх корзины
     var upsellHtml = '';
     if (this._upsellOpen) {
-      var upsells = this.getUpsells();
+      var upsells = this.getUpsells().slice(0, 3);
       var self = this;
       var uCards = upsells.map(function(u) {
         var added = !!self._upsellAdded[u.id];
@@ -224,7 +257,7 @@ window.Kiosk.cart = {
 
       '<div class="cart-scroll scroll-y">' +
         itemsHtml +
-        (cart.length ? (loyaltyHtml + promoHtml) : '') +
+        (cart.length ? (inCartUpsellHtml + loyaltyHtml + promoHtml) : '') +
       '</div>' +
 
       '<div class="cart-footer">' +
@@ -346,6 +379,43 @@ window.Kiosk.cart = {
         st.promoCode = code;
         var promos = self.getPromocodes();
         if (window.Kiosk.showToast && promos[code]) window.Kiosk.showToast(promos[code].label);
+        self.render();
+      });
+    }
+
+    // Быстрые допродажи прямо из блока внутри корзины
+    var inlineUpsellTiles = root.querySelectorAll('[data-cart-upsell]');
+    for (var iu = 0; iu < inlineUpsellTiles.length; iu++) {
+      inlineUpsellTiles[iu].addEventListener('click', function() {
+        var uid = this.getAttribute('data-cart-upsell');
+        var list = self.getUpsells();
+        var found = null;
+        for (var k = 0; k < list.length; k++) {
+          if (list[k].id === uid) found = list[k];
+        }
+        if (!found) return;
+        var merged = false;
+        for (var c = 0; c < st.cart.length; c++) {
+          if (st.cart[c].upsellId === found.id || st.cart[c].name === found.name) {
+            st.cart[c].qty++;
+            merged = true;
+            break;
+          }
+        }
+        if (!merged) {
+          st.cart.push({
+            id: Date.now() + Math.random(),
+            upsellId: found.id,
+            name: found.name,
+            sizeLabel: 'Допродажа',
+            qty: 1,
+            unitPrice: found.price,
+            mods: [],
+            removed: []
+          });
+        }
+        if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
+        if (window.Kiosk.showToast) window.Kiosk.showToast('Добавлено: ' + found.name);
         self.render();
       });
     }

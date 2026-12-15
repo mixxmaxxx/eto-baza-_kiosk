@@ -9,6 +9,7 @@ window.KioskData.IDLE_SLIDES = [
     price: '399 ₽',
     oldPrice: '459 ₽',
     svgType: 'shaurma',
+    img: 'assets/img/shaurma-mushroom-alpha.png',
     targetScreen: 'card',
     targetItemId: 'shaurma-mushroom'
   },
@@ -75,9 +76,10 @@ window.KioskData.COMBO_SLOTS = [
 ];
 
 window.KioskData.UPSELLS = [
-  { id: 'u-fries', name: 'Картофель Фри M', icon: '🍟', price: 159 },
-  { id: 'u-sauce', name: 'Соус Сливочно-грибной', icon: '🥫', price: 49 },
-  { id: 'u-bubble', name: 'Bubble Juice Манго 0.4', icon: '🧋', price: 249 }
+  { id: 'u-fries', name: 'Картофель Фри M', sub: 'Хрустящий с морской солью', icon: '🍟', price: 159 },
+  { id: 'u-sauce', name: 'Соус Сливочно-грибной', sub: 'Фирменный дип, 40 г', icon: '🥫', price: 49 },
+  { id: 'u-bubble', name: 'Bubble Juice Манго 0.4', sub: 'С джус-боллами, 400 мл', icon: '🧋', price: 249 },
+  { id: 'u-latte', name: 'Латте на зерне 0.4', sub: '100% арабика, 400 мл', icon: '☕', price: 219 }
 ];
 
 window.KioskData.PROMOCODES = {

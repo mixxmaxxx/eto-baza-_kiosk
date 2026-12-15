@@ -1,5 +1,18 @@
 window.Kiosk = window.Kiosk || {};
 
+window.Kiosk.DEFAULT_PREFS = {
+  glassTheme: 'dark',
+  photoMode: 'png',
+  sheetBlur: 26,
+  sheetAlpha: 0.58,
+  photoScale: 100,
+  photoOffsetY: 0,
+  baseSheetTop: 600,
+  autoFitSheet: true,
+  upsellOnAdd: true,
+  bannerPos: 'top'
+};
+
 window.Kiosk.state = {
   screen: 'idle',
   orderType: 'dine-in', // 'dine-in' | 'takeaway'
@@ -17,15 +30,21 @@ window.Kiosk.state = {
   removedIngs: {},
   cardQty: 1,
   drawerOpen: false,
+  modsLandingOpen: false,
 
   // Дизайн и Студия
   glassTheme: 'dark',   // 'dark' | 'light'
   photoMode: 'png',     // 'png' | 'jpg'
-  sheetBlur: 30,
-  sheetAlpha: 0.74,
+  sheetBlur: 26,
+  sheetAlpha: 0.58,
   photoScale: 100,
   photoOffsetY: 0,
-  sheetTop: 610,
+  baseSheetTop: 600,
+  sheetTop: 600,
+  autoFitSheet: true,
+  upsellOnAdd: true,
+  studioOpen: false,
+  hintsMode: false,
   xray: false,
   customPhotos: {},
 
@@ -35,6 +54,40 @@ window.Kiosk.state = {
   promoCode: '',
   lastOrderTotal: 0
 };
+
+window.Kiosk.loadPrefs = function() {
+  try {
+    var raw = localStorage.getItem('eto_baza_kiosk_prefs_v13');
+    if (raw) {
+      var saved = JSON.parse(raw);
+      Object.keys(window.Kiosk.DEFAULT_PREFS).forEach(function(k) {
+        if (saved[k] !== undefined) window.Kiosk.state[k] = saved[k];
+      });
+      window.Kiosk.state.sheetTop = window.Kiosk.state.baseSheetTop;
+    }
+  } catch (e) {}
+};
+
+window.Kiosk.savePrefs = function() {
+  try {
+    var payload = {};
+    Object.keys(window.Kiosk.DEFAULT_PREFS).forEach(function(k) {
+      payload[k] = window.Kiosk.state[k];
+    });
+    localStorage.setItem('eto_baza_kiosk_prefs_v13', JSON.stringify(payload));
+  } catch (e) {}
+};
+
+window.Kiosk.resetPrefs = function() {
+  Object.keys(window.Kiosk.DEFAULT_PREFS).forEach(function(k) {
+    window.Kiosk.state[k] = window.Kiosk.DEFAULT_PREFS[k];
+  });
+  window.Kiosk.state.sheetTop = window.Kiosk.state.baseSheetTop;
+  window.Kiosk.state.customPhotos = {};
+  try { localStorage.removeItem('eto_baza_kiosk_prefs_v13'); } catch (e) {}
+};
+
+window.Kiosk.loadPrefs();
 
 window.Kiosk.getProduct = function(id) {
   var list = (window.KioskData && window.KioskData.PRODUCTS) || [];

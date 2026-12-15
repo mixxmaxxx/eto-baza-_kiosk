@@ -94,3 +94,203 @@
   z-index: 90; transition: transform 0.28s cubic-bezier(0.22,1,0.36,1); box-shadow: 0 14px 34px rgba(0,0,0,0.35);
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
+
+
+/* Допродажи прямо внутри экрана Корзины */
+.cart-upsell-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.cart-upsell-tile {
+  background: #F9FAFB;
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.cart-upsell-tile:hover {
+  border-color: var(--coral);
+  background: #FFF9F8;
+}
+.cart-upsell-tile.in-cart {
+  border-color: var(--green);
+  background: #F0FDF4;
+}
+.cut-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.cut-ico {
+  font-size: 40px;
+  flex-shrink: 0;
+}
+.cut-name {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.cut-sub {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.cut-btn {
+  flex-shrink: 0;
+  background: var(--coral);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cart-upsell-tile.in-cart .cut-btn {
+  background: var(--green);
+}
+
+/* Допродажи при отправке товара из карточки в корзину */
+.card-upsell-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 13, 17, 0.68);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 36px;
+  animation: fadeInUpsell 0.22s ease-out;
+}
+@keyframes fadeInUpsell {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.card-upsell-modal {
+  width: 100%;
+  background: rgba(24, 26, 32, 0.96);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 40px;
+  padding: 36px;
+  color: #FFFFFF;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+}
+.card-upsell-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(22, 163, 74, 0.22);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #4ADE80;
+  font-size: 18px;
+  font-weight: 800;
+  padding: 8px 18px;
+  border-radius: 99px;
+  margin-bottom: 14px;
+}
+.card-upsell-modal h3 {
+  margin: 0 0 8px;
+  font-size: 38px;
+  font-weight: 900;
+}
+.card-upsell-modal p {
+  margin: 0 0 24px;
+  font-size: 21px;
+  color: #A1A1AA;
+}
+.card-upsell-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.card-upsell-tile {
+  background: rgba(255, 255, 255, 0.07);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 26px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.card-upsell-tile:hover {
+  border-color: rgba(235, 122, 103, 0.7);
+  background: rgba(235, 122, 103, 0.14);
+}
+.card-upsell-tile.added {
+  border-color: #22C55E;
+  background: rgba(22, 163, 74, 0.20);
+}
+.c-u-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.c-u-ico {
+  font-size: 48px;
+  flex-shrink: 0;
+}
+.c-u-name {
+  font-size: 21px;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+.c-u-sub {
+  font-size: 15px;
+  color: #A1A1AA;
+  margin-top: 3px;
+}
+.c-u-price {
+  flex-shrink: 0;
+  background: var(--coral);
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 900;
+  padding: 10px 16px;
+  border-radius: 16px;
+}
+.card-upsell-tile.added .c-u-price {
+  background: #16A34A;
+}
+.card-upsell-actions {
+  display: flex;
+  gap: 16px;
+}
+.card-upsell-skip {
+  flex: 1;
+  height: 86px;
+  border-radius: 24px;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.09);
+  color: #FFFFFF;
+  font-size: 23px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.card-upsell-tocart {
+  flex: 1.4;
+  height: 86px;
+  border-radius: 24px;
+  border: none;
+  background: linear-gradient(180deg, #F28875 0%, #EB7A67 100%);
+  color: #FFFFFF;
+  font-size: 25px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 14px 30px rgba(235, 122, 103, 0.38);
+}

@@ -14,6 +14,19 @@
     stage.style.width = Math.round(1080 * scale) + 'px';
   }
 
+  window.Kiosk = window.Kiosk || {};
+  window.Kiosk.setStudioOpen = function(open) {
+    var studioPanel = document.getElementById('studio-panel');
+    var studioBtn = document.getElementById('btn-toggle-studio');
+    var liveBtn = document.getElementById('btn-mode-live');
+    window.Kiosk.state.studioOpen = !!open;
+
+    if (studioPanel) studioPanel.classList.toggle('collapsed', !open);
+    if (studioBtn) studioBtn.classList.toggle('active', !!open);
+    if (liveBtn) liveBtn.classList.toggle('active', !open);
+    fitKioskToViewport();
+  };
+
   document.addEventListener('DOMContentLoaded', function() {
     if (window.Kiosk.idle) window.Kiosk.idle.init();
     if (window.Kiosk.catalog) window.Kiosk.catalog.init();
@@ -21,6 +34,7 @@
     if (window.Kiosk.combo) window.Kiosk.combo.init();
     if (window.Kiosk.cart) window.Kiosk.cart.init();
     if (window.Kiosk.queue) window.Kiosk.queue.init();
+    if (window.Kiosk.hints) window.Kiosk.hints.init();
 
     // Кнопки верхней панели
     var navBtns = document.querySelectorAll('.dev-btn[data-nav]');
@@ -30,21 +44,39 @@
       });
     }
 
-    // Кнопка скрыть/показать Студию фото
+    // Переключение: Боевой режим (чистый киоск с применёнными настройками) vs Настройка (Студия)
     var studioBtn = document.getElementById('btn-toggle-studio');
-    var studioPanel = document.getElementById('studio-panel');
-    if (studioBtn && studioPanel) {
-      studioBtn.classList.toggle('active', !studioPanel.classList.contains('collapsed'));
+    var liveBtn = document.getElementById('btn-mode-live');
+    var applyLiveBtn = document.getElementById('btn-apply-live');
+
+    if (studioBtn) {
       studioBtn.addEventListener('click', function() {
-        studioPanel.classList.toggle('collapsed');
-        studioBtn.classList.toggle('active', !studioPanel.classList.contains('collapsed'));
-        fitKioskToViewport();
+        var isCurrentlyOpen = !document.getElementById('studio-panel').classList.contains('collapsed');
+        window.Kiosk.setStudioOpen(!isCurrentlyOpen);
       });
     }
 
-    fitKioskToViewport();
-    window.addEventListener('resize', fitKioskToViewport);
+    if (liveBtn) {
+      liveBtn.addEventListener('click', function() {
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+        window.Kiosk.setStudioOpen(false);
+        if (window.Kiosk.showToast) window.Kiosk.showToast('🚀 Боевой режим: настройки применены');
+      });
+    }
 
+    if (applyLiveBtn) {
+      applyLiveBtn.addEventListener('click', function() {
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+        window.Kiosk.setStudioOpen(false);
+        if (window.Kiosk.showToast) window.Kiosk.showToast('🚀 Настройки сохранены — включён боевой режим');
+      });
+    }
+
+    var params = new URLSearchParams(window.location.search);
+    var openStudioOnLoad = params.get('studio') === '1';
+    window.Kiosk.setStudioOpen(openStudioOnLoad);
+
+    window.addEventListener('resize', fitKioskToViewport);
     window.Kiosk.router.readUrlParams();
   });
 })();

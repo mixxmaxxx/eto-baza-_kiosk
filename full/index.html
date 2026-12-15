@@ -4,19 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Киоск «это база — здесь еда» (Полная модульная версия)</title>
-  <link rel="stylesheet" href="css/base.css?v=11" />
-  <link rel="stylesheet" href="css/idle.css?v=11" />
-  <link rel="stylesheet" href="css/catalog.css?v=11" />
-  <link rel="stylesheet" href="css/card.css?v=11" />
-  <link rel="stylesheet" href="css/combo.css?v=11" />
-  <link rel="stylesheet" href="css/modals.css?v=11" />
+  <link rel="stylesheet" href="css/base.css?v=15" />
+  <link rel="stylesheet" href="css/idle.css?v=15" />
+  <link rel="stylesheet" href="css/catalog.css?v=15" />
+  <link rel="stylesheet" href="css/card.css?v=15" />
+  <link rel="stylesheet" href="css/combo.css?v=15" />
+  <link rel="stylesheet" href="css/modals.css?v=15" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=15" />
 </head>
 <body>
   <!-- Верхняя панель переключения экранов -->
   <header class="dev-topbar">
     <div class="dev-brand">
       <span>ЭТО БАЗА · 1080×1920</span>
-      <span class="dev-badge">Полная сборка v11</span>
+      <span class="dev-badge">Полная сборка v15</span>
     </div>
     <nav class="dev-nav">
       <button class="dev-btn" data-nav="idle">1. Заставка</button>
@@ -25,8 +26,10 @@
       <button class="dev-btn" data-nav="combo">4. Комбо</button>
       <button class="dev-btn" data-nav="cart">5. Корзина</button>
       <button class="dev-btn" data-nav="queue">6. Оплата / QR</button>
+      <button class="dev-btn active" id="btn-mode-live" style="background:#16A34A; border-color:#22C55E; color:#fff;">🚀 Боевой режим</button>
+      <button class="dev-btn" id="btn-toggle-studio">🎛 Настройка</button>
+      <button class="dev-btn" id="btn-toggle-hints">💡 Описание ТЗ</button>
       <button class="dev-btn" id="btn-xray">🔍 Рентген</button>
-      <button class="dev-btn" id="btn-toggle-studio">🎛 Студия</button>
       <a href="wiki.html" class="dev-btn wiki-link">📚 Вики ТЗ</a>
       <a href="kiosk-card-blueprint.html" class="dev-btn wiki-link">✨ Эталон</a>
     </nav>
@@ -48,12 +51,16 @@
       </div>
     </div>
 
-    <!-- Студийная панель тестирования фото, видео и стекла -->
-    <aside class="studio-panel" id="studio-panel">
+    <!-- Студийная панель настройки фото, видео и стекла (сворачивается в боевом режиме) -->
+    <aside class="studio-panel collapsed" id="studio-panel">
       <h3>
-        <span>🎛 Студия карточки</span>
-        <span style="font-size:11px; color:#9CA3AF; font-weight:600;">Фото · Стекло · Видео</span>
+        <span>🎛 Настройка карточки</span>
+        <span style="font-size:11px; color:#4ADE80; font-weight:700;">Автосохранение</span>
       </h3>
+
+      <button class="dev-btn" id="btn-apply-live" style="width:100%; justify-content:center; background:#16A34A; border-color:#22C55E; color:#fff; padding:10px; font-size:13px;">
+        🚀 Применить и перейти в боевой режим
+      </button>
 
       <div class="studio-sec">
         <div class="studio-label">1. Реальные фото на размеры</div>
@@ -72,7 +79,8 @@
       </div>
 
       <div class="studio-sec">
-        <div class="studio-label">3. Фото и высота шторки</div>
+        <div class="studio-label">3. Фото и автоподстройка шторки</div>
+        <button class="studio-toggle active" id="btn-toggle-autofit" style="width:100%;">✨ Автоподстройка: ВКЛ</button>
         <div class="studio-range-row">
           <div><span>Размер фото</span><strong id="val-photo-scale">100%</strong></div>
           <input type="range" id="range-photo-scale" min="60" max="150" value="100" />
@@ -82,29 +90,31 @@
           <input type="range" id="range-photo-y" min="-220" max="220" value="0" />
         </div>
         <div class="studio-range-row">
-          <div><span>Высота шторки (размеры и допы)</span><strong id="val-sheet-top">610px</strong></div>
-          <input type="range" id="range-sheet-top" min="420" max="840" value="610" />
+          <div><span>Стартовая высота шторки</span><strong id="val-sheet-top">600px</strong></div>
+          <input type="range" id="range-sheet-top" min="240" max="840" value="600" />
         </div>
-        <button class="dev-btn" id="btn-reset-layout" style="width:100%; justify-content:center;">↺ Сбросить положение</button>
+        <button class="dev-btn" id="btn-reset-layout" style="width:100%; justify-content:center;">↺ Сбросить всё по умолчанию</button>
       </div>
 
       <div class="studio-sec">
         <div class="studio-label">4. Параметры матового стекла</div>
         <div class="studio-range-row">
-          <div><span>Размытие (blur)</span><strong id="val-blur">30px</strong></div>
-          <input type="range" id="range-blur" min="0" max="48" value="30" />
+          <div><span>Размытие (blur)</span><strong id="val-blur">26px</strong></div>
+          <input type="range" id="range-blur" min="0" max="48" value="26" />
         </div>
         <div class="studio-range-row">
-          <div><span>Плотность подложки</span><strong id="val-alpha">74%</strong></div>
-          <input type="range" id="range-alpha" min="40" max="96" value="74" />
+          <div><span>Плотность подложки</span><strong id="val-alpha">58%</strong></div>
+          <input type="range" id="range-alpha" min="35" max="96" value="58" />
         </div>
-        <div class="studio-code" id="studio-css-preview">backdrop-filter: blur(30px) saturate(185%);
-background: rgba(20, 21, 26, 0.74);</div>
+        <div class="studio-code" id="studio-css-preview">backdrop-filter: blur(26px) saturate(185%);
+background: rgba(20, 21, 26, 0.58);</div>
       </div>
 
       <div class="studio-sec">
         <div class="studio-label">5. Быстрые тесты</div>
-        <button class="dev-btn" id="btn-preset-6mods" style="width:100%;">⚡ Выбрать 6 допов (тест гибрида)</button>
+        <button class="studio-toggle active" id="btn-toggle-upsell-add" style="width:100%;">🎁 Допродажи при добавлении: ВКЛ</button>
+        <button class="dev-btn" id="btn-preset-20mods" style="width:100%;">📜 Тест: 20 добавок (лендинг вверх)</button>
+        <button class="dev-btn" id="btn-preset-6mods" style="width:100%;">⚡ Выбрать 6 допов (наезд на фото)</button>
         <div style="font-size:11px; color:#9CA3AF; font-weight:700; margin-top:4px;">Положение полоски-баннера (Каталог)</div>
         <div class="studio-toggle-row">
           <button class="studio-toggle active" data-banner-pos="top">Сверху</button>
@@ -118,16 +128,17 @@ background: rgba(20, 21, 26, 0.74);</div>
   </main>
 
   <!-- Данные и модули -->
-  <script src="data/promos.js?v=11"></script>
-  <script src="data/menu.js?v=11"></script>
-  <script src="js/state.js?v=11"></script>
-  <script src="js/router.js?v=11"></script>
-  <script src="js/screen-idle.js?v=11"></script>
-  <script src="js/screen-catalog.js?v=11"></script>
-  <script src="js/screen-card.js?v=11"></script>
-  <script src="js/screen-combo.js?v=11"></script>
-  <script src="js/screen-cart.js?v=11"></script>
-  <script src="js/screen-queue.js?v=11"></script>
-  <script src="js/app.js?v=11"></script>
+  <script src="data/promos.js?v=15"></script>
+  <script src="data/menu.js?v=15"></script>
+  <script src="js/state.js?v=15"></script>
+  <script src="js/router.js?v=15"></script>
+  <script src="js/screen-idle.js?v=15"></script>
+  <script src="js/screen-catalog.js?v=15"></script>
+  <script src="js/screen-card.js?v=15"></script>
+  <script src="js/screen-combo.js?v=15"></script>
+  <script src="js/screen-cart.js?v=15"></script>
+  <script src="js/screen-queue.js?v=15"></script>
+  <script src="js/spec-hints.js?v=15"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>

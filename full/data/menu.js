@@ -29,7 +29,8 @@ window.KioskData.MODIFIER_GROUPS = {
       items: [
         { id: 'm-cheddar', name: 'Двойной чеддер', price: 69, icon: '🧀' },
         { id: 'm-mozz', name: 'Моцарелла тягучая', price: 69, icon: '🥛' },
-        { id: 'm-feta', name: 'Сыр фета', price: 59, icon: '⬜' }
+        { id: 'm-feta', name: 'Сыр фета', price: 59, icon: '⬜' },
+        { id: 'm-parmesan', name: 'Пармезан тёртый', price: 69, icon: '🧀' }
       ]
     },
     {
@@ -38,7 +39,9 @@ window.KioskData.MODIFIER_GROUPS = {
       items: [
         { id: 'm-mushrooms', name: 'Жареные шампиньоны', price: 69, icon: '🍄' },
         { id: 'm-bacon', name: 'Хрустящий бекон', price: 79, icon: '🥓' },
-        { id: 'm-extra-meat', name: 'Двойное мясо', price: 119, icon: '🥩' }
+        { id: 'm-extra-meat', name: 'Двойное мясо', price: 119, icon: '🥩' },
+        { id: 'm-pepperoni', name: 'Пепперони гриль', price: 79, icon: '🍕' },
+        { id: 'm-chicken-extra', name: 'Курица гриль +80 г', price: 99, icon: '🍗' }
       ]
     },
     {
@@ -48,7 +51,8 @@ window.KioskData.MODIFIER_GROUPS = {
         { id: 'm-jalapeno', name: 'Халапеньо', price: 45, icon: '🌶' },
         { id: 'm-pickles', name: 'Огурчики марин.', price: 35, icon: '🥒' },
         { id: 'm-fried-onion', name: 'Лук фри хрустящий', price: 39, icon: '🧅' },
-        { id: 'm-fries-in', name: 'Фри внутрь', price: 59, icon: '🍟' }
+        { id: 'm-fries-in', name: 'Фри внутрь', price: 59, icon: '🍟' },
+        { id: 'm-tomato-extra', name: 'Двойные томаты', price: 39, icon: '🍅' }
       ]
     }
   ],
@@ -136,9 +140,9 @@ window.KioskData.PRODUCTS = [
     tags: ['hit', 'new', 'nopork'], badges: [{ text: 'ХИТ', type: 'hit' }, { text: 'НОВИНКА', type: 'new' }],
     modGroupKey: 'shaurma', removable: ['Свежий лук', 'Помидоры', 'Огурцы марин.', 'Капуста пекинская', 'Укроп'],
     sizes: [
-      { key: 'L', label: 'L · Овал', weight: '380 г', kcal: '510 ккал', price: 299, oldPrice: 349, scale: 0.84, img: 'assets/img/shaurma-mushroom-l.png' },
-      { key: 'XL', label: 'XL · База', weight: '490 г', kcal: '680 ккал', price: 349, oldPrice: 399, scale: 1.00, img: 'assets/img/shaurma-mushroom-xl.png' },
-      { key: 'XXL', label: 'XXL · Гигант', weight: '550 г', kcal: '790 ккал', price: 399, oldPrice: 459, scale: 1.15, img: 'assets/img/shaurma-mushroom-xxl.png' }
+      { key: 'L', label: 'L · Овал', weight: '380 г', kcal: '510 ккал', price: 299, oldPrice: 349, scale: 0.84, img: 'assets/img/shaurma-mushroom-alpha.png', imgBg: 'assets/img/shaurma-mushroom-bg.jpg' },
+      { key: 'XL', label: 'XL · База', weight: '490 г', kcal: '680 ккал', price: 349, oldPrice: 399, scale: 1.00, img: 'assets/img/shaurma-mushroom-alpha.png', imgBg: 'assets/img/shaurma-mushroom-bg.jpg' },
+      { key: 'XXL', label: 'XXL · Гигант', weight: '550 г', kcal: '790 ккал', price: 399, oldPrice: 459, scale: 1.15, img: 'assets/img/shaurma-mushroom-alpha.png', imgBg: 'assets/img/shaurma-mushroom-bg.jpg' }
     ], defaultSize: 'XL', svgType: 'shaurma'
   },
 
