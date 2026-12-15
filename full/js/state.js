@@ -47,6 +47,7 @@ window.Kiosk.state = {
   hintsMode: false,
   xray: false,
   customPhotos: {},
+  customModPhotos: {},
 
   // Корзина, Айко и оплата
   cart: [],
@@ -84,6 +85,7 @@ window.Kiosk.resetPrefs = function() {
   });
   window.Kiosk.state.sheetTop = window.Kiosk.state.baseSheetTop;
   window.Kiosk.state.customPhotos = {};
+  window.Kiosk.state.customModPhotos = {};
   try { localStorage.removeItem('eto_baza_kiosk_prefs_v13'); } catch (e) {}
 };
 

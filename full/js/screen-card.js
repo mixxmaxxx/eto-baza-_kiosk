@@ -400,14 +400,24 @@ window.Kiosk.card = {
     wrap.classList.remove('hidden');
     wrap.classList.toggle('cols-2', prod.sizes.length === 2);
 
+    var customForItem = (st.customPhotos && st.customPhotos[prod.id]) || {};
+
     prod.sizes.forEach(function(sz) {
       var btn = document.createElement('button');
       btn.className = 'size-visual-card' + (sz.key === st.currentSizeKey ? ' active' : '');
+      var sScale = Math.max(0.78, Math.min(1.18, sz.scale || 1));
+      var alphaSrc = (customForItem[sz.key] && customForItem[sz.key].dataUrl) || sz.sizeImg || '';
+      var fallbackSvg = self.getSizeArtSVG(prod.svgType, sz.scale);
+      var artHtml = alphaSrc
+        ? ('<img src="' + alphaSrc + '" alt="' + sz.label + '" style="transform:scale(' + sScale.toFixed(2) + ')" onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="display:flex;align-items:center;justify-content:center;">' + fallbackSvg + '</div>')
+        : fallbackSvg;
+
       btn.innerHTML =
-        '<div class="size-vis-art">' + self.getSizeArtSVG(prod.svgType, sz.scale) + '</div>' +
+        '<div class="size-vis-art">' + artHtml + '</div>' +
+        '<span class="size-vis-weight-pill">' + sz.weight + '</span>' +
         '<div class="size-vis-info">' +
           '<span class="size-vis-label">' + sz.label + '</span>' +
-          '<span class="size-vis-meta">' + sz.weight + ' · ' + sz.price + ' ₽</span>' +
+          '<span class="size-vis-meta">' + sz.price + ' ₽</span>' +
         '</div>';
       btn.addEventListener('click', function() {
         st.currentSizeKey = sz.key;
@@ -525,8 +535,15 @@ window.Kiosk.card = {
       ? '<div class="mod-qty-controls"><button class="mod-qty-btn m-dec">−</button><span class="mod-qty-val">' + qty + '</span><button class="mod-qty-btn m-inc">+</button></div>'
       : '';
 
+    var customMod = st.customModPhotos && st.customModPhotos[m.id];
+    var modImgSrc = (customMod && customMod.dataUrl) || m.img || '';
+    var fallbackSvg = self.getModAlphaSVG(m);
+    var artInner = modImgSrc
+      ? ('<img src="' + modImgSrc + '" alt="' + m.name + '" onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="display:flex;align-items:center;justify-content:center;">' + fallbackSvg + '</div>')
+      : fallbackSvg;
+
     card.innerHTML =
-      '<div class="mod-alpha-art">' + self.getModAlphaSVG(m) + '</div>' +
+      '<div class="mod-alpha-art">' + artInner + '</div>' +
       '<div class="mod-name">' + m.name + '</div>' +
       '<div class="mod-price">+' + m.price + ' ₽</div>' +
       controls;
@@ -538,6 +555,13 @@ window.Kiosk.card = {
     });
 
     return card;
+  },
+
+  highlightModTab: function(groupId) {
+    var tabs = document.querySelectorAll('#card-mod-tabs .mod-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('active', tabs[i].getAttribute('data-mod-tab') === groupId);
+    }
   },
 
   renderModifiers: function(prod) {
@@ -561,19 +585,45 @@ window.Kiosk.card = {
       landingBtn.classList.toggle('hidden', totalMods <= 6);
       landingBtn.classList.toggle('active', !!st.modsLandingOpen);
       landingBtn.textContent = st.modsLandingOpen
-        ? 'По группам ⌄'
+        ? 'По вкладкам ⌄'
         : ('Все ' + totalMods + ' списком ⌃');
     }
 
+    // Верхние кнопки групп модификаторов ВСЕГДА видны сверху (и в компактном виде, и в развёрнутом списке!)
+    tabsEl.classList.remove('hidden');
+    tabsEl.innerHTML = '';
+    var activeGroup = groups[0];
+
+    groups.forEach(function(g) {
+      if (g.id === st.currentModTab) activeGroup = g;
+      var btn = document.createElement('button');
+      btn.className = 'mod-tab' + (g.id === st.currentModTab ? ' active' : '');
+      btn.setAttribute('data-mod-tab', g.id);
+      btn.textContent = g.name + ' (' + g.items.length + ')';
+      btn.addEventListener('click', function() {
+        st.currentModTab = g.id;
+        if (st.modsLandingOpen) {
+          self.highlightModTab(g.id);
+          var secEl = contentEl.querySelector('[data-mod-sec="' + g.id + '"]');
+          var sb = document.getElementById('sheet-scroll-body');
+          if (secEl && sb) {
+            sb.scrollTo({ top: Math.max(0, secEl.offsetTop - 76), behavior: 'smooth' });
+          }
+        } else {
+          self.renderModifiers(prod);
+        }
+      });
+      tabsEl.appendChild(btn);
+    });
+
     contentEl.innerHTML = '';
 
-    // РЕЖИМ ДЛИННОГО ЛЕНДИНГА (как в Додо Пицце): все 20+ модификаторов рядами с подъёмом шторки вверх на фото
+    // РЕЖИМ ДЛИННОГО ЛЕНДИНГА (как в Додо Пицце): верхние кнопки закреплены сверху, а ниже все 20+ плашек рядами по секциям
     if (st.modsLandingOpen) {
-      tabsEl.classList.add('hidden');
-
       groups.forEach(function(g) {
         var sec = document.createElement('div');
         sec.className = 'mod-landing-section';
+        sec.setAttribute('data-mod-sec', g.id);
         sec.innerHTML = '<div class="mod-landing-sec-title"><strong>' + g.name + '</strong><span>' + g.items.length + ' шт.</span></div>';
 
         var grid = document.createElement('div');
@@ -589,29 +639,13 @@ window.Kiosk.card = {
       collapseBottom.className = 'mod-expand-landing-btn';
       collapseBottom.innerHTML = '<span>🖼 Свернуть список и вернуть фото</span><span>⌄</span>';
       collapseBottom.addEventListener('click', function() {
-        self.setModsLanding(false);
+        self.collapseToPhoto();
       });
       contentEl.appendChild(collapseBottom);
       return;
     }
 
-    // ОБЫЧНЫЙ РЕЖИМ: вкладки категорий + компактная сетка + кнопка раскрытия вверх на фото
-    tabsEl.classList.remove('hidden');
-    tabsEl.innerHTML = '';
-    var activeGroup = groups[0];
-
-    groups.forEach(function(g) {
-      if (g.id === st.currentModTab) activeGroup = g;
-      var btn = document.createElement('button');
-      btn.className = 'mod-tab' + (g.id === st.currentModTab ? ' active' : '');
-      btn.textContent = g.name + ' (' + g.items.length + ')';
-      btn.addEventListener('click', function() {
-        st.currentModTab = g.id;
-        self.renderModifiers(prod);
-      });
-      tabsEl.appendChild(btn);
-    });
-
+    // ОБЫЧНЫЙ РЕЖИМ: активная группа + кнопка раскрытия всех 20 добавок вверх на фото
     if (!activeGroup) return;
 
     var gridEl = document.createElement('div');
@@ -813,7 +847,22 @@ window.Kiosk.card = {
     var scrollBody = document.getElementById('sheet-scroll-body');
     if (scrollBody) {
       scrollBody.addEventListener('scroll', function() {
-        if (!st.autoFitSheet || st.modsLandingOpen) return;
+        if (st.modsLandingOpen) {
+          var secs = scrollBody.querySelectorAll('.mod-landing-section');
+          var topMark = scrollBody.scrollTop + 110;
+          var activeSecId = null;
+          for (var i = 0; i < secs.length; i++) {
+            if (secs[i].offsetTop <= topMark) {
+              activeSecId = secs[i].getAttribute('data-mod-sec');
+            }
+          }
+          if (activeSecId && activeSecId !== st.currentModTab) {
+            st.currentModTab = activeSecId;
+            self.highlightModTab(activeSecId);
+          }
+          return;
+        }
+        if (!st.autoFitSheet) return;
         if (scrollBody.scrollTop > 18) self._photoPinned = false;
         var shouldExpand = scrollBody.scrollTop > 18;
         if (shouldExpand !== self._scrollExpanded) {
@@ -1040,6 +1089,62 @@ window.Kiosk.card = {
       row.appendChild(input);
       wrap.appendChild(row);
     });
+
+    // Загрузка PNG (альфа) на любой модификатор прямо в Студии
+    if (prod.modGroupKey) {
+      var groups = window.KioskData.MODIFIER_GROUPS[prod.modGroupKey] || [];
+      var allMods = [];
+      groups.forEach(function(g) {
+        (g.items || []).forEach(function(m) { allMods.push(m); });
+      });
+      if (allMods.length) {
+        var modBox = document.createElement('div');
+        modBox.style.cssText = 'margin-top:8px; padding-top:8px; border-top:1px solid #2D313C; display:flex; flex-direction:column; gap:6px;';
+        modBox.innerHTML = '<div style="font-size:11px; color:#9CA3AF; font-weight:700;">Фото модификатора (PNG альфа):</div>';
+
+        var rowM = document.createElement('div');
+        rowM.style.cssText = 'display:flex; gap:6px; align-items:center;';
+
+        var sel = document.createElement('select');
+        sel.style.cssText = 'flex:1; background:#16181D; color:#fff; border:1px solid #2D313C; border-radius:8px; padding:6px 8px; font-size:11px; min-width:0;';
+        allMods.forEach(function(m) {
+          var opt = document.createElement('option');
+          opt.value = m.id;
+          var hasCustom = st.customModPhotos && st.customModPhotos[m.id];
+          opt.textContent = (hasCustom ? '✓ ' : '') + m.name;
+          sel.appendChild(opt);
+        });
+
+        var inpM = document.createElement('input');
+        inpM.type = 'file';
+        inpM.accept = 'image/*';
+        inpM.className = 'hidden';
+        inpM.addEventListener('change', function() {
+          var file = this.files && this.files[0];
+          if (!file) return;
+          var modId = sel.value;
+          var reader = new FileReader();
+          reader.onload = function(ev) {
+            st.customModPhotos = st.customModPhotos || {};
+            st.customModPhotos[modId] = { dataUrl: ev.target.result, fileName: file.name };
+            self.render();
+            if (window.Kiosk.showToast) window.Kiosk.showToast('PNG загружен на модификатор');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        var btnM = document.createElement('button');
+        btnM.className = 'studio-file-btn';
+        btnM.textContent = 'PNG';
+        btnM.addEventListener('click', function() { inpM.click(); });
+
+        rowM.appendChild(sel);
+        rowM.appendChild(btnM);
+        rowM.appendChild(inpM);
+        modBox.appendChild(rowM);
+        wrap.appendChild(modBox);
+      }
+    }
   },
 
   bindStudioEvents: function() {

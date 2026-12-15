@@ -284,13 +284,14 @@
   white-space: nowrap;
 }
 
-/* ПАРЯЩИЕ ВИЗУАЛЬНЫЕ КАРТОЧКИ РАЗМЕРОВ */
+/* ПАРЯЩИЕ В ВОЗДУХЕ КАРТИНКИ РАЗМЕРОВ / УВЕЛИЧЕНИЯ ВЕСА (АЛЬФА-КАНАЛ) */
 .size-cards-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 16px;
-  padding-top: 6px;
+  padding-top: 34px;
+  overflow: visible;
 }
 
 .size-cards-row.cols-2 {
@@ -298,50 +299,88 @@
 }
 
 .size-visual-card {
-  border: 2px solid var(--glass-tile-border);
-  background: var(--glass-tile);
-  border-radius: 24px;
-  padding: 12px 14px 14px;
+  position: relative;
+  overflow: visible;
+  border: 1.5px solid var(--glass-tile-border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border-radius: 26px;
+  padding: 46px 14px 14px;
   cursor: pointer;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  text-align: left;
+  text-align: center;
   color: var(--glass-text);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.card-screen.theme-light .size-visual-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.62) 100%);
+  box-shadow: 0 12px 24px rgba(17, 24, 39, 0.09), inset 0 1px 0 #FFFFFF;
 }
 
 .size-visual-card:hover {
-  border-color: rgba(235, 122, 103, 0.55);
+  border-color: rgba(235, 122, 103, 0.65);
+  transform: translateY(-4px);
 }
 
 .size-visual-card.active {
-  transform: translateY(-7px);
+  transform: translateY(-8px);
   border-color: #EB7A67;
-  background: rgba(235, 122, 103, 0.18);
-  box-shadow: 0 14px 28px rgba(235, 122, 103, 0.28);
+  background: linear-gradient(180deg, rgba(235, 122, 103, 0.26) 0%, rgba(235, 122, 103, 0.12) 100%);
+  box-shadow: 0 18px 34px rgba(235, 122, 103, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
+/* Альфа-картинка размера парит свободно в воздухе над подставкой */
 .size-vis-art {
-  width: 68px;
-  height: 68px;
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 124px;
+  height: 82px;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.28));
-  transition: transform 0.25s ease;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.46));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.size-vis-art img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 .size-visual-card.active .size-vis-art {
-  transform: scale(1.08);
+  transform: translateX(-50%) translateY(-5px) scale(1.08);
+}
+
+.size-vis-weight-pill {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--glass-text);
+  font-size: 14px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 99px;
+  margin-bottom: 5px;
+}
+
+.size-visual-card.active .size-vis-weight-pill {
+  background: #EB7A67;
+  color: #FFFFFF;
 }
 
 .size-vis-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 3px;
   min-width: 0;
+  width: 100%;
 }
 
 .size-vis-label {
@@ -351,12 +390,8 @@
 }
 
 .size-vis-meta {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--glass-muted);
-}
-
-.size-visual-card.active .size-vis-meta {
+  font-size: 19px;
+  font-weight: 900;
   color: #EB7A67;
 }
 
@@ -573,53 +608,85 @@
   text-decoration: line-through;
 }
 
-/* Табы групп модификаторов */
+/* Закреплённые сверху кнопки групп модификаторов (никогда не исчезают) */
 .mod-tabs {
+  position: sticky;
+  top: -20px;
+  z-index: 9;
   display: flex;
   gap: 10px;
-  margin-bottom: 16px;
+  padding: 12px 0 14px;
+  margin-bottom: 18px;
   overflow-x: auto;
+  background: rgba(20, 21, 26, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-tile-border);
+}
+.card-screen.theme-light .mod-tabs {
+  background: rgba(255, 255, 255, 0.90);
 }
 .mod-tabs::-webkit-scrollbar { display: none; }
 
 .mod-tab {
   flex-shrink: 0;
-  padding: 11px 22px;
-  border-radius: 16px;
+  padding: 12px 22px;
+  border-radius: 18px;
   background: var(--glass-tile);
   border: 1.5px solid var(--glass-tile-border);
   font-size: 19px;
   font-weight: 800;
   color: var(--glass-muted);
   cursor: pointer;
+  transition: all 0.16s ease;
 }
-
+.mod-tab:hover {
+  border-color: rgba(235, 122, 103, 0.55);
+  color: var(--glass-text);
+}
 .mod-tab.active {
   background: #EB7A67;
   border-color: #EB7A67;
   color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(235, 122, 103, 0.34);
 }
 
-/* АЛЬФА-МОДИФИКАТОРЫ */
+/* ПАРЯЩИЕ ПЛАШКИ МОДИФИКАТОРОВ С КАРТИНКАМИ В АЛЬФА-КАНАЛЕ */
 .mod-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-bottom: 24px;
+  column-gap: 16px;
+  row-gap: 34px;
+  padding-top: 24px;
+  margin-bottom: 28px;
 }
 
 .mod-card {
-  background: var(--glass-tile);
-  border: 2px solid var(--glass-tile-border);
+  position: relative;
+  overflow: visible;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
   border-radius: 26px;
-  padding: 16px 12px 18px;
+  padding: 58px 12px 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s, background 0.2s;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
   color: var(--glass-text);
+}
+
+.card-screen.theme-light .mod-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.72) 100%);
+  border-color: rgba(24, 24, 27, 0.10);
+  box-shadow: 0 14px 28px rgba(17, 24, 39, 0.10), inset 0 1px 0 #FFFFFF;
+}
+
+.mod-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(235, 122, 103, 0.65);
 }
 
 .mod-card:active {
@@ -627,36 +694,48 @@
 }
 
 .mod-card.selected {
-  background: rgba(235, 122, 103, 0.2);
+  transform: translateY(-6px);
+  background: linear-gradient(180deg, rgba(235, 122, 103, 0.28) 0%, rgba(235, 122, 103, 0.14) 100%);
   border-color: #EB7A67;
-  box-shadow: 0 12px 26px rgba(235, 122, 103, 0.22);
+  box-shadow: 0 18px 34px rgba(235, 122, 103, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
+/* Альфа-картинка модификатора парит над верхним краем плашки */
 .mod-alpha-art {
-  width: 92px;
-  height: 76px;
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112px;
+  height: 82px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 8px;
-  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.32));
-  transition: transform 0.22s ease;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.44));
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mod-alpha-art img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 .mod-card.selected .mod-alpha-art {
-  transform: translateY(-4px) scale(1.08);
+  transform: translateX(-50%) translateY(-5px) scale(1.09);
 }
 
 .mod-name {
   font-size: 18px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.22;
   margin-bottom: 6px;
 }
 
 .mod-price {
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 900;
   color: #EB7A67;
 }
 
