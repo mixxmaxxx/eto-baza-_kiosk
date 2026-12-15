@@ -451,7 +451,9 @@ window.Kiosk.card = {
         badge.textContent = 'Размер ' + size.key + ' · scale(' + fScaleFb.toFixed(2) + ')' + (wantSteam ? ' · Пар' : '');
       } else {
         var useBg = (st.photoMode === 'jpg') && !!size.imgBg;
-        var activeSrc = useBg ? size.imgBg : size.img;
+        var inlineMap = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
+        var rawSrc = useBg ? size.imgBg : size.img;
+        var activeSrc = (!useBg && rawSrc && rawSrc.indexOf('shaurma-mushroom-alpha.png') !== -1 && inlineMap['shaurma-mushroom-alpha']) ? inlineMap['shaurma-mushroom-alpha'] : rawSrc;
         var fScaleDef = (useBg ? 1.0 : scaleVal) * userScale;
         inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleDef.toFixed(3) + ')';
         badge.textContent = (useBg
@@ -523,7 +525,9 @@ window.Kiosk.card = {
       var btn = document.createElement('button');
       btn.className = 'size-visual-card' + (sz.key === st.currentSizeKey ? ' active' : '');
       var sScale = Math.max(0.78, Math.min(1.18, sz.scale || 1));
-      var alphaSrc = (customForItem[sz.key] && customForItem[sz.key].dataUrl) || sz.sizeImg || '';
+      var inlineMap = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
+      var inlineSizeSrc = (sz.sizeImg && sz.sizeImg.indexOf('shaurma-mushroom-alpha.png') !== -1) ? (inlineMap['shaurma-mushroom-alpha'] || sz.sizeImg) : (sz.sizeImg || '');
+      var alphaSrc = (customForItem[sz.key] && customForItem[sz.key].dataUrl) || inlineSizeSrc;
       var fallbackSvg = self.getSizeArtSVG(prod.svgType, sz.scale);
       var artHtml = alphaSrc
         ? ('<img src="' + alphaSrc + '" alt="' + sz.label + '" style="transform:scale(' + sScale.toFixed(2) + ')" onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="display:flex;align-items:center;justify-content:center;">' + fallbackSvg + '</div>')
@@ -652,8 +656,9 @@ window.Kiosk.card = {
       ? '<div class="mod-qty-controls"><button class="mod-qty-btn m-dec">−</button><span class="mod-qty-val">' + qty + '</span><button class="mod-qty-btn m-inc">+</button></div>'
       : '';
 
+    var inlineMap = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
     var customMod = st.customModPhotos && st.customModPhotos[m.id];
-    var modImgSrc = (customMod && customMod.dataUrl) || m.img || '';
+    var modImgSrc = (customMod && customMod.dataUrl) || inlineMap[m.id] || m.img || '';
     var fallbackSvg = self.getModAlphaSVG(m);
     var artInner = modImgSrc
       ? ('<img src="' + modImgSrc + '" alt="' + m.name + '" onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="display:flex;align-items:center;justify-content:center;">' + fallbackSvg + '</div>')

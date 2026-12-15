@@ -656,8 +656,8 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   column-gap: 16px;
-  row-gap: 34px;
-  padding-top: 24px;
+  row-gap: 36px;
+  padding-top: 32px;
   margin-bottom: 28px;
 }
 

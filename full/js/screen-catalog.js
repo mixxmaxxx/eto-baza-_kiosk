@@ -188,7 +188,7 @@ window.Kiosk.catalog = {
       btn.innerHTML =
         '<div class="cat-nav-thumb">' +
           hitBadge +
-          (cat.img ? ('<img src="' + cat.img + '" alt="' + cat.name + '" class="hidden" onload="this.classList.remove(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.add(\'hidden\');" onerror="this.remove();" />') : '') +
+          (function(){ var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {}; var cSrc = im['cat-' + cat.id] || cat.img; return cSrc ? ('<img src="' + cSrc + '" alt="' + cat.name + '" class="hidden" onload="this.classList.remove(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.add(\'hidden\');" onerror="this.remove();" />') : ''; })() +
           '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">' + thumbSvg + '</div>' +
         '</div>' +
         '<span class="cat-name">' + cat.name + '</span>';
@@ -254,7 +254,10 @@ window.Kiosk.catalog = {
         var customMap = st.customPhotos && st.customPhotos[prod.id];
         var customSrc = customMap && customMap[defSize.key] ? customMap[defSize.key].dataUrl : null;
         var useBgMode = (st.photoMode === 'jpg') && defSize.imgBg;
-        var builtInSrc = customSrc || (useBgMode ? defSize.imgBg : defSize.img);
+        var inlineMap = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
+        var rawBuiltIn = useBgMode ? defSize.imgBg : defSize.img;
+        if (!useBgMode && rawBuiltIn && rawBuiltIn.indexOf('shaurma-mushroom-alpha.png') !== -1 && inlineMap['shaurma-mushroom-alpha']) rawBuiltIn = inlineMap['shaurma-mushroom-alpha'];
+        var builtInSrc = customSrc || rawBuiltIn;
         var fitStyle = useBgMode ? ' style="width:100%;height:100%;object-fit:cover;"' : '';
         var fallbackSvg = window.KioskData.getFallbackSVG(prod.svgType, '');
         var staticImgHtml = builtInSrc
