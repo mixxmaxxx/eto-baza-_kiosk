@@ -12,47 +12,48 @@ window.KioskData.FILTERS = [
 window.KioskData.MODIFIER_GROUPS = {
   shaurma: [
     {
-      id: 'sauces',
-      name: 'Соусы',
+      id: 'veg',
+      name: 'Овощи и зелень',
       items: [
-        { id: 'm-mush-sauce', name: 'Сливочно-грибной', price: 49, icon: '🍄' , img: 'assets/img/mods/m-mush-sauce.png' },
-        { id: 'm-garlic', name: 'Чесночный фирменный', price: 39, icon: '🧄' , img: 'assets/img/mods/m-garlic.png' },
-        { id: 'm-cheese-sauce', name: 'Сырный соус', price: 45, icon: '🧀' , img: 'assets/img/mods/m-cheese-sauce.png' },
-        { id: 'm-bbq', name: 'Барбекю дымный', price: 45, icon: '🔥' , img: 'assets/img/mods/m-bbq.png' },
-        { id: 'm-sriracha', name: 'Шрирача острая', price: 45, icon: '🌶' , img: 'assets/img/mods/m-sriracha.png' },
-        { id: 'm-adjika', name: 'Аджика домашняя', price: 39, icon: '🥫' , img: 'assets/img/mods/m-adjika.png' }
+        { id: 'm-jalapeno', name: 'Халапеньо', price: 45, icon: '🌶', img: 'assets/img/mods/m-jalapeno.png' },
+        { id: 'm-pickles', name: 'Огурчики марин.', price: 35, icon: '🥒', img: 'assets/img/mods/m-pickles.png' },
+        { id: 'm-red-onion', name: 'Красный лук', price: 35, icon: '🧅', img: 'assets/img/mods/m-red-onion.png' },
+        { id: 'm-herbs', name: 'Свежая зелень', price: 39, icon: '🌿', img: 'assets/img/mods/m-herbs.png' },
+        { id: 'm-fries-in', name: 'Фри внутрь', price: 59, icon: '🍟', img: 'assets/img/mods/m-fries-in.png' },
+        { id: 'm-fried-onion', name: 'Лук фри хрустящий', price: 39, icon: '🧅', img: 'assets/img/mods/m-fried-onion.png' }
       ]
     },
     {
       id: 'cheese',
       name: 'Сыры',
       items: [
-        { id: 'm-cheddar', name: 'Двойной чеддер', price: 69, icon: '🧀' , img: 'assets/img/mods/m-cheddar.png' },
-        { id: 'm-mozz', name: 'Моцарелла тягучая', price: 69, icon: '🥛' , img: 'assets/img/mods/m-mozz.png' },
-        { id: 'm-feta', name: 'Сыр фета', price: 59, icon: '⬜' , img: 'assets/img/mods/m-feta.png' },
-        { id: 'm-parmesan', name: 'Пармезан тёртый', price: 69, icon: '🧀' , img: 'assets/img/mods/m-parmesan.png' }
+        { id: 'm-mozz', name: 'Моцарелла тягучая', price: 69, icon: '🥛', img: 'assets/img/mods/m-mozz.png' },
+        { id: 'm-feta', name: 'Сыр фета', price: 59, icon: '⬜', img: 'assets/img/mods/m-feta.png' },
+        { id: 'm-cheddar', name: 'Двойной чеддер', price: 69, icon: '🧀', img: 'assets/img/mods/m-cheddar.png' },
+        { id: 'm-parmesan', name: 'Пармезан тёртый', price: 69, icon: '🧀', img: 'assets/img/mods/m-parmesan.png' }
       ]
     },
     {
       id: 'meat',
       name: 'Мясо и грибы',
       items: [
-        { id: 'm-mushrooms', name: 'Жареные шампиньоны', price: 69, icon: '🍄' , img: 'assets/img/mods/m-mushrooms.png' },
-        { id: 'm-bacon', name: 'Хрустящий бекон', price: 79, icon: '🥓' , img: 'assets/img/mods/m-bacon.png' },
-        { id: 'm-extra-meat', name: 'Двойное мясо', price: 119, icon: '🥩' , img: 'assets/img/mods/m-extra-meat.png' },
-        { id: 'm-pepperoni', name: 'Пепперони гриль', price: 79, icon: '🍕' , img: 'assets/img/mods/m-pepperoni.png' },
-        { id: 'm-chicken-extra', name: 'Курица гриль +80 г', price: 99, icon: '🍗' , img: 'assets/img/mods/m-chicken-extra.png' }
+        { id: 'm-mushrooms', name: 'Жареные шампиньоны', price: 69, icon: '🍄', img: 'assets/img/mods/m-mushrooms.png' },
+        { id: 'm-chicken-extra', name: 'Курица гриль +80 г', price: 99, icon: '🍗', img: 'assets/img/mods/m-chicken-extra.png' },
+        { id: 'm-bacon', name: 'Хрустящий бекон', price: 79, icon: '🥓', img: 'assets/img/mods/m-bacon.png' },
+        { id: 'm-extra-meat', name: 'Двойное мясо', price: 119, icon: '🥩', img: 'assets/img/mods/m-extra-meat.png' },
+        { id: 'm-pepperoni', name: 'Пепперони гриль', price: 79, icon: '🍕', img: 'assets/img/mods/m-pepperoni.png' }
       ]
     },
     {
-      id: 'veg',
-      name: 'Овощи и острое',
+      id: 'sauces',
+      name: 'Соусы',
       items: [
-        { id: 'm-jalapeno', name: 'Халапеньо', price: 45, icon: '🌶' , img: 'assets/img/mods/m-jalapeno.png' },
-        { id: 'm-pickles', name: 'Огурчики марин.', price: 35, icon: '🥒' , img: 'assets/img/mods/m-pickles.png' },
-        { id: 'm-fried-onion', name: 'Лук фри хрустящий', price: 39, icon: '🧅' , img: 'assets/img/mods/m-fried-onion.png' },
-        { id: 'm-fries-in', name: 'Фри внутрь', price: 59, icon: '🍟' , img: 'assets/img/mods/m-fries-in.png' },
-        { id: 'm-tomato-extra', name: 'Двойные томаты', price: 39, icon: '🍅' , img: 'assets/img/mods/m-tomato-extra.png' }
+        { id: 'm-sriracha', name: 'Шрирача острая', price: 45, icon: '🌶', img: 'assets/img/mods/m-sriracha.png' },
+        { id: 'm-mush-sauce', name: 'Сливочно-грибной', price: 49, icon: '🍄', img: 'assets/img/mods/m-mush-sauce.png' },
+        { id: 'm-garlic', name: 'Чесночный фирменный', price: 39, icon: '🧄', img: 'assets/img/mods/m-garlic.png' },
+        { id: 'm-cheese-sauce', name: 'Сырный соус', price: 45, icon: '🧀', img: 'assets/img/mods/m-cheese-sauce.png' },
+        { id: 'm-bbq', name: 'Барбекю дымный', price: 45, icon: '🔥', img: 'assets/img/mods/m-bbq.png' },
+        { id: 'm-adjika', name: 'Аджика домашняя', price: 39, icon: '🥫', img: 'assets/img/mods/m-adjika.png' }
       ]
     }
   ],
