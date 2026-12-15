@@ -46,7 +46,7 @@ window.Kiosk.card = {
       '<div class="card-photo-stage" id="card-photo-stage">' +
         '<span class="xray-tag" style="top:170px; left:28px;">СЛОЙ 1 · z-index: 1 · Полновысотная сцена + фото</span>' +
         '<div class="card-photo-hero">' +
-          '<video id="card-photo-video" class="card-photo-video hidden" muted loop playsinline></video>' +
+          '<video id="card-photo-video" class="card-photo-video hidden" autoplay muted loop playsinline preload="auto"></video>' +
           '<div class="card-warm-glint hidden" id="card-warm-glint"></div>' +
           '<div class="card-photo-inner" id="card-photo-inner">' +
             '<img id="card-photo-img" class="hidden" alt="Фото блюда" />' +
@@ -480,25 +480,34 @@ window.Kiosk.card = {
     if (videoSrc && vidEl) {
       // Сначала сразу показываем фото как мгновенный poster, чтобы не было чёрного кадра
       showStaticOrSteam();
-      vidEl.onloadeddata = function() {
+      var onVidReady = function() {
         stage.classList.remove('mode-jpg');
         stage.classList.add('mode-video');
         vidEl.classList.remove('hidden');
         inner.classList.add('hidden');
         if (steamCanvas) steamCanvas.classList.add('hidden');
         if (glintEl) glintEl.classList.add('hidden');
-        var vName = customVidObj ? customVidObj.fileName : 'MP4 луп';
+        var vName = customVidObj ? customVidObj.fileName : videoSrc.split('/').pop();
         badge.textContent = 'Размер ' + size.key + ' · 🎬 Видео (' + vName + ')';
         vidEl.play().catch(function() {});
       };
+      vidEl.onloadeddata = onVidReady;
+      vidEl.oncanplay = onVidReady;
       vidEl.onerror = function() {
         showStaticOrSteam();
       };
+      vidEl.muted = true;
+      vidEl.loop = true;
+      vidEl.playsInline = true;
+      vidEl.autoplay = true;
+      vidEl.preload = 'auto';
       if (vidEl.getAttribute('data-loaded-src') !== videoSrc) {
         vidEl.setAttribute('data-loaded-src', videoSrc);
         vidEl.src = videoSrc;
+        vidEl.load();
+        vidEl.play().catch(function() {});
       } else if (vidEl.readyState >= 2) {
-        vidEl.onloadeddata();
+        onVidReady();
       }
     } else {
       if (vidEl) vidEl.removeAttribute('data-loaded-src');

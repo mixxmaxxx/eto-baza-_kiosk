@@ -136,7 +136,7 @@ window.KioskData.CATEGORIES = [
 window.KioskData.PRODUCTS = [
   // 1. ХИТЫ И АКЦИИ (Акцентная карточка 2x2)
   {
-    id: 'shaurma-mushroom', category: 'hits', name: 'Грибная Шаурма', featured: true, video: 'assets/video/video_1.mp4',
+    id: 'shaurma-mushroom', category: 'hits', name: 'Грибная Шаурма', featured: true, video: 'assets/video/video_1.webm',
     desc: 'Курица гриль, жареные шампиньоны, сливочно-грибной соус, сыр чеддер и хрустящие овощи в тонком лаваше',
     tags: ['hit', 'new', 'nopork'], badges: [{ text: 'ХИТ', type: 'hit' }, { text: 'НОВИНКА', type: 'new' }],
     modGroupKey: 'shaurma', removable: ['Свежий лук', 'Помидоры', 'Огурцы марин.', 'Капуста пекинская', 'Укроп'],
@@ -292,13 +292,13 @@ window.KioskData.PRODUCTS = [
 
   // 7. ХОТ-ДОГИ И РОЛЛЫ
   {
-    id: 'rolls-baked', category: 'rolls', name: 'Запечённые роллы с сырной шапкой', video: 'assets/video/video_2.mp4',
+    id: 'rolls-baked', category: 'rolls', name: 'Запечённые роллы с сырной шапкой', video: 'assets/video/video_2.webm',
     desc: 'Тёплые роллы под нежной сливочно-сырной шапкой с зелёным луком, кунжутом, соусом унаги, имбирём и васаби',
     tags: ['hit', 'new', 'nopork'], badges: [{ text: 'ХИТ', type: 'hit' }, { text: 'НОВИНКА', type: 'new' }],
     modGroupKey: 'snacks', removable: ['Зелёный лук', 'Имбирь', 'Васаби'],
     sizes: [
-      { key: '8', label: '8 шт', weight: '260 г', kcal: '490 ккал', price: 379, oldPrice: 439, scale: 0.94 },
-      { key: '16', label: '16 шт · Сет', weight: '520 г', kcal: '980 ккал', price: 699, oldPrice: 829, scale: 1.08 }
+      { key: '8', label: '8 шт', weight: '260 г', kcal: '490 ккал', price: 379, oldPrice: 439, scale: 0.94, img: 'assets/img/rolls-baked-poster.jpg', imgBg: 'assets/img/rolls-baked-poster.jpg' },
+      { key: '16', label: '16 шт · Сет', weight: '520 г', kcal: '980 ккал', price: 699, oldPrice: 829, scale: 1.08, img: 'assets/img/rolls-baked-poster.jpg', imgBg: 'assets/img/rolls-baked-poster.jpg' }
     ], defaultSize: '8', svgType: 'bento'
   },
   {
@@ -370,13 +370,13 @@ window.KioskData.PRODUCTS = [
 
   // 10. BUBBLE TEA
   {
-    id: 'bubble-berry', category: 'bubble', name: 'Bubble Tea Ягодный микс', video: 'assets/video/video_3.mp4',
+    id: 'bubble-berry', category: 'bubble', name: 'Bubble Tea Ягодный микс', video: 'assets/video/video_3.webm',
     desc: 'Охлаждённый ягодно-виноградный чай с желейными кубиками тапиоки и джус-боллами',
     tags: ['hit', 'new', 'nopork'], badges: [{ text: 'НОВИНКА', type: 'new' }],
     modGroupKey: 'drinks', removable: ['Лёд'],
     sizes: [
-      { key: '0.4', label: '0.4 л', weight: '400 мл', kcal: '220 ккал', price: 259, scale: 0.92 },
-      { key: '0.5', label: '0.5 л', weight: '500 мл', kcal: '275 ккал', price: 309, scale: 1.10 }
+      { key: '0.4', label: '0.4 л', weight: '400 мл', kcal: '220 ккал', price: 259, scale: 0.92, img: 'assets/img/bubble-berry-poster.jpg', imgBg: 'assets/img/bubble-berry-poster.jpg' },
+      { key: '0.5', label: '0.5 л', weight: '500 мл', kcal: '275 ккал', price: 309, scale: 1.10, img: 'assets/img/bubble-berry-poster.jpg', imgBg: 'assets/img/bubble-berry-poster.jpg' }
     ], defaultSize: '0.4', svgType: 'drink'
   },
   {

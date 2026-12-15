@@ -276,7 +276,7 @@ window.Kiosk.catalog = {
             : '';
           if (cardVideoSrc) {
             imgInner =
-              '<video class="feat-card-video hidden" src="' + cardVideoSrc + '" muted loop playsinline ' +
+              '<video class="feat-card-video hidden" src="' + cardVideoSrc + '" autoplay muted loop playsinline preload="auto" ' +
                 'onloadeddata="this.classList.remove(\'hidden\'); var s=this.parentElement.querySelector(\'.feat-static-wrap\'); if(s) s.classList.add(\'hidden\'); this.play().catch(function(){});" ' +
                 'onerror="this.remove();"></video>' +
               '<div class="feat-static-wrap" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;">' +
