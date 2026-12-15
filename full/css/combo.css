@@ -1,0 +1,27 @@
+.combo-screen { background: var(--bg); }
+.combo-header {
+  background: var(--dark); color: #fff; padding: 36px 36px 30px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-shrink: 0;
+}
+.combo-header h1 { margin: 8px 0 6px; font-size: 42px; font-weight: 900; }
+.combo-header p { margin: 0; font-size: 21px; color: #D1D5DB; }
+.combo-save-pill { display: inline-block; background: var(--green); color: #fff; padding: 6px 16px; border-radius: 99px; font-size: 17px; font-weight: 800; }
+.combo-body { flex: 1; padding: 28px 36px 40px; display: flex; flex-direction: column; gap: 26px; }
+.combo-slot { background: #fff; border-radius: 30px; padding: 24px 28px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+.combo-slot-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.combo-slot-title { font-size: 26px; font-weight: 900; display: flex; align-items: center; gap: 12px; }
+.combo-slot-num { width: 38px; height: 38px; border-radius: 12px; background: var(--coral-soft); color: var(--coral-dark); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; }
+.combo-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.combo-opt {
+  border: 2px solid var(--line); border-radius: 22px; padding: 18px 16px; background: #F9FAFB;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; transition: all 0.15s;
+}
+.combo-opt.selected { border-color: var(--coral); background: var(--coral-soft); box-shadow: 0 8px 20px rgba(235,122,103,0.18); }
+.combo-opt-ico { font-size: 48px; }
+.combo-opt-name { font-size: 20px; font-weight: 800; line-height: 1.2; }
+.combo-opt-extra { font-size: 18px; font-weight: 800; color: var(--green); }
+.combo-opt-extra.paid { color: var(--coral-dark); }
+.combo-footer {
+  background: #fff; border-top: 1px solid var(--line); padding: 24px 36px 32px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-shrink: 0;
+}

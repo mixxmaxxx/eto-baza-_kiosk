@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>это база — здесь еда · Киоск 1080×1920</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/catalog.css" />
+  <link rel="stylesheet" href="css/card.css" />
+  <link rel="stylesheet" href="css/modals.css" />
+</head>
+<body>
+  <!-- Верхняя панель навигации прототипа -->
+  <header class="proto-nav">
+    <div class="proto-nav-left">
+      <span class="proto-badge">это база · 1080×1920</span>
+      <button class="nav-btn" data-go="catalog" type="button">1. Каталог</button>
+      <button class="nav-btn active" data-go="card" type="button">2. Карточка товара</button>
+      <button class="nav-btn" data-go="cart" type="button">3. Корзина</button>
+    </div>
+    <div class="proto-nav-right">
+      <button class="nav-btn nav-xray" id="btn-xray" type="button">🔍 Рентген слоёв</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Масштабируемая сцена киоска 1080×1920 -->
+    <div class="stage-wrap" id="stage-wrap">
+      <div class="kiosk-frame" id="kiosk-frame">
+
+        <!-- ЭКРАН 1: КАТАЛОГ -->
+        <section class="kiosk-screen" id="screen-catalog">
+          <!-- Верхняя видеополоска y=0 (1080×168) -->
+          <div class="video-strip" id="video-strip">
+            <canvas id="video-strip-canvas" width="1080" height="168"></canvas>
+            <video id="video-strip-el" muted autoplay loop playsinline></video>
+            <div class="video-strip-progress"><div class="video-strip-fill" id="video-strip-fill"></div></div>
+          </div>
+
+          <!-- Шапка каталога -->
+          <div class="cat-header">
+            <div class="cat-brand-row">
+              <div class="brand-logo">
+                <div class="brand-pin"></div>
+                <div>
+                  <div class="brand-name">это база</div>
+                  <div class="brand-sub">здесь еда · ул. Ленина, 72</div>
+                </div>
+              </div>
+              <div class="search-box">
+                <span class="search-ico">🔍</span>
+                <input type="text" id="catalog-search" placeholder="Найти шаурму, бургер, пиццу..." />
+                <button class="search-clear" id="catalog-search-clear" type="button">×</button>
+              </div>
+            </div>
+            <div class="filter-row" id="catalog-filters"></div>
+          </div>
+
+          <!-- Тело каталога: 12 категорий слева + сетка справа -->
+          <div class="cat-body">
+            <aside class="cat-sidebar" id="catalog-sidebar"></aside>
+            <main class="cat-content" id="catalog-content"></main>
+          </div>
+
+          <!-- Нижняя плашка корзины -->
+          <div class="cat-cart-bar" id="catalog-cart-bar">
+            <div class="cat-cart-left">
+              <span class="cat-cart-badge" id="cat-cart-count">0</span>
+              <span class="cat-cart-label">Ваш заказ</span>
+            </div>
+            <div class="cat-cart-right">
+              <span class="cat-cart-total" id="cat-cart-total">0 ₽</span>
+              <span class="cat-cart-arrow">→</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ЭКРАН 2: 3-СЛОЙНАЯ КАРТОЧКА ТОВАРА -->
+        <section class="kiosk-screen active" id="screen-card">
+          <!-- СЛОЙ 1: Фото-сцена (z-index: 1, 860px) -->
+          <div class="card-photo-stage mode-png" id="card-photo-stage">
+            <div class="xray-tag xray-tag-1">СЛОЙ 1 · z-index: 1 · Фото-сцена 860px (PNG/JPG)</div>
+            <div class="photo-holder" id="card-photo-holder"></div>
+            <div class="jpg-scrim"></div>
+            <button class="card-back-btn" id="card-back-btn" type="button">← В каталог</button>
+            <div class="card-top-badges" id="card-top-badges"></div>
+          </div>
+
+          <!-- СЛОЙ 2: Матовая шторка (z-index: 2) -->
+          <div class="card-glass-sheet" id="card-glass-sheet">
+            <div class="xray-tag xray-tag-2">СЛОЙ 2 · z-index: 2 · Матовая шторка (backdrop-filter: blur)</div>
+
+            <!-- Закреплённая шапка шторки -->
+            <div class="sheet-sticky-head">
+              <div class="sheet-handle"></div>
+              <div class="sheet-title-row">
+                <div>
+                  <h2 class="sheet-title" id="card-title">Грибная Шаурма</h2>
+                  <div class="sheet-meta" id="card-meta">410 г · 688 ккал</div>
+                </div>
+                <div class="sheet-base-price" id="card-base-price">349 ₽</div>
+              </div>
+
+              <!-- Переключатель размеров -->
+              <div class="size-switcher" id="card-sizes"></div>
+
+              <!-- Гибридная панель выбранных добавок -->
+              <div class="selected-hybrid" id="card-selected-hybrid">
+                <div class="selected-row">
+                  <div class="selected-chips" id="card-selected-chips"></div>
+                  <button class="btn-all-mods" id="btn-all-mods" type="button">Все (0) ⌄</button>
+                </div>
+                <div class="selected-drawer" id="card-selected-drawer">
+                  <div class="drawer-head">
+                    <span id="drawer-title">Выбранные добавки</span>
+                    <button class="btn-clear-mods" id="btn-clear-mods" type="button">Очистить всё</button>
+                  </div>
+                  <div class="drawer-list" id="drawer-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Прокручиваемая часть: В составе + Модификаторы -->
+            <div class="sheet-scroll" id="card-sheet-scroll">
+              <div class="sheet-desc" id="card-desc"></div>
+
+              <div class="ing-section" id="card-ing-section">
+                <div class="sec-title">В составе <span class="sec-hint">нажмите ×, чтобы убрать</span></div>
+                <div class="ing-list" id="card-ing-list"></div>
+              </div>
+
+              <div class="mods-section" id="card-mods-section">
+                <div class="mod-tabs" id="card-mod-tabs"></div>
+                <div class="mod-grid" id="card-mod-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- СЛОЙ 3: Нижний 2-этажный док (z-index: 3, 184px) -->
+          <footer class="card-dock">
+            <div class="xray-tag xray-tag-3">СЛОЙ 3 · z-index: 3 · Фиксированный 2-этажный док 184px</div>
+            <div class="dock-row-top">
+              <div class="dock-dish-info">
+                <div class="dock-dish-label">Текущее блюдо</div>
+                <div class="dock-dish-price" id="dock-dish-price">349 ₽</div>
+              </div>
+              <div class="dock-qty">
+                <button class="qty-btn" id="dock-qty-minus" type="button">−</button>
+                <span class="qty-val" id="dock-qty-val">1</span>
+                <button class="qty-btn" id="dock-qty-plus" type="button">+</button>
+              </div>
+              <button class="btn-add-cart" id="btn-add-cart" type="button">Добавить · 349 ₽</button>
+            </div>
+            <div class="dock-row-bottom" id="dock-cart-row">
+              <span>🛍 В корзине: <strong id="dock-cart-count">0 поз.</strong></span>
+              <span class="dock-cart-sum" id="dock-cart-sum">0 ₽ →</span>
+            </div>
+          </footer>
+        </section>
+
+        <!-- ЭКРАН 3: КОРЗИНА -->
+        <section class="kiosk-screen" id="screen-cart">
+          <div class="cart-header">
+            <button class="cart-back" id="cart-back-btn" type="button">← В каталог</button>
+            <h2>Ваш заказ</h2>
+            <button class="cart-clear" id="cart-clear-btn" type="button">Очистить</button>
+          </div>
+          <div class="cart-list" id="cart-list"></div>
+          <div class="cart-footer">
+            <div class="cart-total-row">
+              <span>Итого к оплате</span>
+              <strong id="cart-final-total">0 ₽</strong>
+            </div>
+            <button class="btn-pay" id="btn-cart-pay" type="button">Оплатить заказ</button>
+          </div>
+        </section>
+
+        <div class="kiosk-toast" id="kiosk-toast"></div>
+      </div>
+    </div>
+
+    <!-- СТУДИЙНАЯ ПАНЕЛЬ ТЕСТИРОВАНИЯ ФОТО И СЛОЁВ -->
+    <aside class="studio-panel" id="studio-panel">
+      <div class="studio-head">
+        <h3>🎛 Студия фото и слоёв</h3>
+        <p>Тест реальных PNG/JPG до заливки на GitHub</p>
+      </div>
+
+      <div class="studio-block">
+        <div class="studio-label">1. Загрузить фото под размеры</div>
+        <div class="upload-grid">
+          <label class="upload-btn">📷 Фото L <input type="file" accept="image/*" data-upload-size="L" /></label>
+          <label class="upload-btn">📷 Фото XL <input type="file" accept="image/*" data-upload-size="XL" /></label>
+          <label class="upload-btn">📷 Фото XXL <input type="file" accept="image/*" data-upload-size="XXL" /></label>
+        </div>
+        <button class="studio-btn-sec" id="btn-reset-photos" type="button">Сбросить загруженные фото</button>
+      </div>
+
+      <div class="studio-block">
+        <div class="studio-label">2. Режим фото</div>
+        <div class="seg-2">
+          <button class="seg-btn active" data-photo-mode="png" type="button">PNG (альфа)</button>
+          <button class="seg-btn" data-photo-mode="jpg" type="button">JPG (с фоном)</button>
+        </div>
+      </div>
+
+      <div class="studio-block">
+        <div class="studio-label">3. Матовое стекло шторки</div>
+        <label class="range-row">
+          <span>Блюр (blur)</span>
+          <strong id="val-blur">24px</strong>
+        </label>
+        <input type="range" id="range-blur" min="0" max="44" value="24" />
+        <label class="range-row">
+          <span>Плотность подложки</span>
+          <strong id="val-alpha">82%</strong>
+        </label>
+        <input type="range" id="range-alpha" min="45" max="98" value="82" />
+        <pre class="live-css" id="live-css">backdrop-filter: blur(24px);
+background: rgba(255,255,255,0.82);</pre>
+      </div>
+
+      <div class="studio-block">
+        <div class="studio-label">4. Быстрые тесты</div>
+        <button class="studio-btn-coral" id="btn-demo-6mods" type="button">⚡ Выбрать 6 допов</button>
+        <label class="upload-btn" style="margin-top:8px;">🎬 Загрузить .mp4 в полоску <input type="file" accept="video/mp4,video/webm" id="upload-mp4" /></label>
+      </div>
+    </aside>
+  </div>
+
+  <script src="data/promos.js"></script>
+  <script src="data/menu.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/screen-catalog.js"></script>
+  <script src="js/screen-card.js"></script>
+  <script src="js/screen-cart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

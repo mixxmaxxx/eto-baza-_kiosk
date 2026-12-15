@@ -1,0 +1,1875 @@
+Warning: truncated output (original token count: 24249)
+Total output lines: 2179
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Киоск «это база — здесь еда» — Скачать архив Этапа 1 (16 файлов)</title>
+  <style>
+    :root {
+      --bg: #111215;
+      --panel: #1A1C22;
+      --panel-2: #22252E;
+      --border: #2C303C;
+      --text: #F2F4F8;
+      --muted: #98A0B3;
+      --coral: #EB7A67;
+      --coral-hover: #F28B79;
+      --green: #22C55E;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+
+    .topbar {
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-dot {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--coral), #D95E4A);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 18px; color: #fff;
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn:hover { background: #2B2F3B; border-color: #3E4455; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #fff;
+      font-size: 14px;
+      padding: 11px 20px;
+      box-shadow: 0 8px 24px rgba(235, 122, 103, 0.28);
+    }
+    .btn-primary:hover { background: var(--coral-hover); border-color: var(--coral-hover); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+
+    .guide {
+      background: rgba(235, 122, 103, 0.08);
+      border-bottom: 1px solid rgba(235, 122, 103, 0.22);
+      padding: 10px 20px;
+      font-size: 12.5px;
+      color: #E6E8EE;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .guide-step { display: inline-flex; align-items: center; gap: 7px; }
+    .guide-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--coral); color: #fff;
+      font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+    }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .sidebar-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+    }
+    .file-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .file-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #D4D9E6;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .file-item:hover { background: var(--panel-2); }
+    .file-item.active {
+      background: rgba(235, 122, 103, 0.14);
+      border-color: rgba(235, 122, 103, 0.45);
+      color: #fff;
+      font-weight: 700;
+    }
+    .file-size { font-size: 10.5px; color: var(--muted); flex-shrink: 0; }
+
+    .viewer {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg);
+    }
+    .viewer-head {
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .viewer-path { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--coral); }
+    .viewer-actions { display: flex; gap: 8px; }
+    .code-wrap {
+      flex: 1;
+      overflow: auto;
+      padding: 16px 20px;
+    }
+    pre {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #E2E6F0;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--panel-2);
+      border: 1px solid var(--coral);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 800px) {
+      .workspace { grid-template-columns: 1fr; grid-template-rows: 210px 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">Б</div>
+      <div>
+        <h1>Киоск «это база — здесь еда» — Этап 1 (16 файлов)</h1>
+        <p>100% оффлайн-загрузчик модульного проекта 1080×1920 для GitHub + Vercel</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btn-zip" type="button">⬇ Скачать eto-baza-kiosk-stage1.zip</button>
+      <button class="btn" id="btn-py" type="button">⬇ Скачать setup_kiosk.py</button>
+    </div>
+  </header>
+
+  <div class="guide">
+    <span class="guide-step"><span class="guide-num">1</span> Если кнопка не скачивает внутри превью чата — скачай сам этот HTML-файл из правого верхнего угла.</span>
+    <span class="guide-step"><span class="guide-num">2</span> Открой его в браузере на компьютере и нажми «Скачать eto-baza-kiosk-stage1.zip».</span>
+    <span class="guide-step"><span class="guide-num">3</span> Распакуй архив и залей все 16 файлов в свой репозиторий GitHub → Vercel.</span>
+  </div>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span>Файлы проекта</span>
+        <span id="file-count">16 файлов</span>
+      </div>
+      <div class="file-list" id="file-list"></div>
+    </aside>
+
+    <section class="viewer">
+      <div class="viewer-head">
+        <span class="viewer-path" id="viewer-path">README.md</span>
+        <div class="viewer-actions">
+          <button class="btn btn-sm" id="btn-copy" type="button">Копировать</button>
+          <button class="btn btn-sm" id="btn-single" type="button">Скачать файл</button>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <pre id="code-view"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Готово</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         ВСЕ 16 ПОЛНЫХ ФАЙЛОВ МОДУЛЬНОГО ПРОЕКТА КИОСКА «ЭТО БАЗА» (ЭТАП 1)
+         ======================================================================= */
+      const FILES = {
+        'README.md': `# Киоск самообслуживания «это база — здесь еда» (Этап 1)
+
+Модульный прототип киоска **1080 × 1920 px (9:16)** на чистом HTML / CSS / JS без сборщиков.
+Работает сразу после загрузки на GitHub + Vercel и локально по двойному клику на \`index.html\`.
+
+## Структура папок (16 файлов)
+- \`index.html\` — оболочка киоска 1080×1920 + Студийная панель тестирования фото и слоёв.
+- \`assets/img/\` — реальные фото блюд (PNG с альфа-каналом или JPG).
+- \`assets/video/\` — видео для верхней полоски (\`promo.mp4\`, 1080×168 px).
+- \`css/\` — \`base.css\`, \`catalog.css\`, \`card.css\`, \`modals.css\`.
+- \`data/\` — \`menu.js\` (12 категорий, блюда, размеры, модификаторы), \`promos.js\` (видеополоска).
+- \`js/\` — \`state.js\`, \`router.js\`, \`screen-catalog.js\`, \`screen-card.js\`, \`screen-cart.js\`, \`app.js\`.
+
+## Как добавить реальные фото блюд навсегда
+1. Положите файлы в \`assets/img/\` с именами из \`data/menu.js\`:
+   - \`shaurma-mushroom-l.png\`
+   - \`shaurma-mushroom-xl.png\`
+   - \`shaurma-mushroom-xxl.png\`
+2. Пока файла нет, автоматически отображается векторная заглушка.
+3. До заливки на GitHub можно тестировать свои фото прямо в **Студийной панели** справа.
+
+## Как добавить видео в верхнюю полоску
+Положите \`promo.mp4\` (1080×168 px) в \`assets/video/\`. Пока файла нет, работает 60 FPS canvas-анимация.
+
+## Прямые URL-ссылки
+- \`?screen=catalog\` — открыть каталог.
+- \`?screen=card&item=shaurma-mushroom\` — открыть карточку Грибной Шаурмы.
+- \`?screen=card&item=shaurma-mushroom&xray=1\` — открыть карточку в режиме «Рентген слоёв».
+`,
+
+        'assets/img/README.txt': `Сюда загружайте реальные фото блюд (PNG с прозрачным фоном или JPG).
+Имена файлов для главной карточки (Грибная Шаурма):
+- shaurma-mushroom-l.png
+- shaurma-mushroom-xl.png
+- shaurma-mushroom-xxl.png
+
+Пути к изображениям настраиваются в data/menu.js.
+`,
+
+        'assets/video/README.txt': `Положите сюда файл promo.mp4 для верхней видеополоски каталога (1080x168 px, 9:16 киоск).
+Пока файл отсутствует, автоматически работает встроенная 60 FPS canvas-анимация.
+`,
+
+        'index.html': `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>это база — здесь еда · Киоск 1080×1920</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/catalog.css" />
+  <link rel="stylesheet" href="css/card.css" />
+  <link rel="stylesheet" href="css/modals.css" />
+</head>
+<body>
+  <!-- Верхняя панель навигации прототипа -->
+  <header class="proto-nav">
+    <div class="proto-nav-left">
+      <span class="proto-badge">это база · 1080×1920</span>
+      <button class="nav-btn" data-go="catalog" type="button">1. Каталог</button>
+      <button class="nav-btn active" data-go="card" type="button">2. Карточка товара</button>
+      <button class="nav-btn" data-go="cart" type="button">3. Корзина</button>
+    </div>
+    <div class="proto-nav-right">
+      <button class="nav-btn nav-xray" id="btn-xray" type="button">🔍 Рентген слоёв</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Масштабируемая сцена киоска 1080×1920 -->
+    <div class="stage-wrap" id="stage-wrap">
+      <div class="kiosk-frame" id="kiosk-frame">
+
+        <!-- ЭКРАН 1: КАТАЛОГ -->
+        <section class="kiosk-screen" id="screen-catalog">
+          <!-- Верхняя видеополоска y=0 (1080×168) -->
+          <div class="video-strip" id="video-strip">
+            <canvas id="video-strip-canvas" width="1080" height="168"></canvas>
+            <video id="video-strip-el" muted autoplay loop playsinline></video>
+            <div class="video-strip-progress"><div class="video-strip-fill" id="video-strip-fill"></div></div>
+          </div>
+
+          <!-- Шапка каталога -->
+          <div class="cat-header">
+            <div class="cat-brand-row">
+              <div class="brand-logo">
+                <div class="brand-pin"></div>
+                <div>
+                  <div class="brand-name">это база</div>
+                  <div class="brand-sub">здесь еда · ул. Ленина, 72</div>
+                </div>
+              </div>
+              <div class="search-box">
+                <span class="search-ico">🔍</span>
+                <input type="text" id="catalog-search" placeholder="Найти шаурму, бургер, пиццу..." />
+                <button class="search-clear" id="catalog-search-clear" type="button">×</button>
+              </div>
+            </div>
+            <div class="filter-row" id="catalog-filters"></div>
+          </div>
+
+          <!-- Тело каталога: 12 категорий слева + сетка справа -->
+          <div class="cat-body">
+            <aside class="cat-sidebar" id="catalog-sidebar"></aside>
+            <main class="cat-content" id="catalog-content"></main>
+          </div>
+
+          <!-- Нижняя плашка корзины -->
+          <div class="cat-cart-bar" id="catalog-cart-bar">
+            <div class="cat-cart-left">
+              <span class="cat-cart-badge" id="cat-cart-count">0</span>
+              <span class="cat-cart-label">Ваш заказ</span>
+            </div>
+            <div class="cat-cart-right">
+              <span class="cat-cart-total" id="cat-cart-total">0 ₽</span>
+              <span class="cat-cart-arrow">→</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ЭКРАН 2: 3-СЛОЙНАЯ КАРТОЧКА ТОВАРА -->
+        <section class="kiosk-screen active" id="screen-card">
+          <!-- СЛОЙ 1: Фото-сцена (z-index: 1, 860px) -->
+          <div class="card-photo-stage mode-png" id="card-photo-stage">
+            <div class="xray-tag xray-tag-1">СЛОЙ 1 · z-index: 1 · Фото-сцена 860px (PNG/JPG)</div>
+            <div class="photo-holder" id="card-photo-holder"></div>
+            <div class="jpg-scrim"></div>
+            <button class="card-back-btn" id="card-back-btn" type="button">← В каталог</button>
+            <div class="card-top-badges" id="card-top-badges"></div>
+          </div>
+
+          <!-- СЛОЙ 2: Матовая шторка (z-index: 2) -->
+          <div class="card-glass-sheet" id="card-glass-sheet">
+            <div class="xray-tag xray-tag-2">СЛОЙ 2 · z-index: 2 · Матовая шторка (backdrop-filter: blur)</div>
+
+            <!-- Закреплённая шапка шторки -->
+            <div class="sheet-sticky-head">
+              <div class="sheet-handle"></div>
+              <div class="sheet-title-row">
+                <div>
+                  <h2 class="sheet-title" id="card-title">Грибная Шаурма</h2>
+                  <div class="sheet-meta" id="card-meta">410 г · 688 ккал</div>
+                </div>
+                <div class="sheet-base-price" id="card-base-price">349 ₽</div>
+              </div>
+
+              <!-- Переключатель размеров -->
+              <div class="size-switcher" id="card-sizes"></div>
+
+              <!-- Гибридная панель выбранных добавок -->
+              <div class="selected-hybrid" id="card-selected-hybrid">
+                <div class="selected-row">
+                  <div class="selected-chips" id="card-selected-chips"></div>
+                  <button class="btn-all-mods" id="btn-all-mods" type="button">Все (0) ⌄</button>
+                </div>
+                <div class="selected-drawer" id="card-selected-drawer">
+                  <div class="drawer-head">
+                    <span id="drawer-title">Выбранные добавки</span>
+                    <button class="btn-clear-mods" id="btn-clear-mods" type="button">Очистить всё</button>
+                  </div>
+                  <div class="drawer-list" id="drawer-list"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Прокручиваемая часть: В составе + Модификаторы -->
+            <div class="sheet-scroll" id="card-sheet-scroll">
+              <div class="sheet-desc" id="card-desc"></div>
+
+              <div class="ing-section" id="card-ing-section">
+                <div class="sec-title">В составе <span class="sec-hint">нажмите ×, чтобы убрать</span></div>
+                <div class="ing-list" id="card-ing-list"></div>
+              </div>
+
+              <div class="mods-section" id="card-mods-section">
+                <div class="mod-tabs" id="card-mod-tabs"></div>
+                <div class="mod-grid" id="card-mod-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- СЛОЙ 3: Нижний 2-этажный док (z-index: 3, 184px) -->
+          <footer class="card-dock">
+            <div class="xray-tag xray-tag-3">СЛОЙ 3 · z-index: 3 · Фиксированный 2-этажный док 184px</div>
+            <div class="dock-row-top">
+              <div class="dock-dish-info">
+                <div class="dock-dish-label">Текущее блюдо</div>
+                <div class="dock-dish-price" id="dock-dish-price">349 ₽</div>
+              </div>
+              <div class="dock-qty">
+                <button class="qty-btn" id="dock-qty-minus" type="button">−</button>
+                <span class="qty-val" id="dock-qty-val">1</span>
+                <button class="qty-btn" id="dock-qty-plus" type="button">+</button>
+              </div>
+              <button class="btn-add-cart" id="btn-add-cart" type="button">Добавить · 349 ₽</button>
+            </div>
+            <div class="dock-row-bottom" id="dock-cart-row">
+              <span>🛍 В корзине: <strong id="dock-cart-count">0 поз.</strong></span>
+              <span class="dock-cart-sum" id="dock-cart-sum">0 ₽ →</span>
+            </div>
+          </footer>
+        </section>
+
+        <!-- ЭКРАН 3: КОРЗИНА -->
+        <section class="kiosk-screen" id="screen-cart">
+          <div class="cart-header">
+            <button class="cart-back" id="cart-back-btn" type="button">← В каталог</button>
+            <h2>Ваш заказ</h2>
+            <button class="cart-clear" id="cart-clear-btn" type="button">Очистить</button>
+          </div>
+          <div class="cart-list" id="cart-list"></div>
+          <div class="cart-footer">
+            <div class="cart-total-row">
+              <span>Итого к оплате</span>
+              <strong id="cart-final-total">0 ₽</strong>
+            </div>
+            <button class="btn-pay" id="btn-cart-pay" type="button">Оплатить заказ</button>
+          </div>
+        </section>
+
+        <div class="kiosk-toast" id="kiosk-toast"></div>
+      </div>
+    </div>
+
+    <!-- СТУДИЙНАЯ ПАНЕЛЬ ТЕСТИРОВАНИЯ ФОТО И СЛОЁВ -->
+    <aside class="studio-panel" id="studio-panel">
+      <div class="studio-head">
+        <h3>🎛 Студия фото и слоёв</h3>
+        <p>Тест реальных PNG/JPG до заливки на GitHub</p>
+      </div>
+
+      <div class="studio-block">
+        <div class="studio-label">1. Загрузить фото под размеры</div>
+        <div class="upload-grid">
+          <label class="upload-btn">📷 Фото L <input type="file" accept="image/*" data-upload-size="L" /></label>
+          <label class="upload-btn">📷 Фото XL <input type="file" accept="image/*" data-upload-size="XL" /></label>
+          <label class="upload-btn">📷 Фото XXL <input type="file" accept="image/*" data-upload-size="XXL" /></label>
+        </div>
+        <button class="studio-btn-sec" id="btn-reset-photos" type="button">Сбросить загруженные фото</button>
+      </div>
+
+      <div class="studio-block">
+        <div class="studio-label">2. Режим фото</div>
+        <div class="seg-2">
+          <button class="seg-btn active" data-photo-mode="png" type="button">PNG (альфа)</button>
+          <button class="seg-btn" data-photo-mode="jpg" type="button">JPG (с фоном)</button>
+        </div>
+      </div>
+
+      <div class="studio-block">
+        <div class="studio-label">3. Матовое стекло шторки</div>
+        <label class="range-row">
+          <span>Блюр (blur)</span>
+          <strong id="val-blur">24px</strong>
+        </label>
+        <input type="range" id="range-blur" min="0" max="44" value="24" />
+        <label class="range-row">
+          <span>Плотность подложки</span>
+          <strong id="val-alpha">82%</strong>
+        </label>
+        <input type="range" id="range-alpha" min="45" max="98" value="82" />
+        <pre class="live-css" id="live-css">backdrop-filter: blur(24px);
+background: rgba(255,255,255,0.82);</pre>
+      </div>
+
+      <div class="studio-block">
+        <div class="studio-label">4. Быстрые тесты</div>
+        <button class="studio-btn-coral" id="btn-demo-6mods" type="button">⚡ Выбрать 6 допов</button>
+        <label class="upload-btn" style="margin-top:8px;">🎬 Загрузить .mp4 в полоску <input type="file" accept="video/mp4,video/webm" id="upload-mp4" /></label>
+      </div>
+    </aside>
+  </div>
+
+  <script src="data/promos.js"><\/script>
+  <script src="data/menu.js"><\/script>
+  <script src="js/state.js"><\/script>
+  <script src="js/router.js"><\/script>
+  <script src="js/screen-catalog.js"><\/script>
+  <script src="js/screen-card.js"><\/script>
+  <script src="js/screen-cart.js"><\/script>
+  <script src="js/app.js"><\/script>
+</body>
+</html>
+`,
+
+        'css/base.css': `:root {
+  --coral: #EB7A67;
+  --coral-press: #D66350;
+  --coral-tint: #FFF2EF;
+  --bg-app: #111215;
+  --bg-white: #FFFFFF;
+  --bg-soft: #F4F5F7;
+  --text-main: #1A1A1E;
+  --text-sec: #6E717D;
+  --border: #E6E8EE;
+  --success: #1D9A52;
+  --danger: #E53935;
+  --sheet-blur: 24px;
+  --sheet-alpha: 0.82;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg-app);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  color: var(--text-main);
+  display: flex; flex-direction: column;
+}
+
+.proto-nav {
+  height: 50px;
+  padding: 0 16px;
+  background: #171920;
+  border-bottom: 1px solid #2A2D38;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-shrink: 0;
+}
+.proto-nav-left, .proto-nav-right { display: flex; align-items: center; gap: 8px; }
+.proto-badge {
+  font-size: 12px; font-weight: 800; color: #FFB4A6;
+  background: rgba(235,122,103,0.16); border: 1px solid rgba(235,122,103,0.35);
+  padding: 5px 10px; border-radius: 8px;
+}
+.nav-btn {
+  height: 32px; padding: 0 12px; border-radius: 8px;
+  border: 1px solid #2E3240; background: #222530; color: #E4E7F0;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.nav-btn.active { background: var(--coral); border-color: var(--coral); color: #fff; }
+.nav-xray.active { background: #0EA5E9; border-color: #0EA5E9; color: #fff; }
+
+.workspace {
+  flex: 1; min-height: 0;
+  display: flex; overflow: hidden;
+}
+.stage-wrap {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; padding: 10px;
+}
+.kiosk-frame {
+  width: 1080px; height: 1920px;
+  background: var(--bg-white);
+  position: relative; overflow: hidden;
+  transform-origin: center center;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72);
+  border-radius: 26px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.kiosk-screen {
+  position: absolute; inset: 0;
+  display: none; flex-direction: column; overflow: hidden;
+}
+.kiosk-screen.active { display: flex; }
+
+.xray-tag {
+  display: none;
+  position: absolute; top: 10px; left: 10px; z-index: 90;
+  background: rgba(14, 165, 233, 0.94); color: #fff;
+  font-size: 15px; font-weight: 800; padding: 6px 12px; border-radius: 8px;
+  pointer-events: none;
+}
+.kiosk-frame.xray-active .xray-tag { display: block; }
+`,
+
+        'css/catalog.css': `.video-strip {
+  width: 1080px; height: 168px;
+  background: #141416;
+  position: relative; overflow: hidden; flex-shrink: 0; cursor: pointer;
+}
+#video-strip-canvas { position: absolute; inset: 0; width: 1080px; height: 168px; display: block; }
+#video-strip-el {
+  position: absolute; inset: 0; width: 1080px; height: 168px;
+  object-fit: cover; display: none; z-index: 2;
+}
+#video-strip-el.active { display: block; }
+.video-strip-progress {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+  background: rgba(255,255,255,0.18); z-index: 4;
+}
+.video-strip-fill { height: 100%; width: 0%; background: var(--coral); }
+
+.cat-header {
+  padding: 18px 28px 14px;
+  background: #fff; border-bottom: 1.5px solid var(--border);
+  display: flex; flex-direction: column; gap: 14px; flex-shrink: 0;
+}
+.cat-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.brand-logo { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.brand-pin {
+  width: 34px; height: 42px; border-radius: 17px 17px 17px 4px;
+  background: var(--coral); transform: rotate(-45deg);
+  position: relative;
+}
+.brand-pin::after {
+  content: ""; position: absolute; inset: 9px; border-radius: 50%; background: #fff;
+}
+.brand-name { font-size: 28px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.brand-sub { font-size: 14px; font-weight: 600; color: var(--text-sec); margin-top: 3px; }
+
+.search-box {
+  flex: 1; height: 56px; border-radius: 16px;
+  background: var(--bg-soft); padding: 0 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.search-box input {
+  flex: 1; border: none; background: transparent; outline: none;
+  font-size: 20px; font-weight: 600; color: var(--text-main);
+}
+.search-clear {
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: #E2E5EE; font-size: 20px; font-weight: 800; cursor: pointer;
+  display: none;
+}
+.search-clear.show { display: block; }
+
+.filter-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip {
+  height: 44px; padding: 0 18px; border-radius: 14px;
+  border: 1.5px solid var(--border); background: #fff;
+  font-size: 18px; font-weight: 700; color: var(--text-main);
+  white-space: nowrap; cursor: pointer;
+}
+.filter-chip.active { background: var(--coral); border-color: var(--coral); color: #fff; }
+
+.cat-body { flex: 1; min-height: 0; display: flex; }
+.cat-sidebar {
+  width: 214px; border-right: 1.5px solid var(--border);
+  padding: 14px 12px 130px; overflow-y: auto; scrollbar-width: none;
+  display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
+}
+.cat-sidebar::-webkit-scrollbar { display: none; }
+.side-cat {
+  width: 100%; min-height: 92px; padding: 12px 10px;
+  border-radius: 20px; border: 2.5px solid transparent;
+  background: var(--bg-soft); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  text-align: center;
+}
+.side-cat.active { background: var(--coral-tint); border-color: var(--coral); }
+.side-cat-ico { font-size: 30px; }
+.side-cat-name { font-size: 16px; font-weight: 800; line-height: 1.15; color: var(--text-main); }
+
+.cat-content {
+  flex: 1; overflow-y: auto; padding: 20px 24px 140px;
+  scroll-behavior: smooth;
+}
+.cat-sec { margin-bottom: 34px; }
+.cat-sec-title { font-size: 28px; font-weight: 900; margin-bottom: 16px; }
+.prod-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  grid-auto-flow: dense;
+}
+
+.prod-card {
+  background: #fff; border-radius: 24px; border: 1.5px solid var(--border);
+  padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 10px;
+}
+.prod-vis {
+  height: 184px; border-radius: 18px; background: var(--bg-soft);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; padding: 10px;
+}
+.prod-vis svg { width: 100%; height: 100%; }
+.prod-badge {
+  position: absolute; top: 10px; left: 10px;
+  background: var(--coral); color: #fff;
+  font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 9px;
+}
+.prod-name { font-size: 19px; font-weight: 800; line-height: 1.2; }
+.prod-sub { font-size: 15px; color: var(--text-sec); }
+.prod-price { font-size: 24px; font-weight: 900; margin-top: auto; }
+
+.prod-card.featured {
+  grid-column: span 2; grid-row: span 2;
+  background: linear-gradient(160deg, #FFF7F5 0%, #FFFFFF 100%);
+  border: 2.5px solid rgba(235, 122, 103, 0.45);
+  padding: 18px;
+}
+.prod-card.featured .prod-vis { height: 370px; background: radial-gradient(circle, #fff 0%, #FBEAE6 100%); }
+.prod-card.featured .prod-name { font-size: 28px; }
+.prod-card.featured .prod-price { font-size: 34px; color: var(--coral); }
+
+.cat-cart-bar {
+  position: absolute; left: 32px; right: 32px; bottom: 24px; height: 90px;
+  border-radius: 26px; background: var(--coral); color: #fff;
+  padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 14px 34px rgba(235, 122, 103, 0.42); cursor: pointer; z-index: 20;
+}
+.cat-cart-left, .cat-cart-right { display: flex; align-items: center; gap: 14px; }
+.cat-cart-badge {
+  min-width: 42px; height: 42px; border-radius: 14px;
+  background: rgba(255,255,255,0.24); font-size: 22px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; padding: 0 10px;
+}
+.cat-cart-label { font-size: 26px; font-weight: 800; }
+.cat-cart-total { font-size: 32px; font-weight: 900; }
+.cat-cart-arrow { font-size: 30px; font-weight: 900; }
+`,
+
+        'css/card.css': `#screen-card { background: #EAECEF; position: relative; }
+
+/* СЛОЙ 1: Фото-сцена (z-index: 1, 860px) */
+.card-photo-stage {
+  position: absolute; top: 0; left: 0; width: 1080px; height: 860px;
+  z-index: 1; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #ECEEF2 100%);
+  transition: background 0.25s ease;
+}
+.card-photo-stage.mode-jpg {
+  background: radial-gradient(circle at 50% 36%, #4D382B 0%, #241B16 70%, #15110E 100%);
+}
+.card-photo-stage.drag-over { outline: 6px dashed var(--coral); outline-offset: -10px; }
+
+.photo-holder {
+  width: 740px; height: 500px;
+  margin-bottom: 180px;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.photo-holder svg, .photo-holder img {
+  max-width: 100%; max-height: 100%; object-fit: contain; display: block;
+}
+.card-photo-stage.mode-png .photo-holder svg,
+.card-photo-stage.mode-png .photo-holder img {
+  filter: drop-shadow(0 28px 34px rgba(26, 26, 30, 0.24));
+}
+.card-photo-stage.mode-jpg .photo-holder {
+  width: 1080px; height: 860px; margin-bottom: 0;
+}
+.card-photo-stage.mode-jpg .photo-holder img {
+  width: 1080px; height: 860px; max-width: none; max-height: none; object-fit: cover;
+}
+
+.jpg-scrim {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 260px;
+  background: linear-gradient(to bottom, rgba(234,236,239,0) 0%, rgba(234,236,239,0.95) 100%);
+  opacity: 0; pointer-events: none; z-index: 3; transition: opacity 0.25s ease;
+}
+.card-photo-stage.mode-jpg .jpg-scrim { opacity: 1; }
+
+.card-back-btn {
+  position: absolute; top: 30px; left: 34px; z-index: 10;
+  height: 66px; padding: 0 26px; border-radius: 999px;
+  border: 1.5px solid rgba(255,255,255,0.85);
+  background: rgba(255,255,255,0.82); backdrop-filter: blur(16px);
+  font-size: 22px; font-weight: 800; color: var(--text-main); cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.1);
+}
+.card-top-badges {
+  position: absolute; top: 36px; right: 34px; z-index: 10;
+  display: flex; gap: 10px;
+}
+.card-pill-badge {
+  height: 48px; padding: 0 18px; border-radius: 999px;
+  background: rgba(26,26,30,0.84); color: #fff;
+  font-size: 19px; font-weight: 800; display: inline-flex; align-items: center;
+}
+
+/* СЛОЙ 2: Матовая шторка (z-index: 2) */
+.card-glass-sheet {
+  position: absolute;
+  top: 560px; left: 0; right: 0; bottom: 184px;
+  z-index: 2;
+  background: rgba(255, 255, 255, var(--sheet-alpha));
+  backdrop-filter: blur(var(--sheet-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--sheet-blur)) saturate(160%);
+  border-radius: 38px 38px 0 0;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 -18px 46px rgba(0, 0, 0, 0.08);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+
+.sheet-sticky-head {
+  padding: 16px 36px 16px;
+  border-bottom: 1.5px solid rgba(26, 26, 30, 0.07);
+  display: flex; flex-direction: column; gap: 14px;
+  flex-shrink: 0; position: relative; z-index: 15;
+}
+.sheet-handle { width: 80px; height: 6px; border-radius: 999px; background: rgba(26,26,30,0.18); margin: 0 auto; }
+.sheet-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.sheet-title { font-size: 38px; font-weight: 900; letter-spacing: -0.02em; }
+.sheet-meta { font-size: 19px; font-weight: 600; color: var(--text-sec); margin-top: 3px; }
+.sheet-base-price { font-size: 34px; font-weight: 900; color: var(--coral); white-space: nowrap; }
+
+.size-switcher {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  padding: 6px; border-radius: 20px; background: rgba(26,26,30,0.06);
+}
+.size-btn {
+  height: 66px; border-radius: 15px; border: none; background: transparent;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.size-btn.active { background: #fff; box-shadow: 0 5px 16px rgba(26,26,30,0.1); }
+.size-lbl { font-size: 21px; font-weight: 900; color: var(--text-main); }
+.size-sub { font-size: 16px; font-weight: 700; color: var(--text-sec); }
+.size-btn.active .size-sub { color: var(--coral); }
+
+/* Гибридная панель выбранных добавок */
+.selected-hybrid { position: relative; display: none; }
+.selected-hybrid.has-items { display: block; }
+.selected-row {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.84); border: 1.5px solid rgba(235,122,103,0.4);
+  border-radius: 18px; padding: 8px 10px;
+}
+.selected-chips { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.selected-chips::-webkit-scrollbar { display: none; }
+.sel-chip {
+  height: 42px; padding: 0 8px 0 12px; border-radius: 12px;
+  background: var(--coral-tint); border: 1.5px solid rgba(235,122,103,0.35);
+  font-size: 17px; font-weight: 700; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.sel-chip button {
+  width: 24px; height: 24px; border-radius: 7px; border: none;
+  background: rgba(235,122,103,0.2); color: var(--coral);
+  font-size: 17px; font-weight: 900; cursor: pointer;
+}
+.btn-all-mods {
+  height: 44px; padding: 0 16px; border-radius: 12px; border: none;
+  background: var(--coral); color: #fff;
+  font-size: 17px; font-weight: 800; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+}
+.btn-all-mods.open { background: var(--text-main); }
+
+.selected-drawer {
+  position: absolute; top: 66px; left: 0; right: 0;
+  background: #fff; border: 2px solid var(--coral); border-radius: 22px;
+  padding: 18px; box-shadow: 0 24px 50px rgba(26,26,30,0.22);
+  display: none; flex-direction: column; gap: 14px; z-index: 30;
+}
+.selected-drawer.open { display: flex; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; font-size: 19px; font-weight: 800; }
+.btn-clear-mods {
+  height: 38px; padding: 0 14px; border-radius: 10px;
+  border: 1.5px solid rgba(229,57,53,0.3); background: #FFF1F0; color: var(--danger);
+  font-size: 16px; font-weight: 800; cursor: pointer;
+}
+.drawer-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.sheet-scroll {
+  flex: 1; min-height: 0; overflow-y: auto;
+  padding: 18px 36px 36px; display: flex; flex-direction: column; gap: 22px;
+}
+.sheet-desc { font-size: 20px; line-height: 1.4; color: #3D404B; }
+.sec-title { font-size: 20px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; }
+.sec-hint { font-size: 16px; font-weight: 600; color: var(--text-sec); }
+.ing-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.ing-chip {
+  height: 46px; padding: 0 16px; border-radius: 14px;
+  border: 1.5px solid rgba(26,26,30,0.12); background: rgba(255,255,255,0.8);
+  font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+}
+.ing-chip.removed { background: #FFF1F0; border-color: rgba(229,57,53,0.35); color: var(--danger); text-decoration: line-through; }
+
+.mod-tabs { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
+.mod-tabs::-webkit-scrollbar { display: none; }
+.mod-tab {
+  height: 50px; padding: 0 22px; border-radius: 16px;
+  border: 1.5px solid var(--border); background: rgba(255,255,255,0.82);
+  font-size: 19px; font-weight: 800; white-space: nowrap; cursor: pointer;
+}
+.mod-tab.active { background: var(--text-main); border-color: var(--text-main); color: #fff; }
+
+.mod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.mod-card {
+  border-radius: 22px; background: rgba(255,255,255,0.76);
+  border: 2.5px solid rgba(255,255,255,0.95); padding: 16px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+  cursor: pointer; box-shadow: 0 6px 18px rgba(26,26,30,0.05);
+}
+.mod-card.selected { background: #fff; border-color: var(--coral); box-shadow: 0 10px 24px rgba(235,122,103,0.18); }
+.mod-ico { width: 84px; height: 70px; border-radius: 16px; background: var(--bg-soft); display: flex; align-items: center; justify-content: center; font-size: 38px; }
+.mod-name { font-size: 19px; font-weight: 800; min-height: 44px; display: flex; align-items: center; }
+.mod-price { font-size: 19px; font-weight: 800; color: var(--coral); background: var(--coral-tint); padding: 6px 16px; border-radius: 12px; }
+.mod-step { width: 100%; height: 44px; border-radius: 13px; border: 2px solid var(--coral); background: #fff; display: fl…4249 tokens truncated…к Нью-Йорк', price: 249, weight: 130, kcal: 410, type: 'burger', modKey: 'drinks', tags: ['nopork'], desc: 'Классический сливочный чизкейк на песочной основе.', removable: [] }
+];
+
+window.KioskData.getFallbackSVG = function (type, sizeLabel) {
+  const lbl = sizeLabel ? '<text x="320" y="405" text-anchor="middle" fill="#70737E" font-family="sans-serif" font-size="22" font-weight="800">' + sizeLabel + '</text>' : '';
+  if (type === 'burger') {
+    return '<svg viewBox="0 0 640 420" fill="none"><rect x="150" y="275" width="340" height="62" rx="30" fill="#E8A252"/><rect x="135" y="218" width="370" height="62" rx="28" fill="#7D3E21"/><path d="M145 218H495L435 256L320 226L205 256L145 218Z" fill="#FFC83D"/><path d="M135 202C185 182 235 218 295 198C355 178 415 218 505 198" stroke="#4BAE4F" stroke-width="22" stroke-linecap="round"/><path d="M150 185C150 92 220 55 320 55C420 55 490 92 490 185H150Z" fill="#EB9F4B"/>' + lbl + '</svg>';
+  }
+  if (type === 'pizza') {
+    return '<svg viewBox="0 0 640 420" fill="none"><circle cx="320" cy="205" r="165" fill="#E8A95B" stroke="#C98336" stroke-width="10"/><circle cx="320" cy="205" r="136" fill="#FFD15C"/><circle cx="265" cy="155" r="24" fill="#D94436"/><circle cx="375" cy="168" r="24" fill="#D94436"/><circle cx="320" cy="255" r="24" fill="#D94436"/><circle cx="255" cy="240" r="18" fill="#4BAE4F"/><circle cx="385" cy="240" r="18" fill="#4BAE4F"/>' + lbl + '</svg>';
+  }
+  if (type === 'drink') {
+    return '<svg viewBox="0 0 640 420" fill="none"><rect x="315" y="24" width="22" height="110" rx="10" fill="#2A2A30" transform="rotate(8 326 79)"/><path d="M210 106H430L400 356C398 366 390 372 380 372H260C250 372 242 366 240 356L210 106Z" fill="#F59E0B" stroke="#D97706" stroke-width="8"/><rect x="196" y="92" width="248" height="24" rx="12" fill="#E5E7EB"/>' + lbl + '</svg>';
+  }
+  if (type === 'fries') {
+    return '<svg viewBox="0 0 640 420" fill="none"><rect x="215" y="55" width="32" height="170" rx="10" fill="#F8C63D" transform="rotate(-10 231 140)"/><rect x="275" y="40" width="32" height="185" rx="10" fill="#FFD14D"/><rect x="332" y="40" width="32" height="185" rx="10" fill="#F8C63D" transform="rotate(6 348 132)"/><rect x="390" y="60" width="32" height="165" rx="10" fill="#FFD14D" transform="rotate(14 406 142)"/><path d="M195 168H445L412 356C410 366 402 372 392 372H248C238 372 230 366 228 356L195 168Z" fill="#EB7A67"/>' + lbl + '</svg>';
+  }
+  return '<svg viewBox="0 0 640 420" fill="none"><g transform="rotate(-10 320 190)"><rect x="74" y="68" width="434" height="150" rx="75" fill="#F4D39B" stroke="#C98D44" stroke-width="5"/><path d="M148 74L120 212M214 74L186 212M280 74L252 212M346 74L318 212M412 74L384 212" stroke="#8C4A19" stroke-width="11" stroke-linecap="round" opacity="0.38"/><ellipse cx="488" cy="143" rx="46" ry="70" fill="#FFF7E8" stroke="#C98D44" stroke-width="5"/><circle cx="478" cy="116" r="22" fill="#46A854"/><circle cx="498" cy="150" r="24" fill="#9A4E24"/><circle cx="474" cy="172" r="19" fill="#E53935"/></g><g transform="rotate(6 320 248)"><rect x="62" y="176" width="472" height="164" rx="82" fill="#F7DCAA" stroke="#C5883E" stroke-width="5"/><path d="M140 182L112 334M210 182L182 334M280 182L252 334M350 182L322 334M420 182L392 334" stroke="#874516" stroke-width="12" stroke-linecap="round" opacity="0.44"/><ellipse cx="514" cy="258" rx="52" ry="78" fill="#FFF6E5" stroke="#C5883E" stroke-width="5"/><circle cx="512" cy="254" r="28" fill="#9A4E24"/><circle cx="492" cy="282" r="21" fill="#E53935"/><circle cx="504" cy="222" r="20" fill="#52B75E"/></g>' + lbl + '</svg>';
+};
+`,
+
+        'js/state.js': `window.Kiosk = window.Kiosk || {};
+
+window.Kiosk.state = {
+  screen: 'card',
+  activeCat: 'shaurma',
+  filter: 'all',
+  search: '',
+  currentItemId: 'shaurma-mushroom',
+  cardSize: 'XL',
+  cardQty: 1,
+  cardModTab: 'sauces',
+  selectedMods: new Map(),
+  removedIngs: new Set(),
+  drawerOpen: false,
+  photoMode: 'png',
+  uploadedPhotos: { L: null, XL: null, XXL: null },
+  cart: []
+};
+
+window.Kiosk.getProduct = function (id) {
+  return window.KioskData.PRODUCTS.find(function (p) { return p.id === id; }) || window.KioskData.PRODUCTS[0];
+};
+
+window.Kiosk.getCartStats = function () {
+  let count = 0, total = 0;
+  window.Kiosk.state.cart.forEach(function (it) {
+    count += it.qty;
+    total += it.unitPrice * it.qty;
+  });
+  return { count: count, total: total };
+};
+
+window.Kiosk.showToast = function (msg) {
+  const el = document.getElementById('kiosk-toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.Kiosk._toastTimer);
+  window.Kiosk._toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+};
+`,
+
+        'js/router.js': `window.Kiosk = window.Kiosk || {};
+
+window.Kiosk.router = {
+  go: function (screenName, opts) {
+    const st = window.Kiosk.state;
+    st.screen = screenName;
+    if (opts && opts.itemId) {
+      st.currentItemId = opts.itemId;
+      window.Kiosk.card.openProduct(opts.itemId);
+    }
+    document.querySelectorAll('.kiosk-screen').forEach(function (s) {
+      s.classList.toggle('active', s.id === 'screen-' + screenName);
+    });
+    document.querySelectorAll('.proto-nav [data-go]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.go === screenName);
+    });
+    const studio = document.getElementById('studio-panel');
+    if (studio) studio.style.display = screenName === 'card' ? 'flex' : 'none';
+
+    if (screenName === 'catalog') window.Kiosk.catalog.updateCartBar();
+    if (screenName === 'card') window.Kiosk.card.render();
+    if (screenName === 'cart') window.Kiosk.cart.render();
+    if (window.Kiosk.fitStage) window.Kiosk.fitStage();
+  },
+
+  initFromUrl: function () {
+    const params = new URLSearchParams(window.location.search);
+    const scr = params.get('screen') || 'card';
+    const item = params.get('item') || 'shaurma-mushroom';
+    if (params.get('xray') === '1') {
+      document.getElementById('kiosk-frame').classList.add('xray-active');
+      document.getElementById('btn-xray').classList.add('active');
+    }
+    this.go(scr, { itemId: item });
+  }
+};
+`,
+
+        'js/screen-catalog.js': `window.Kiosk = window.Kiosk || {};
+
+window.Kiosk.catalog = {
+  _progScroll: false,
+  _sceneIdx: 0,
+  _sceneStart: performance.now(),
+  _hasVideo: false,
+
+  init: function () {
+    const self = this;
+    this.renderFilters();
+    this.renderSidebar();
+    this.renderCatalog();
+    this.updateCartBar();
+
+    const searchInp = document.getElementById('catalog-search');
+    const searchClr = document.getElementById('catalog-search-clear');
+    searchInp.addEventListener('input', function () {
+      window.Kiosk.state.search = this.value;
+      searchClr.classList.toggle('show', this.value.length > 0);
+      self.renderCatalog();
+    });
+    searchClr.addEventListener('click', function () {
+      window.Kiosk.state.search = '';
+      searchInp.value = '';
+      searchClr.classList.remove('show');
+      self.renderCatalog();
+    });
+
+    document.getElementById('catalog-filters').addEventListener('click', function (e) {
+      const b = e.target.closest('.filter-chip');
+      if (!b) return;
+      window.Kiosk.state.filter = b.dataset.flt;
+      self.renderFilters();
+      self.renderCatalog();
+    });
+
+    document.getElementById('catalog-sidebar').addEventListener('click', function (e) {
+      const b = e.target.closest('.side-cat');
+      if (!b) return;
+      const cid = b.dataset.cid;
+      window.Kiosk.state.activeCat = cid;
+      self.highlightSidebar(cid);
+      const sec = document.getElementById('cat-sec-' + cid);
+      if (sec) {
+        self._progScroll = true;
+        document.getElementById('catalog-content').scrollTo({ top: sec.offsetTop - 16, behavior: 'smooth' });
+        setTimeout(function () { self._progScroll = false; }, 500);
+      }
+    });
+
+    const content = document.getElementById('catalog-content');
+    content.addEventListener('scroll', function () {
+      if (self._progScroll) return;
+      const top = content.scrollTop + 80;
+      let cur = window.Kiosk.state.activeCat;
+      content.querySelectorAll('.cat-sec').forEach(function (sec) {
+        if (sec.offsetTop <= top) cur = sec.dataset.cid;
+      });
+      if (cur !== window.Kiosk.state.activeCat) {
+        window.Kiosk.state.activeCat = cur;
+        self.highlightSidebar(cur);
+      }
+    });
+
+    content.addEventListener('click', function (e) {
+      const card = e.target.closest('.prod-card');
+      if (!card) return;
+      window.Kiosk.router.go('card', { itemId: card.dataset.pid });
+    });
+
+    document.getElementById('catalog-cart-bar').addEventListener('click', function () {
+      window.Kiosk.router.go('cart');
+    });
+
+    document.getElementById('video-strip').addEventListener('click', function () {
+      const sc = window.KioskData.VIDEO_STRIP.scenes[self._sceneIdx];
+      if (sc && sc.itemId) window.Kiosk.router.go('card', { itemId: sc.itemId });
+    });
+
+    document.getElementById('upload-mp4').addEventListener('change', function (e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const v = document.getElementById('video-strip-el');
+      v.src = URL.createObjectURL(f);
+      v.classList.add('active');
+      v.play().catch(function () {});
+      self._hasVideo = true;
+      window.Kiosk.showToast('🎬 Видео загружено в полоску');
+    });
+
+    this.startVideoStrip();
+  },
+
+  renderFilters: function () {
+    const flt = window.Kiosk.state.filter;
+    document.getElementById('catalog-filters').innerHTML = window.KioskData.FILTERS.map(function (f) {
+      return '<button class="filter-chip' + (f.id === flt ? ' active' : '') + '" data-flt="' + f.id + '" type="button">' + f.label + '</button>';
+    }).join('');
+  },
+
+  renderSidebar: function () {
+    const act = window.Kiosk.state.activeCat;
+    document.getElementById('catalog-sidebar').innerHTML = window.KioskData.CATEGORIES.map(function (c) {
+      return '<button class="side-cat' + (c.id === act ? ' active' : '') + '" data-cid="' + c.id + '" type="button">' +
+        '<span class="side-cat-ico">' + c.ico + '</span>' +
+        '<span class="side-cat-name">' + c.name + '</span></button>';
+    }).join('');
+  },
+
+  highlightSidebar: function (cid) {
+    document.querySelectorAll('#catalog-sidebar .side-cat').forEach(function (el) {
+      el.classList.toggle('active', el.dataset.cid === cid);
+    });
+  },
+
+  renderCatalog: function () {
+    const q = window.Kiosk.state.search.trim().toLowerCase();
+    const flt = window.Kiosk.state.filter;
+    const isFiltered = q.length > 0 || flt !== 'all';
+    let html = '';
+
+    window.KioskData.CATEGORIES.forEach(function (cat) {
+      const items = window.KioskData.PRODUCTS.filter(function (p) {
+        const inCat = cat.id === 'hits' ? (p.tags && p.tags.indexOf('hit') !== -1) : p.cat === cat.id;
+        const mQ = !q || p.name.toLowerCase().indexOf(q) !== -1 || p.desc.toLowerCase().indexOf(q) !== -1;
+        const mF = flt === 'all' || (p.tags && p.tags.indexOf(flt) !== -1);
+        return inCat && mQ && mF;
+      });
+      if (!items.length) return;
+      html += '<div class="cat-sec" id="cat-sec-' + cat.id + '" data-cid="' + cat.id + '">' +
+        '<h3 class="cat-sec-title">' + cat.ico + ' ' + cat.name + '</h3>' +
+        '<div class="prod-grid">' + items.map(function (p) {
+          const feat = (!isFiltered && p.featured && cat.id === 'shaurma') ? ' featured' : '';
+          return '<article class="prod-card' + feat + '" data-pid="' + p.id + '">' +
+            '<div class="prod-vis">' +
+            (p.badge ? '<span class="prod-badge">' + p.badge + '</span>' : '') +
+            window.KioskData.getFallbackSVG(p.type) +
+            '</div>' +
+            '<div class="prod-name">' + p.name + '</div>' +
+            '<div class="prod-sub">' + p.weight + ' г · ' + p.kcal + ' ккал</div>' +
+            '<div class="prod-price">' + p.price + ' ₽</div>' +
+            '</article>';
+        }).join('') + '</div></div>';
+    });
+
+    document.getElementById('catalog-content').innerHTML = html || '<div class="cart-empty">Ничего не найдено</div>';
+  },
+
+  updateCartBar: function () {
+    const s = window.Kiosk.getCartStats();
+    document.getElementById('cat-cart-count').textContent = s.count;
+    document.getElementById('cat-cart-total').textContent = s.total + ' ₽';
+  },
+
+  startVideoStrip: function () {
+    const self = this;
+    const canvas = document.getElementById('video-strip-canvas');
+    const ctx = canvas.getContext('2d');
+    const cfg = window.KioskData.VIDEO_STRIP;
+
+    function tick(now) {
+      const el = now - self._sceneStart;
+      if (el >= cfg.durationMs) {
+        self._sceneIdx = (self._sceneIdx + 1) % cfg.scenes.length;
+        self._sceneStart = now;
+      }
+      const pct = Math.min(100, ((now - self._sceneStart) / cfg.durationMs) * 100);
+      document.getElementById('video-strip-fill').style.width = pct.toFixed(1) + '%';
+
+      if (!self._hasVideo && window.Kiosk.state.screen === 'catalog') {
+        const sc = cfg.scenes[self._sceneIdx];
+        ctx.fillStyle = '#141416';
+        ctx.fillRect(0, 0, 1080, 168);
+        const sx = ((now * 0.16) % 1400) - 200;
+        const gr = ctx.createRadialGradient(sx, 84, 20, sx, 84, 340);
+        gr.addColorStop(0, sc.glow + '55');
+        gr.addColorStop(1, 'rgba(20,20,22,0)');
+        ctx.fillStyle = gr;
+        ctx.fillRect(0, 0, 1080, 168);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 38px sans-serif';
+        ctx.fillText(sc.title, 40, 78);
+        ctx.fillStyle = '#C7CAD6';
+        ctx.font = '600 21px sans-serif';
+        ctx.fillText(sc.sub, 40, 118);
+
+        ctx.fillStyle = '#EB7A67';
+        ctx.beginPath();
+        ctx.roundRect(838, 52, 204, 64, 18);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 22px sans-serif';
+        ctx.fillText('Открыть →', 882, 92);
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+};
+`,
+
+        'js/screen-card.js': `window.Kiosk = window.Kiosk || {};
+
+window.Kiosk.card = {
+  init: function () {
+    const self = this;
+
+    document.getElementById('card-back-btn').addEventListener('click', function () {
+      window.Kiosk.router.go('catalog');
+    });
+
+    document.getElementById('card-sizes').addEventListener('click', function (e) {
+      const b = e.target.closest('.size-btn');
+      if (!b) return;
+      window.Kiosk.state.cardSize = b.dataset.sz;
+      self.render();
+    });
+
+    document.getElementById('card-ing-list').addEventListener('click', function (e) {
+      const c = e.target.closest('.ing-chip');
+      if (!c) return;
+      const ing = c.dataset.ing;
+      const rem = window.Kiosk.state.removedIngs;
+      if (rem.has(ing)) rem.delete(ing); else rem.add(ing);
+      self.render();
+    });
+
+    document.getElementById('card-mod-tabs').addEventListener('click', function (e) {
+      const t = e.target.closest('.mod-tab');
+      if (!t) return;
+      window.Kiosk.state.cardModTab = t.dataset.gid;
+      self.render();
+    });
+
+    document.getElementById('card-mod-grid').addEventListener('click', function (e) {
+      const sbtn = e.target.closest('.mod-sbtn');
+      const map = window.Kiosk.state.selectedMods;
+      if (sbtn) {
+        e.stopPropagation();
+        const id = sbtn.dataset.mid;
+        const next = (map.get(id) || 0) + parseInt(sbtn.dataset.d, 10);
+        map.delete(id);
+        if (next > 0) map.set(id, next);
+        self.render();
+        return;
+      }
+      const card = e.target.closest('.mod-card');
+      if (card) {
+        const id = card.dataset.mid;
+        if (!map.get(id)) { map.set(id, 1); self.render(); }
+      }
+    });
+
+    document.getElementById('btn-all-mods').addEventListener('click', function () {
+      window.Kiosk.state.drawerOpen = !window.Kiosk.state.drawerOpen;
+      self.render();
+    });
+
+    document.getElementById('btn-clear-mods').addEventListener('click', function () {
+      window.Kiosk.state.selectedMods.clear();
+      window.Kiosk.state.drawerOpen = false;
+      self.render();
+    });
+
+    document.getElementById('card-selected-hybrid').addEventListener('click', function (e) {
+      const del = e.target.closest('[data-del-mod]');
+      if (!del) return;
+      window.Kiosk.state.selectedMods.delete(del.dataset.delMod);
+      self.render();
+    });
+
+    document.getElementById('dock-qty-minus').addEventListener('click', function () {
+      if (window.Kiosk.state.cardQty > 1) { window.Kiosk.state.cardQty--; self.render(); }
+    });
+    document.getElementById('dock-qty-plus').addEventListener('click', function () {
+      if (window.Kiosk.state.cardQty < 20) { window.Kiosk.state.cardQty++; self.render(); }
+    });
+
+    document.getElementById('btn-add-cart').addEventListener('click', function () {
+      self.addToCart();
+    });
+
+    document.getElementById('dock-cart-row').addEventListener('click', function () {
+      window.Kiosk.router.go('cart');
+    });
+
+    // Студийная панель
+    document.querySelectorAll('[data-upload-size]').forEach(function (inp) {
+      inp.addEventListener('change', function (e) {
+        const f = e.target.files && e.target.files[0];
+        if (f) self.loadLocalPhoto(inp.dataset.uploadSize, f);
+        inp.value = '';
+      });
+    });
+
+    document.getElementById('btn-reset-photos').addEventListener('click', function () {
+      window.Kiosk.state.uploadedPhotos = { L: null, XL: null, XXL: null };
+      self.render();
+      window.Kiosk.showToast('Фото сброшены');
+    });
+
+    const stage = document.getElementById('card-photo-stage');
+    stage.addEventListener('dragover', function (e) { e.preventDefault(); stage.classList.add('drag-over'); });
+    stage.addEventListener('dragleave', function () { stage.classList.remove('drag-over'); });
+    stage.addEventListener('drop', function (e) {
+      e.preventDefault();
+      stage.classList.remove('drag-over');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) self.loadLocalPhoto(window.Kiosk.state.cardSize || 'XL', f);
+    });
+
+    document.querySelectorAll('[data-photo-mode]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        window.Kiosk.state.photoMode = b.dataset.photoMode;
+        document.querySelectorAll('[data-photo-mode]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        stage.classList.toggle('mode-png', window.Kiosk.state.photoMode === 'png');
+        stage.classList.toggle('mode-jpg', window.Kiosk.state.photoMode === 'jpg');
+      });
+    });
+
+    const rBlur = document.getElementById('range-blur');
+    const rAlpha = document.getElementById('range-alpha');
+    function syncGlass() {
+      const bl = rBlur.value + 'px';
+      const al = (parseInt(rAlpha.value, 10) / 100).toFixed(2);
+      document.documentElement.style.setProperty('--sheet-blur', bl);
+      document.documentElement.style.setProperty('--sheet-alpha', al);
+      document.getElementById('val-blur').textContent = bl;
+      document.getElementById('val-alpha').textContent = rAlpha.value + '%';
+      document.getElementById('live-css').textContent = 'backdrop-filter: blur(' + bl + ');\\nbackground: rgba(255,255,255,' + al + ');';
+    }
+    rBlur.addEventListener('input', syncGlass);
+    rAlpha.addEventListener('input', syncGlass);
+
+    document.getElementById('btn-demo-6mods').addEventListener('click', function () {
+      const m = window.Kiosk.state.selectedMods;
+      m.clear();
+      ['s-garlic', 's-cheese', 'c-cheddar', 'm-bacon', 'm-mush', 'v-jal'].forEach(function (id) { m.set(id, 1); });
+      window.Kiosk.state.drawerOpen = false;
+      self.render();
+      window.Kiosk.showToast('Выбрано 6 добавок');
+    });
+  },
+
+  loadLocalPhoto: function (sizeKey, file) {
+    const self = this;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      window.Kiosk.state.uploadedPhotos[sizeKey] = ev.target.result;
+      window.Kiosk.state.cardSize = sizeKey;
+      self.render();
+      window.Kiosk.showToast('✓ Фото для ' + sizeKey + ' загружено');
+    };
+    reader.readAsDataURL(file);
+  },
+
+  openProduct: function (id) {
+    const p = window.Kiosk.getProduct(id);
+    const st = window.Kiosk.state;
+    st.currentItemId = p.id;
+    st.cardSize = (p.sizes && p.sizes.length) ? (p.sizes[1] ? p.sizes[1].id : p.sizes[0].id) : null;
+    st.cardQty = 1;
+    st.selectedMods.clear();
+    st.removedIngs.clear();
+    st.drawerOpen = false;
+    const groups = window.KioskData.MODIFIER_GROUPS[p.modKey] || [];
+    st.cardModTab = groups.length ? groups[0].id : null;
+  },
+
+  getModById: function (p, id) {
+    const groups = window.KioskData.MODIFIER_GROUPS[p.modKey] || [];
+    for (let i = 0; i < groups.length; i++) {
+      const found = groups[i].items.find(function (x) { return x.id === id; });
+      if (found) return found;
+    }
+    return null;
+  },
+
+  render: function () {
+    const st = window.Kiosk.state;
+    const p = window.Kiosk.getProduct(st.currentItemId);
+    const szObj = (p.sizes && p.sizes.length)
+      ? (p.sizes.find(function (s) { return s.id === st.cardSize; }) || p.sizes[0])
+      : null;
+
+    const basePrice = szObj ? szObj.price : p.price;
+    const weight = szObj ? szObj.weight : p.weight;
+    const kcal = szObj ? szObj.kcal : p.kcal;
+
+    document.getElementById('card-title').textContent = p.name;
+    document.getElementById('card-meta').textContent = weight + ' г · ' + kcal + ' ккал';
+    document.getElementById('card-base-price').textContent = basePrice + ' ₽';
+    document.getElementById('card-desc').textContent = p.desc;
+    document.getElementById('card-top-badges').innerHTML =
+      (p.badge ? '<span class="card-pill-badge">' + p.badge + '</span>' : '') +
+      '<span class="card-pill-badge">' + weight + ' г</span>';
+
+    // Фото-сцена (загруженное фото или SVG)
+    const holder = document.getElementById('card-photo-holder');
+    const up = st.uploadedPhotos;
+    const specific = szObj ? up[szObj.id] : null;
+    const fallbackUp = up.XL || up.L || up.XXL;
+    const activeImg = specific || fallbackUp;
+    if (activeImg) {
+      holder.innerHTML = '<img src="' + activeImg + '" alt="' + p.name + '" />';
+    } else {
+      holder.innerHTML = window.KioskData.getFallbackSVG(p.type, szObj ? szObj.label : '');
+    }
+    const scaleVal = (specific && (up.L || up.XXL)) ? 1.0 : (szObj ? szObj.scale : 1.0);
+    holder.style.transform = 'scale(' + scaleVal + ')';
+
+    // Размеры
+    const sizesEl = document.getElementById('card-sizes');
+    if (p.sizes && p.sizes.length) {
+      sizesEl.style.display = 'grid';
+      sizesEl.innerHTML = p.sizes.map(function (s) {
+        return '<button class="size-btn' + (s.id === szObj.id ? ' active' : '') + '" data-sz="' + s.id + '" type="button">' +
+          '<span class="size-lbl">' + s.label + ' · ' + s.weight + ' г</span>' +
+          '<span class="size-sub">' + s.price + ' ₽</span></button>';
+      }).join('');
+    } else {
+      sizesEl.style.display = 'none';
+    }
+
+    // В составе
+    const ingSec = document.getElementById('card-ing-section');
+    if (p.removable && p.removable.length) {
+      ingSec.style.display = 'block';
+      document.getElementById('card-ing-list').innerHTML = p.removable.map(function (ing) {
+        const rem = st.removedIngs.has(ing);
+        return '<button class="ing-chip' + (rem ? ' removed' : '') + '" data-ing="' + ing + '" type="button">' +
+          '<span>' + (rem ? 'Без: ' + ing : ing) + '</span><span>' + (rem ? '↺' : '×') + '</span></button>';
+      }).join('');
+    } else {
+      ingSec.style.display = 'none';
+    }
+
+    // Гибридная панель выбранных добавок
+    let modsCount = 0, modsSum = 0;
+    const entries = Array.from(st.selectedMods.entries()).reverse();
+    const allChips = [];
+    entries.forEach(function (pair) {
+      const m = window.Kiosk.card.getModById(p, pair[0]);
+      if (!m || pair[1] <= 0) return;
+      modsCount += pair[1];
+      modsSum += m.price * pair[1];
+      allChips.push('<span class="sel-chip">' + (pair[1] > 1 ? '×' + pair[1] + ' ' : '') + m.name +
+        ' <button data-del-mod="' + m.id + '" type="button">×</button></span>');
+    });
+
+    const hyb = document.getElementById('card-selected-hybrid');
+    hyb.classList.toggle('has-items', modsCount > 0);
+    document.getElementById('card-selected-chips').innerHTML = allChips.slice(0, 3).join('');
+    document.getElementById('drawer-list').innerHTML = allChips.join('');
+    document.getElementById('drawer-title').textContent = 'Выбранные добавки (' + modsCount + ') · +' + modsSum + ' ₽';
+
+    const btnAll = document.getElementById('btn-all-mods');
+    btnAll.classList.toggle('open', st.drawerOpen);
+    btnAll.textContent = st.drawerOpen ? 'Свернуть ⌃' : ('Все (' + modsCount + ') · +' + modsSum + ' ₽ ⌄');
+    document.getElementById('card-selected-drawer').classList.toggle('open', st.drawerOpen && modsCount > 0);
+
+    // Табы и сетка модификаторов
+    const groups = window.KioskData.MODIFIER_GROUPS[p.modKey] || [];
+    if (!groups.find(function (g) { return g.id === st.cardModTab; }) && groups.length) {
+      st.cardModTab = groups[0].id;
+    }
+    document.getElementById('card-mod-tabs').innerHTML = groups.map(function (g) {
+      return '<button class="mod-tab' + (g.id === st.cardModTab ? ' active' : '') + '" data-gid="' + g.id + '" type="button">' + g.name + '</button>';
+    }).join('');
+
+    const activeGroup = groups.find(function (g) { return g.id === st.cardModTab; });
+    document.getElementById('card-mod-grid').innerHTML = activeGroup ? activeGroup.items.map(function (m) {
+      const q = st.selectedMods.get(m.id) || 0;
+      const ctrl = q > 0
+        ? '<div class="mod-step"><button class="mod-sbtn" data-mid="' + m.id + '" data-d="-1" type="button">−</button><span class="mod-sval">' + q + '</span><button class="mod-sbtn" data-mid="' + m.id + '" data-d="1" type="button">+</button></div>'
+        : '<div class="mod-price">+' + m.price + ' ₽</div>';
+      return '<div class="mod-card' + (q > 0 ? ' selected' : '') + '" data-mid="' + m.id + '">' +
+        '<div class="mod-ico">' + m.ico + '</div>' +
+        '<div class="mod-name">' + m.name + '</div>' + ctrl + '</div>';
+    }).join('') : '';
+
+    // Нижний 2-этажный док
+    const unit = basePrice + modsSum;
+    const total = unit * st.cardQty;
+    document.getElementById('dock-dish-price').textContent = total + ' ₽';
+    document.getElementById('dock-qty-val').textContent = st.cardQty;
+    document.getElementById('btn-add-cart').textContent = 'Добавить · ' + total + ' ₽';
+
+    const cs = window.Kiosk.getCartStats();
+    document.getElementById('dock-cart-count').textContent = cs.count + ' поз.';
+    document.getElementById('dock-cart-sum').textContent = cs.total + ' ₽ →';
+  },
+
+  addToCart: function () {
+    const st = window.Kiosk.state;
+    const p = window.Kiosk.getProduct(st.currentItemId);
+    const szObj = (p.sizes && p.sizes.length)
+      ? (p.sizes.find(function (s) { return s.id === st.cardSize; }) || p.sizes[0])
+      : null;
+    let modsSum = 0;
+    const modNames = [];
+    st.selectedMods.forEach(function (q, id) {
+      const m = window.Kiosk.card.getModById(p, id);
+      if (m && q > 0) {
+        modsSum += m.price * q;
+        modNames.push(q > 1 ? m.name + ' ×' + q : m.name);
+      }
+    });
+    const unit = (szObj ? szObj.price : p.price) + modsSum;
+    st.cart.push({
+      id: 'ci-' + Date.now(),
+      name: p.name + (szObj ? ' (' + szObj.label + ')' : ''),
+      qty: st.cardQty,
+      unitPrice: unit,
+      mods: modNames.join(', '),
+      excl: Array.from(st.removedIngs).join(', ')
+    });
+    this.render();
+    window.Kiosk.catalog.updateCartBar();
+    window.Kiosk.showToast('✓ Добавлено в корзину · ' + (unit * st.cardQty) + ' ₽');
+  }
+};
+`,
+
+        'js/screen-cart.js': `window.Kiosk = window.Kiosk || {};
+
+window.Kiosk.cart = {
+  init: function () {
+    const self = this;
+    document.getElementById('cart-back-btn').addEventListener('click', function () {
+      window.Kiosk.router.go('catalog');
+    });
+    document.getElementById('cart-clear-btn').addEventListener('click', function () {
+      window.Kiosk.state.cart = [];
+      self.render();
+      window.Kiosk.catalog.updateCartBar();
+    });
+    document.getElementById('cart-list').addEventListener('click', function (e) {
+      const btn = e.target.closest('.cart-del-btn');
+      if (!btn) return;
+      window.Kiosk.state.cart = window.Kiosk.state.cart.filter(function (x) { return x.id !== btn.dataset.id; });
+      self.render();
+      window.Kiosk.catalog.updateCartBar();
+    });
+    document.getElementById('btn-cart-pay').addEventListener('click', function () {
+      const s = window.Kiosk.getCartStats();
+      if (s.count === 0) { window.Kiosk.showToast('Корзина пуста'); return; }
+      window.Kiosk.showToast('✓ Заказ на ' + s.total + ' ₽ отправлен на кухню!');
+    });
+  },
+
+  render: function () {
+    const list = window.Kiosk.state.cart;
+    const container = document.getElementById('cart-list');
+    if (!list.length) {
+      container.innerHTML = '<div class="cart-empty">Корзина пока пуста</div>';
+    } else {
+      container.innerHTML = list.map(function (it) {
+        return '<div class="cart-item">' +
+          '<div>' +
+          '<div class="cart-item-title">' + it.name + ' ×' + it.qty + '</div>' +
+          (it.mods ? '<div class="cart-item-sub">+ ' + it.mods + '</div>' : '') +
+          (it.excl ? '<div class="cart-item-excl">Без: ' + it.excl + '</div>' : '') +
+          '</div>' +
+          '<div class="cart-item-right">' +
+          '<div class="cart-item-price">' + (it.unitPrice * it.qty) + ' ₽</div>' +
+          '<button class="cart-del-btn" data-id="' + it.id + '" type="button">×</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    const stats = window.Kiosk.getCartStats();
+    document.getElementById('cart-final-total').textContent = stats.total + ' ₽';
+  }
+};
+`,
+
+        'js/app.js': `document.addEventListener('DOMContentLoaded', function () {
+  const frame = document.getElementById('kiosk-frame');
+  const wrap = document.getElementById('stage-wrap');
+
+  window.Kiosk.fitStage = function () {
+    const scale = Math.min((wrap.clientWidth - 20) / 1080, (wrap.clientHeight - 20) / 1920);
+    frame.style.transform = 'scale(' + Math.max(0.15, scale) + ')';
+  };
+  window.addEventListener('resize', window.Kiosk.fitStage);
+
+  document.querySelectorAll('.proto-nav [data-go]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      window.Kiosk.router.go(btn.dataset.go);
+    });
+  });
+
+  document.getElementById('btn-xray').addEventListener('click', function () {
+    this.classList.toggle('active');
+    frame.classList.toggle('xray-active');
+  });
+
+  window.Kiosk.catalog.init();
+  window.Kiosk.card.init();
+  window.Kiosk.cart.init();
+  window.Kiosk.router.initFromUrl();
+  window.Kiosk.fitStage();
+});
+`
+      };
+
+      /* =======================================================================
+         ЧИСТЫЙ JS-ГЕНЕРАТОР ZIP (STORE + CRC32 + UTF-8 ФЛАГ 0x0800)
+         ======================================================================= */
+      const crcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[i] = c >>> 0;
+      }
+      function crc32(bytes) {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function buildZipBlob(filesMap) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+        const names = Object.keys(filesMap);
+
+        for (let i = 0; i < names.length; i++) {
+          const name = names[i];
+          const nameBytes = enc.encode(name);
+          const dataBytes = enc.encode(filesMap[name]);
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          // Local File Header (30 bytes + name)
+          const lfh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lfh.buffer);
+          lv.setUint32(0, 0x04034B50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true); // UTF-8 flag
+          lv.setUint16(8, 0, true);      // Store (no compression)
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          lfh.set(nameBytes, 30);
+
+          localParts.push(lfh, dataBytes);
+
+          // Central Directory Header (46 bytes + name)
+          const cdh = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(cdh.buffer);
+          cv.setUint32(0, 0x02014B50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          cdh.set(nameBytes, 46);
+
+          centralParts.push(cdh);
+          offset += lfh.length + dataBytes.length;
+        }
+
+        let cdSize = 0;
+        for (let i = 0; i < centralParts.length; i++) cdSize += centralParts[i].length;
+
+        // End of Central Directory (22 bytes)
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054B50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, names.length, true);
+        ev.setUint16(10, names.length, true);
+        ev.setUint32(12, cdSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob(localParts.concat(centralParts, [eocd]), { type: 'application/zip' });
+      }
+
+      /* =======================================================================
+         ГЕНЕРАТОР PYTHON-СКРИПТА setup_kiosk.py
+         ======================================================================= */
+      function buildPythonScript(filesMap) {
+        const jsonStr = JSON.stringify(filesMap, null, 2);
+        return [
+          '#!/usr/bin/env python3',
+          '# -*- coding: utf-8 -*-',
+          '"""Создаёт папку eto-baza-kiosk-stage1 со всеми 16 файлами проекта."""',
+          'import json',
+          'import os',
+          '',
+          'ROOT = "eto-baza-kiosk-stage1"',
+          'FILES = json.loads(r"""' + jsonStr.replace(/"""/g, '\\"\\"\\"') + '""")',
+          '',
+          'def main():',
+          '    for rel_path, content in FILES.items():',
+          '        full_path = os.path.join(ROOT, rel_path)',
+          '        os.makedirs(os.path.dirname(full_path), exist_ok=True)',
+          '        with open(full_path, "w", encoding="utf-8") as f:',
+          '            f.write(content)',
+          '        print("Created:", full_path)',
+          '    print("\\nГотово! Все 16 файлов созданы в папке:", os.path.abspath(ROOT))',
+          '',
+          'if __name__ == "__main__":',
+          '    main()',
+          ''
+        ].join('\n');
+      }
+
+      /* =======================================================================
+         УТИЛИТЫ СКАЧИВАНИЯ, КОПИРОВАНИЯ И ИНТЕРФЕЙСА
+         ======================================================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 500);
+      }
+
+      const fileKeys = Object.keys(FILES);
+      let activeFile = fileKeys[0];
+
+      function formatSize(str) {
+        const bytes = new TextEncoder().encode(str).length;
+        return bytes < 1024 ? (bytes + ' B') : ((bytes / 1024).toFixed(1) + ' KB');
+      }
+
+      function renderFileList() {
+        const listEl = document.getElementById('file-list');
+        document.getElementById('file-count').textContent = fileKeys.length + ' файлов';
+        listEl.innerHTML = fileKeys.map(function (path) {
+          const act = path === activeFile ? ' active' : '';
+          return '<button class="file-item' + act + '" data-path="' + path + '" type="button">' +
+            '<span>' + path + '</span>' +
+            '<span class="file-size">' + formatSize(FILES[path]) + '</span>' +
+            '</button>';
+        }).join('');
+      }
+
+      function renderViewer() {
+        document.getElementById('viewer-path').textContent = activeFile;
+        document.getElementById('code-view').textContent = FILES[activeFile];
+      }
+
+      document.getElementById('file-list').addEventListener('click', function (e) {
+        const btn = e.target.closest('.file-item');
+        if (!btn) return;
+        activeFile = btn.dataset.path;
+        renderFileList();
+        renderViewer();
+      });
+
+      document.getElementById('btn-zip').addEventListener('click', function () {
+        const blob = buildZipBlob(FILES);
+        triggerDownload(blob, 'eto-baza-kiosk-stage1.zip');
+        showToast('⬇ Архив eto-baza-kiosk-stage1.zip сформирован');
+      });
+
+      document.getElementById('btn-py').addEventListener('click', function () {
+        const py = buildPythonScript(FILES);
+        triggerDownload(new Blob([py], { type: 'text/x-python;charset=utf-8' }), 'setup_kiosk.py');
+        showToast('⬇ Скрипт setup_kiosk.py скачан');
+      });
+
+      document.getElementById('btn-copy').addEventListener('click', function () {
+        const ta = document.createElement('textarea');
+        ta.value = FILES[activeFile];
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('✓ Скопировано: ' + activeFile);
+        } catch (err) {
+          showToast('Не удалось скопировать');
+        }
+        document.body.removeChild(ta);
+      });
+
+      document.getElementById('btn-single').addEventListener('click', function () {
+        const name = activeFile.split('/').pop();
+        triggerDownload(new Blob([FILES[activeFile]], { type: 'text/plain;charset=utf-8' }), name);
+        showToast('⬇ Скачан файл ' + name);
+      });
+
+      renderFileList();
+      renderViewer();
+    })();
+  </script>
+</body>
+</html>

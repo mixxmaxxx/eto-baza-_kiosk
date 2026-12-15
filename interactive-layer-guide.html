@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>это база — Детальный макет и спецификация слоёв (1080×1920)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. ДИЗАЙН-ТОКЕНЫ «ЭТО БАЗА — ЗДЕСЬ ЕДА» (1080 × 1920 PX)
+       ========================================================================= */
+    :root {
+      --bg-viewport: #111216;
+      --bg-white: #FFFFFF;
+      --bg-soft: #F4F5F7;
+      --graphite: #1A1A1E;
+      --coral: #EB7A67;
+      --coral-press: #D66350;
+      --coral-tint: #FFF2EF;
+      --matte-dark: #141416;
+      --text-main: #1A1A1E;
+      --text-sec: #6E707A;
+      --text-muted: #9B9DA8;
+      --border: #E7E9EE;
+      --success: #1D9A52;
+      --success-bg: #E7F7EE;
+      --danger: #E53935;
+      --danger-bg: #FFF1F0;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Живые параметры матового стекла карточки (управляются из Dev-панели) */
+      --sheet-blur: 24px;
+      --sheet-opacity: 0.80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-viewport);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* =========================================================================
+       2. ВНЕШНЯЯ ПАНЕЛЬ РАЗРАБОТЧИКА И ДЕМО (ВНЕ ХОЛСТА 1080×1920)
+       ========================================================================= */
+    #dev-bar {
+      width: 100%;
+      background: rgba(18, 19, 24, 0.98);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      z-index: 200;
+      flex-shrink: 0;
+    }
+
+    .dev-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 4px 8px;
+      border-radius: 10px;
+    }
+
+    .dev-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #E4E6EE;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .dev-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .dev-btn.active {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: #FFFFFF;
+    }
+    .dev-btn.xray-btn.active {
+      background: #0EA5E9;
+      border-color: #0EA5E9;
+      color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(14, 165, 233, 0.45);
+    }
+
+    .dev-upload-lbl {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px dashed rgba(235, 122, 103, 0.75);
+      background: rgba(235, 122, 103, 0.14);
+      color: #FFB4A6;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dev-upload-lbl:hover { background: rgba(235, 122, 103, 0.25); color: #FFF; }
+    .dev-upload-lbl input { display: none; }
+
+    .dev-slider-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #C7CAD6;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .dev-slider-wrap input[type="range"] {
+      width: 74px;
+      accent-color: var(--coral);
+      cursor: pointer;
+    }
+    .dev-val {
+      min-width: 34px;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       3. СЦЕНА КИОСКА 1080 × 1920 PX
+       ========================================================================= */
+    #stage-wrapper {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #kiosk-stage {
+      width: 1080px;
+      height: 1920px;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-white);
+      transform-origin: center center;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72);
+      flex-shrink: 0;
+    }
+
+    .kiosk-screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .kiosk-screen.is-active { display: flex; }
+
+    /* =========================================================================
+       ЭКРАН 1: ИНТЕРАКТИВНАЯ ЗАСТАВКА (БАННЕРЫ + 3D КНОПКА + ИНЕЙ)
+       ========================================================================= */
+    #screen-saver {
+      background: #141416;
+      color: #FFFFFF;
+    }
+
+    .saver-progress-bar {
+      position: absolute;
+      top: 28px;
+      left: 36px;
+      right: 36px;
+      height: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      z-index: 25;
+    }
+    .saver-prog-seg {
+      height: 100%;
+      background: rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .saver-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: #FFFFFF;
+      border-radius: 999px;
+    }
+
+    .saver-brand-top {
+      position: absolute;
+      top: 64px;
+      left: 42px;
+      z-index: 24;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      pointer-events: none;
+    }
+    .saver-brand-title { font-size: 34px; font-weight: 900; letter-spacing: -0.03em; }
+    .saver-brand-sub { font-size: 16px; font-weight: 600; color: rgba(255, 255, 255, 0.72); }
+
+    .saver-slides-viewport {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+    }
+    .saver-slides-viewport:active { cursor: grabbing; }
+
+    .saver-slides-track {
+      display: flex;
+      width: 3240px;
+      height: 1920px;
+      transition: transform 0.52s var(--ease-spring);
+    }
+
+    .saver-slide {
+      width: 1080px;
+      height: 1920px;
+      position: relative;
+      padding: 190px 64px 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .saver-slide.s1 { background: radial-gradient(circle at 50% 42%, #3D1814 0%, #171416 68%, #0E0E10 100%); }
+    .saver-slide.s2 { background: radial-gradient(circle at 50% 42%, #2F261A 0%, #171618 68%, #0E0E10 100%); }
+    .saver-slide.s3 { background: radial-gradient(circle at 50% 42%, #133323 0%, #131716 68%, #0E0E10 100%); }
+
+    .saver-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 54px;
+      padding: 0 24px;
+      border-radius: 999px;
+      background: rgba(235, 122, 103, 0.22);
+      border: 1.5px solid rgba(235, 122, 103, 0.55);
+      color: #FFB4A6;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+
+    .saver-h1 {
+      margin-top: 26px;
+      font-size: 92px;
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+
+    .saver-desc {
+      margin-top: 24px;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.82);
+      max-width: 820px;
+    }
+
+    .saver-visual-hero {
+      width: 100%;
+      height: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .saver-visual-hero svg {
+      width: 780px;
+      height: 540px;
+      filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.55));
+      animation: saverDishFloat 4.5s ease-in-out infinite;
+    }
+    @keyframes saverDishFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-16px) rotate(1deg); }
+    }
+
+    .saver-price-badge {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 18px;
+      padding: 20px 36px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      width: fit-content;
+    }
+    .saver-price-main { font-size: 62px; font-weight: 900; color: #FFFFFF; }
+    .saver-price-sub { font-size: 26px; font-weight: 700; color: #FFB4A6; }
+
+    /* Стрелки листания баннеров */
+    .saver-nav-zone {
+      position: absolute;
+      top: 140px;
+      bottom: 320px;
+      width: 110px;
+      z-index: 22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .saver-nav-zone.left { left: 0; }
+    .saver-nav-zone.right { right: 0; }
+    .saver-chevron {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+      font-size: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Плавающая 3D-кнопка «Сделать заказ» (bottom: 110px) */
+    .saver-cta-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .btn-floating-3d {
+      pointer-events: auto;
+      width: 620px;
+      height: 124px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(180deg, #F38E7D 0%, #EB7A67 52%, #D96450 100%);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      box-shadow:
+        0 26px 52px rgba(235, 122, 103, 0.52),
+        0 10px 20px rgba(0, 0, 0, 0.38),
+        inset 0 3px 2px rgba(255, 255, 255, 0.45),
+        inset 0 -5px 8px rgba(130, 32, 18, 0.35);
+      animation: ctaFloat3D 3.2s ease-in-out infinite;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-floating-3d:active {
+      animation: none;
+      transform: translateY(6px) scale(0.97);
+      box-shadow: 0 10px 22px rgba(235, 122, 103, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    @keyframes ctaFloat3D {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-14px) scale(1.018); }
+    }
+
+    .saver-swipe-hint {
+      font-size: 20px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    /* Сезонный оверлей (Иней / Праздник) */
+    #frost-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      z-index: 50;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+    #frost-canvas.is-melted { opacity: 0 !important; }
+
+    /* =========================================================================
+       ЭКРАН 2: ГЛАВНАЯ КАТАЛОГА (ВИДЕОПОЛОСКА СТРОГО В САМОМ ВЕРХУ)
+       ========================================================================= */
+    #screen-catalog {
+      background: var(--bg-white);
+    }
+
+    /* Видеополоска строго y=0, 1080 × 168 px */
+    .top-video-strip {
+      width: 1080px;
+      height: 168px;
+      background: var(--matte-dark);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    #catalog-video-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 168px;
+      display: block;
+    }
+    #catalog-mp4-video {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 168px;
+      object-fit: cover;
+      display: none;
+      z-index: 2;
+    }
+    #catalog-mp4-video.is-active { display: block; }
+
+    .vstrip-dots {
+      position: absolute;
+      top: 14px;
+      right: 24px;
+      z-index: 6;
+      display: flex;
+      gap: 8px;
+    }
+    .vstrip-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(20, 20, 22, 0.65);
+      color: #FFF;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .vstrip-dot.active { background: var(--coral); border-color: var(--coral); }
+
+    .vstrip-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 5px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 0 4px;
+      z-index: 6;
+    }
+    .vstrip-seg { background: rgba(255, 255, 255, 0.2); border-radius: 999px; overflow: hidden; }
+    .vstrip-fill { height: 100%; width: 0%; background: var(--coral); }
+
+    /* Компактная шапка под видеополоской */
+    .cat-header {
+      padding: 18px 28px 14px;
+      background: var(--bg-white);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .cat-header-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .cat-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .cat-brand-name { font-size: 26px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+    .cat-brand-sub { font-size: 13px; font-weight: 700; color: var(--text-sec); }
+
+    .cat-search {
+      flex: 1;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--bg-soft);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cat-search input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      user-select: text;
+    }
+
+    .btn-loyalty-pill {
+      height: 56px;
+      padding: 0 20px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-filters {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+    }
+    .cat-filter-chip {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-white);
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cat-filter-chip.active { background: var(--coral); border-color: var(--coral); color: #FFF; }
+
+    /* Тело каталога */
+    .cat-main-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+    .cat-sidebar {
+      width: 190px;
+      border-right: 1.5px solid var(--border);
+      padding: 16px 12px 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .cat-side-btn {
+      width: 164px;
+      min-height: 152px;
+      padding: 12px 8px;
+      border-radius: 22px;
+      border: 2.5px solid transparent;
+      background: var(--bg-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .cat-side-btn.active { background: var(--coral-tint); border-color: var(--coral); }
+    .cat-side-btn svg { width: 92px; height: 76px; }
+    .cat-side-lbl { font-size: 18px; font-weight: 800; color: var(--text-main); }
+
+    .cat-grid-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px 150px;
+    }
+    .cat-grid-title { font-size: 30px; font-weight: 900; margin-bottom: 18px; }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      grid-auto-flow: dense;
+    }
+
+    .dish-card {
+      background: var(--bg-white);
+      border-radius: 24px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.14s ease;
+    }
+    .dish-card:active { transform: scale(0.97); }
+    .dish-card-vis {
+      height: 210px;
+      border-radius: 24px;
+      background: var(--bg-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      position: relative;
+    }
+    .dish-card-vis svg { width: 100%; height: 100%; }
+    .dish-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--coral);
+      color: #FFF;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+    }
+    .dish-badge.green { background: var(--success); }
+    .dish-badge.dark { background: var(--graphite); color: #FFD166; }
+
+    .dish-card.is-hero-2x2 {
+      grid-column: span 2;
+      grid-row: span 2;
+      padding: 16px;
+      background: linear-gradient(160deg, #FFF7F5 0%, #FFFFFF 100%);
+      border: 2.5px solid rgba(235, 122, 103, 0.35);
+      box-shadow: 0 12px 28px rgba(235, 122, 103, 0.12);
+    }
+    .dish-card.is-hero-2x2 .dish-card-vis { height: 396px; background: radial-gradient(circle, #FFF 0%, #FBEAE6 100%); }
+    .dish-card.is-hero-2x2 .dish-name { font-size: 28px; margin-top: 8px; }
+    .dish-card.is-hero-2x2 .dish-price { font-size: 34px; color: var(--coral); }
+
+    .dish-info { padding: 12px 4px 4px; display: flex; flex-direction: column; gap: 4px; }
+    .dish-name { font-size: 19px; font-weight: 800; line-height: 1.2; }
+    .dish-sub { font-size: 15px; color: var(--text-sec); }
+    .dish-price { font-size: 24px; font-weight: 900; margin-top: 4px; }
+
+    .cat-bottom-cart {
+      position: absolute;
+      left: 36px;
+      right: 36px;
+      bottom: 24px;
+      height: 92px;
+      border-radius: 26px;
+      background: var(--coral);
+      color: #FFFFFF;
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 14px 36px rgba(235, 122, 103, 0.42);
+      z-index: 20;
+    }
+
+    /* =========================================================================
+       ЭКРАН 3: ЖЁСТКИЙ ДЕТАЛЬНЫЙ МАКЕТ КАРТОЧКИ ТОВАРА (3 СЛОЯ + БЛЮР)
+       ========================================================================= */
+    #screen-card {
+      background: #EAECEF;
+      position: relative;
+    }
+
+    /* СЛОЙ 1 (z-index: 1): КРУПНАЯ ВИТРИНА ФОТО СВЕРХУ (860 PX) */
+    .card-hero-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1080px;
+      height: 860px;
+      z-index: 1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 44%, #F7F7F9 0%, #EAECEF 100%);
+      transition: background 0.3s ease;
+    }
+
+    /* Режим JPG с фоном: студийный тёмно-тёплый фон стола */
+    .card-hero-stage.mode-jpg {
+      background: radial-gradient(circle at 50% 38%, #543D2D 0%, #2C211A 64%, #1A1411 100%);
+    }
+
+    .hero-jpg-table-decor {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 60px),
+        radial-gradient(circle at 50% 35%, rgba(255, 210, 160, 0.22), transparent 62%);
+    }
+    .card-hero-stage.mode-jpg .hero-jpg-table-decor { opacity: 1; }
+
+    /* Градиентная маска снизу в режиме JPG (чтобы не было резкой границы под стеклом) */
+    .hero-jpg-scrim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 280px;
+      background: linear-gradient(to bottom, rgba(234, 236, 239, 0) 0%, rgba(234, 236, 239, 0.92) 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 4;
+      transition: opacity 0.3s ease;
+    }
+    .card-hero-stage.mode-jpg .hero-jpg-scrim { opacity: 1; }
+
+    .hero-parallax-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      will-change: transform, filter;
+    }
+
+    .hero-dish-scaler {
+      width: 760px;
+      height: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.38s var(--ease-spring);
+      position: relative;
+    }
+    .hero-dish-scaler svg,
+    .hero-dish-scaler img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .card-hero-stage.mode-jpg .hero-dish-scaler img {
+      width: 1080px;
+      height: 860px;
+      max-width: none;
+      max-height: none;
+      object-fit: cover;
+    }
+
+    /* Пропорциональная мягкая тень под блюдом (в PNG режиме) */
+    .hero-contact-shadow {
+      width: 520px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(26, 26, 30, 0.24) 0%, rgba(26, 26, 30, 0) 72%);
+      margin-top: -36px;
+      transition: transform 0.38s var(--ease-spring), opacity 0.3s ease;
+    }
+    .card-hero-stage.mode-jpg .hero-contact-shadow { opacity: 0.1; }
+
+    /* Плавающая кнопка Назад и бейдж поверх фото */
+    .card-top-floating {
+      position: absolute;
+      top: 34px;
+      left: 36px;
+      right: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .btn-card-back {
+      pointer-events: auto;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--graphite);
+      font-size: 38px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+    }
+    .card-hero-badge {
+      height: 54px;
+      padding: 0 22px;
+      border-radius: 999px;
+      background: rgba(26, 26, 30, 0.82);
+      backdrop-filter: blur(14px);
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    /* СЛОЙ 2 (z-index: 2): ПРОКРУЧИВАЕМАЯ МАТОВАЯ ПАНЕЛЬ (ПЕРЕКРЫВАЕТ ФОТО НА 200 PX) */
+    #card-scroll-container {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      overflow-y: auto;
+      padding-top: 660px; /* Начальное перекрытие: 860 - 660 = 200px фото видно сквозь матовое стекло! */
+      padding-bottom: 180px;
+    }
+
+    .frosted-sheet {
+      width: 1080px;
+      min-height: 1580px;
+      background: rgba(255, 255, 255, var(--sheet-opacity));
+      backdrop-filter: blur(var(--sheet-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--sheet-blur)) saturate(160%);
+      border-radius: 44px 44px 0 0;
+      border-top: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.08);
+      padding: 20px 40px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .sheet-handle {
+      width: 86px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(26, 26, 30, 0.18);
+      margin: 0 auto 4px;
+    }
+
+    .sheet-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .sheet-title { font-size: 46px; font-weight: 900; letter-spacing: -0.025em; color: var(--graphite); }
+    .sheet-kcal { font-size: 21px; font-weight: 700; color: var(--text-sec); white-space: nowrap; }
+    .sheet-desc { font-size: 23px; font-weight: 500; line-height: 1.42; color: #3A3C44; margin-top: -14px; }
+
+    /* Сегментированный выбор размера */
+    .size-segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 8px;
+      border-radius: 24px;
+      background: rgba(26, 26, 30, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+    .size-seg-btn {
+      height: 82px;
+      border-radius: 18px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: all 0.2s var(--ease-spring);
+    }
+    .size-seg-btn.active {
+      background: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(26, 26, 30, 0.1);
+    }
+    .size-seg-lbl { font-size: 23px; font-weight: 900; color: var(--graphite); }
+    .size-seg-sub { font-size: 17px; font-weight: 700; color: var(--text-sec); }
+    .size-seg-btn.active .size-seg-sub { color: var(--coral); }
+
+    /* «В составе (можно убрать)» */
+    .sheet-sec-label {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--graphite);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-sec-hint { font-size: 17px; font-weight: 600; color: var(--text-sec); }
+
+    .ing-chips-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
+    .ing-chip {
+      height: 50px;
+      padding: 0 18px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(26, 26, 30, 0.1);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--graphite);
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .ing-chip.is-removed {
+      background: var(--danger-bg);
+      border-color: rgba(229, 57, 53, 0.35);
+      color: var(--danger);
+      text-decoration: line-through;
+    }
+
+    /* Гибридная панель выбранных модификаторов */
+    .hybrid-mods-box {
+      position: relative;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid rgba(235, 122, 103, 0.35);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hybrid-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hybrid-chips-scroll {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .sel-mod-chip {
+      height: 46px;
+      padding: 0 10px 0 14px;
+      border-radius: 14px;
+      background: var(--coral-tint);
+      border: 1.5px solid rgba(235, 122, 103, 0.4);
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sel-mod-chip button {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(235, 122, 103, 0.18);
+      color: var(--coral);
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-hybrid-all {
+      height: 48px;
+      padding: 0 18px;
+      border-radius: 14px;
+      border: none;
+      background: var(--coral);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-hybrid-all.is-open { background: var(--graphite); }
+
+    .hybrid-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1.5px solid rgba(26, 26, 30, 0.08);
+    }
+    .hybrid-drawer.is-open { display: flex; }
+    .hybrid-drawer-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn-clear-mods {
+      align-self: flex-end;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(229, 57, 53, 0.3);
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Группы модификаторов (полупрозрачные карточки rgba(255,255,255,0.72)) */
+    .mod-group-block { display: flex; flex-direction: column; gap: 14px; }
+    .mod-group-title { font-size: 25px; font-weight: 900; color: var(--graphite); }
+    .mod-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .mod-card {
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 2.5px solid rgba(255, 255, 255, 0.9);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(26, 26, 30, 0.05);
+      transition: all 0.16s ease;
+    }
+    .mod-card.is-selected {
+      background: #FFFFFF;
+      border-color: var(--coral);
+      box-shadow: 0 10px 24px rgba(235, 122, 103, 0.18);
+    }
+    .mod-card-icon {
+      width: 96px;
+      height: 80px;
+      border-radius: 18px;
+      background: rgba(244, 245, 247, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+    }
+    .mod-card-name { font-size: 19px; font-weight: 800; line-height: 1.2; min-height: 46px; display: flex; align-items: center; }
+    .mod-card-price {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--coral);
+      background: var(--coral-tint);
+      padding: 6px 16px;
+      border-radius: 12px;
+    }
+    .mod-stepper {
+      width: 100%;
+      height: 44px;
+      border-radius: 13px;
+      border: 2px solid var(--coral);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5px;
+    }
+    .mod-step-btn {
+      width: 38px;
+      height: 32px;
+      border-radius: 9px;
+      border: none;
+      background: var(--coral-tint);
+      color: var(--coral);
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .mod-step-val { font-size: 19px; font-weight: 900; }
+
+    /* СЛОЙ 3 (z-index: 3): ФИКСИРОВАННЫЙ НИЖНИЙ ДОК (148 PX) */
+    .card-bottom-dock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 148px;
+      z-index: 3;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1.5px solid rgba(26, 26, 30, 0.08);
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      box-shadow: 0 -10px 30px rgba(26, 26, 30, 0.08);
+    }
+
+    .dock-stepper {
+      height: 92px;
+      padding: 8px;
+      border-radius: 24px;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dock-step-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 18px;
+      border: none;
+      background: #FFFFFF;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--graphite);
+      cursor: pointer;
+    }
+    .dock-step-val { min-width: 54px; text-align: center; font-size: 32px; font-weight: 900; }
+
+    .btn-dock-add {
+      flex: 1;
+      height: 92px;
+      border-radius: 24px;
+      border: none;
+      background: var(--coral);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 30px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(235, 122, 103, 0.38);
+      transition: transform 0.14s ease;
+    }
+    .btn-dock-add:active { transform: scale(0.98); background: var(--coral-press); }
+
+    /* Тост добавления */
+    #kiosk-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 176px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--graphite);
+      color: #FFFFFF;
+      padding: 18px 34px;
+      border-radius: 20px;
+      font-size: 23px;
+      font-weight: 800;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s var(--ease-spring);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+    }
+    #kiosk-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* =========================================================================
+       4. ОВЕРЛЕЙ «🔍 РЕНТГЕН СЛОЁВ» (ДЛЯ РАЗРАБОТЧИКОВ)
+       ========================================================================= */
+    #xray-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      display: none;
+    }
+    #kiosk-stage.is-xray #xray-overlay { display: block; }
+
+    .xray-layer-set { display: none; position: absolute; inset: 0; }
+    .xray-layer-set.is-active { display: block; }
+
+    .xray-zone {
+      position: absolute;
+      border: 2.5px dashed #0EA5E9;
+      background: rgba(14, 165, 233, 0.08);
+    }
+    .xray-zone.coral { border-color: #F43F5E; background: rgba(244, 63, 94, 0.08); }
+    .xray-zone.green { border-color: #10B981; background: rgba(16, 185, 129, 0.08); }
+    .xray-zone.amber { border-color: #F59E0B; background: rgba(245, 158, 11, 0.09); }
+
+    .xray-callout {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.94);
+      color: #F8FAFC;
+      border: 1.5px solid #38BDF8;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 16px;
+      line-height: 1.4;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      max-width: 440px;
+    }
+    .xray-callout strong { color: #38BDF8; display: block; font-size: 17px; margin-bottom: 3px; }
+    .xray-callout code {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      color: #FDE68A;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ВНЕШНЯЯ ПАНЕЛЬ РАЗРАБОТЧИКА И ДЕМО -->
+  <div id="dev-bar">
+    <div class="dev-group">
+      <button class="dev-btn" data-screen="saver" type="button">1. Заставка (Баннеры + Иней)</button>
+      <button class="dev-btn" data-screen="catalog" type="button">2. Каталог (Видеополоска вверху)</button>
+      <button class="dev-btn active" data-screen="card" type="button">3. Карточка товара (Фото + Блюр)</button>
+    </div>
+
+    <div class="dev-group">
+      <button class="dev-btn xray-btn" id="btn-xray-toggle" type="button">🔍 Рентген слоёв (для разрабов)</button>
+    </div>
+
+    <div class="dev-group" id="dev-card-controls">
+      <button class="dev-btn active" data-photomode="png" type="button">PNG (альфа-канал)</button>
+      <button class="dev-btn" data-photomode="jpg" type="button">JPG (с фоном)</button>
+      <label class="dev-upload-lbl">
+        <span>📷 Загрузить своё фото</span>
+        <input type="file" id="input-dish-photo" accept="image/*" />
+      </label>
+      <div class="dev-slider-wrap">
+        <span>Блюр:</span>
+        <input type="range" id="slider-blur" min="0" max="40" value="24" />
+        <span class="dev-val" id="val-blur">24px</span>
+      </div>
+      <div class="dev-slider-wrap">
+        <span>Плотность:</span>
+        <input type="range" id="slider-opacity" min="55" max="96" value="80" />
+        <span class="dev-val" id="val-opacity">0.80</span>
+      </div>
+    </div>
+
+    <div class="dev-group" id="dev-saver-controls" style="display:none;">
+      <button class="dev-btn active" data-season="frost" type="button">❄️ Иней (Зима)</button>
+      <button class="dev-btn" data-season="holiday" type="button">✨ Праздник</button>
+      <button class="dev-btn" data-season="off" type="button">Выкл</button>
+    </div>
+
+    <div class="dev-group" id="dev-catalog-controls" style="display:none;">
+      <label class="dev-upload-lbl">
+        <span>▶ Загрузить .mp4 в полоску</span>
+        <input type="file" id="input-strip-mp4" accept="video/mp4,video/webm" />
+      </label>
+    </div>
+  </div>
+
+  <!-- ОСНОВНАЯ СЦЕНА 1080 × 1920 PX -->
+  <div id="stage-wrapper">
+    <div id="kiosk-stage">
+
+      <!-- =============================================================
+           ЭКРАН 1: ИНТЕРАКТИВНАЯ ЗАСТАВКА (БАННЕРЫ + 3D-КНОПКА + ИНЕЙ)
+           ============================================================= -->
+      <section id="screen-saver" class="kiosk-screen">
+        <div class="saver-progress-bar" id="saver-progress-bar">
+          <div class="saver-prog-seg" data-sidx="0"><div class="saver-prog-fill" id="sp-0"></div></div>
+          <div class="saver-prog-seg" data-sidx="1"><div class="saver-prog-fill" id="sp-1"></div></div>
+          <div class="saver-prog-seg" data-sidx="2"><div class="saver-prog-fill" id="sp-2"></div></div>
+        </div>
+
+        <div class="saver-brand-top">
+          <svg width="46" height="54" viewBox="0 0 44 52" fill="none">
+            <path d="M22 2C11.5 2 3 10.4 3 20.8C3 34.4 22 50 22 50C22 50 41 34.4 41 20.8C41 10.4 32.5 2 22 2Z" fill="#EB7A67"/>
+            <circle cx="22" cy="20" r="8.5" fill="#FFFFFF"/>
+          </svg>
+          <div>
+            <div class="saver-brand-title">это база</div>
+            <div class="saver-brand-sub">здесь еда</div>
+          </div>
+        </div>
+
+        <div class="saver-slides-viewport" id="saver-viewport">
+          <div class="saver-slides-track" id="saver-track">
+            <!-- Слайд 1 -->
+            <div class="saver-slide s1">
+              <div>
+                <div class="saver-kicker">🔥 Сочная новинка</div>
+                <h1 class="saver-h1">СВИНИНА<br/>В ИГРЕ</h1>
+                <p class="saver-desc">Шаурма и бургер со свининой на углях, хрустящими овощами и дымным соусом барбекю.</p>
+              </div>
+              <div class="saver-visual-hero" id="saver-svg-0"></div>
+              <div class="saver-price-badge">
+                <span class="saver-price-main">от 299 ₽</span>
+                <span class="saver-price-sub">Уже в меню</span>
+              </div>
+            </div>
+
+            <!-- Слайд 2 -->
+            <div class="saver-slide s2">
+              <div>
+                <div class="saver-kicker">⭐ Хит продаж</div>
+                <h1 class="saver-h1">ГРИБНАЯ<br/>ШАУРМА XXL</h1>
+                <p class="saver-desc">Сливочно-грибной соус, обжаренные шампиньоны, нежная курочка гриль и тягучая моцарелла.</p>
+              </div>
+              <div class="saver-visual-hero" id="saver-svg-1"></div>
+              <div class="saver-price-badge">
+                <span class="saver-price-main">399 ₽</span>
+                <span class="saver-price-sub">520 г сочности</span>
+              </div>
+            </div>
+
+            <!-- Слайд 3 -->
+            <div class="saver-slide s3">
+              <div>
+                <div class="saver-kicker">💸 Выгода 140 ₽</div>
+                <h1 class="saver-h1">КОМБО<br/>ЭТО БАЗА</h1>
+                <p class="saver-desc">Любимая шаурма + хрустящий картофель фри + освежающий напиток в одном выгодном наборе.</p>
+              </div>
+              <div class="saver-visual-hero" id="saver-svg-2"></div>
+              <div class="saver-price-badge">
+                <span class="saver-price-main">499 ₽</span>
+                <span class="saver-price-sub">вместо 639 ₽</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="saver-nav-zone left" id="saver-prev"><div class="saver-chevron">‹</div></div>
+        <div class="saver-nav-zone right" id="saver-next"><div class="saver-chevron">›</div></div>
+
+        <div class="saver-cta-wrap">
+          <button class="btn-floating-3d" id="btn-start-order" type="button">
+            <span>Сделать заказ</span>
+            <span>→</span>
+          </button>
+          <div class="saver-swipe-hint">← Листайте баннеры влево и вправо →</div>
+        </div>
+
+        <!-- Сезонный эффект инея / праздника поверх краёв экрана -->
+        <canvas id="frost-canvas" width="1080" height="1920"></canvas>
+      </section>
+
+      <!-- =============================================================
+           ЭКРАН 2: ГЛАВНАЯ КАТАЛОГА (ВИДЕОПОЛОСКА СТРОГО В САМОМ ВЕРХУ)
+           ============================================================= -->
+      <section id="screen-catalog" class="kiosk-screen">
+        <!-- Видеополоска y=0, 1080 × 168 px -->
+        <div class="top-video-strip" id="top-video-strip">
+          <canvas id="catalog-video-canvas" width="1080" height="168"></canvas>
+          <video id="catalog-mp4-video" muted autoplay loop playsinline></video>
+          <div class="vstrip-dots" id="vstrip-dots">
+            <button class="vstrip-dot active" data-vidx="0" type="button">1</button>
+            <button class="vstrip-dot" data-vidx="1" type="button">2</button>
+            <button class="vstrip-dot" data-vidx="2" type="button">3</button>
+          </div>
+          <div class="vstrip-progress">
+            <div class="vstrip-seg"><div class="vstrip-fill" id="vf-0"></div></div>
+            <div class="vstrip-seg"><div class="vstrip-fill" id="vf-1"></div></div>
+            <div class="vstrip-seg"><div class="vstrip-fill" id="vf-2"></div></div>
+          </div>
+        </div>
+
+        <!-- Компактная шапка каталога -->
+        <header class="cat-header">
+          <div class="cat-header-row">
+            <div class="cat-brand">
+              <svg width="36" height="44" viewBox="0 0 44 52" fill="none">
+                <path d="M22 2C11.5 2 3 10.4 3 20.8C3 34.4 22 50 22 50C22 50 41 34.4 41 20.8C41 10.4 32.5 2 22 2Z" fill="#EB7A67"/>
+                <circle cx="22" cy="20" r="8.5" fill="#FFFFFF"/>
+              </svg>
+              <div>
+                <div class="cat-brand-name">это база</div>
+                <div class="cat-brand-sub">здесь еда</div>
+              </div>
+            </div>
+            <div class="cat-search">
+              <span style="font-size:20px;">🔍</span>
+              <input type="text" id="cat-search-input" placeholder="Найти шаурму, бургер, комбо..." />
+            </div>
+            <button class="btn-loyalty-pill" type="button">★ Вход / Бонусы</button>
+          </div>
+          <div class="cat-filters no-scrollbar" id="cat-filters">
+            <button class="cat-filter-chip active" data-flt="all" type="button">Все</button>
+            <button class="cat-filter-chip" data-flt="hit" type="button">🔥 Хит</button>
+            <button class="cat-filter-chip" data-flt="new" type="button">✨ Новинки</button>
+            <button class="cat-filter-chip" data-flt="profit" type="button">💸 Выгодно</button>
+            <button class="cat-filter-chip" data-flt="nopork" type="button">🍗 Без свинины</button>
+          </div>
+        </header>
+
+        <div class="cat-main-body">
+          <aside class="cat-sidebar no-scrollbar" id="cat-sidebar"></aside>
+          <main class="cat-grid-wrap no-scrollbar">
+            <h2 class="cat-grid-title">Шаурма и хиты</h2>
+            <div class="cat-grid" id="cat-grid"></div>
+          </main>
+        </div>
+
+        <div class="cat-bottom-cart">
+          <div style="font-size:26px;font-weight:800;" id="cat-cart-count">🛍 В корзине: 1 товар</div>
+          <div style="font-size:32px;font-weight:900;" id="cat-cart-total">349 ₽ →</div>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           ЭКРАН 3: ЖЁСТКИЙ ДЕТАЛЬНЫЙ МАКЕТ КАРТОЧКИ ТОВАРА (3 СЛОЯ + БЛЮР)
+           ============================================================= -->
+      <section id="screen-card" class="kiosk-screen is-active">
+        <!-- СЛОЙ 1: Фиксированная сцена фото (z-index: 1, top 860px) -->
+        <div class="card-hero-stage" id="card-hero-stage">
+          <div class="hero-jpg-table-decor"></div>
+          <div class="hero-parallax-wrap" id="hero-parallax-wrap">
+            <div class="hero-dish-scaler" id="hero-dish-scaler"></div>
+            <div class="hero-contact-shadow" id="hero-contact-shadow"></div>
+          </div>
+          <div class="hero-jpg-scrim"></div>
+        </div>
+
+        <!-- Плавающие элементы поверх фото -->
+        <div class="card-top-floating">
+          <button class="btn-card-back" id="btn-card-back" type="button">‹</button>
+          <div class="card-hero-badge" id="card-hero-badge">🔥 ХИТ · 410 г</div>
+        </div>
+
+        <!-- СЛОЙ 2: Прокручиваемая матовая стеклянная панель (z-index: 2) -->
+        <div id="card-scroll-container" class="no-scrollbar">
+          <div class="frosted-sheet" id="frosted-sheet">
+            <div class="sheet-handle"></div>
+
+            <div>
+              <div class="sheet-title-row">
+                <h1 class="sheet-title">Грибная Шаурма</h1>
+                <span class="sheet-kcal" id="sheet-kcal">410 г · 688 ккал</span>
+              </div>
+              <p class="sheet-desc">Сочная курочка гриль, обжаренные шампиньоны в сливочно-грибном соусе, тягучая моцарелла, свежие томаты и хрустящая пекинская капуста в румяном лаваше.</p>
+            </div>
+
+            <!-- Переключатель размеров (масштабирует фото) -->
+            <div class="size-segmented" id="size-segmented">
+              <button class="size-seg-btn" data-sz="L" type="button">
+                <span class="size-seg-lbl">L · 320 г</span>
+                <span class="size-seg-sub">299 ₽</span>
+              </button>
+              <button class="size-seg-btn active" data-sz="XL" type="button">
+                <span class="size-seg-lbl">XL · 410 г</span>
+                <span class="size-seg-sub">349 ₽</span>
+              </button>
+              <button class="size-seg-btn" data-sz="XXL" type="button">
+                <span class="size-seg-lbl">XXL · 520 г</span>
+                <span class="size-seg-sub">429 ₽</span>
+              </button>
+            </div>
+
+            <!-- В составе (можно убрать) -->
+            <div>
+              <div class="sheet-sec-label">
+                <span>В составе</span>
+                <span class="sheet-sec-hint">Нажмите ×, чтобы убрать</span>
+              </div>
+              <div class="ing-chips-wrap" id="ing-chips-wrap"></div>
+            </div>
+
+            <!-- Гибридная панель выбранных модификаторов (5+ добавок) -->
+            <div class="hybrid-mods-box" id="hybrid-mods-box">
+              <div class="hybrid-row">
+                <div class="hybrid-chips-scroll no-scrollbar" id="hybrid-chips-scroll"></div>
+                <button class="btn-hybrid-all" id="btn-hybrid-all" type="button">Все (5) · +245 ₽ ⌄</button>
+              </div>
+              <div class="hybrid-drawer" id="hybrid-drawer">
+                <div class="hybrid-drawer-list" id="hybrid-drawer-list"></div>
+                <button class="btn-clear-mods" id="btn-clear-mods" type="button">Очистить все добавки</button>
+              </div>
+            </div>
+
+            <!-- Группы модификаторов (достаточно высоты, чтобы скроллить ПОВЕРХ фото) -->
+            <div id="mod-groups-container" style="display:flex;flex-direction:column;gap:28px;"></div>
+          </div>
+        </div>
+
+        <!-- СЛОЙ 3: Фиксированный нижний док (z-index: 3, height: 148px) -->
+        <footer class="card-bottom-dock">
+          <div class="dock-stepper">
+            <button class="dock-step-btn" id="dock-minus" type="button">−</button>
+            <span class="dock-step-val" id="dock-qty">1</span>
+            <button class="dock-step-btn" id="dock-plus" type="button">+</button>
+          </div>
+          <button class="btn-dock-add" id="btn-dock-add" type="button">В корзину · 594 ₽</button>
+        </footer>
+      </section>
+
+      <!-- ТОСТ ПОДТВЕРЖДЕНИЯ -->
+      <div id="kiosk-toast">Добавлено в корзину</div>
+
+      <!-- =============================================================
+           ОВЕРЛЕЙ «🔍 РЕНТГЕН СЛОЁВ» (ТЕХНИЧЕСКИЕ АННОТАЦИИ ДЛЯ РАЗРАБОВ)
+           ============================================================= -->
+      <div id="xray-overlay">
+        <!-- Рентген для Экрана 3 (Карточка) -->
+        <div class="xray-layer-set is-active" data-xray="card">
+          <div class="xray-zone" style="top:0;left:0;width:1080px;height:660px;"></div>
+          <div class="xray-callout" style="top:130px;left:40px;">
+            <strong>СЛОЙ 1: Hero Photo Stage (z-index: 1)</strong>
+            <code>position: absolute/sticky; height: 860px;</code><br/>
+            Размер меняет <code>transform: scale(0.82 | 1.0 | 1.16)</code>.<br/>
+            При скролле: параллакс <code>0.3×</code> + мягкий <code>blur/dim</code>.
+          </div>
+
+          <div class="xray-zone amber" style="top:660px;left:0;width:1080px;height:200px;"></div>
+          <div class="xray-callout" style="top:675px;right:40px;border-color:#F59E0B;">
+            <strong style="color:#F59E0B;">ЗОНА ПЕРЕКРЫТИЯ: 200px (Матовое стекло)</strong>
+            <code>background: rgba(255,255,255, <span id="xr-op">0.80</span>)</code><br/>
+            <code>backdrop-filter: blur(<span id="xr-bl">24px</span>) saturate(160%)</code><br/>
+            <code>border-radius: 44px 44px 0 0</code>
+          </div>
+
+          <div class="xray-zone green" style="top:860px;left:0;width:1080px;height:912px;"></div>
+          <div class="xray-callout" style="top:1050px;left:40px;border-color:#10B981;">
+            <strong style="color:#10B981;">СЛОЙ 2: Scroll Container (z-index: 2)</strong>
+            Скроллится <code>ПОВЕРХ</code> СЛОЯ 1 (фото остаётся под стеклом).<br/>
+            Карточки допов: <code>rgba(255,255,255,0.72)</code>.
+          </div>
+
+          <div class="xray-zone coral" style="bottom:0;left:0;width:1080px;height:148px;"></div>
+          <div class="xray-callout" style="bottom:164px;right:40px;border-color:#F43F5E;">
+            <strong style="color:#F43F5E;">СЛОЙ 3: Fixed Bottom Dock (z-index: 3)</strong>
+            <code>height: 148px; backdrop-filter: blur(20px);</code><br/>
+            Всегда закреплён поверх скролла.
+          </div>
+        </div>
+
+        <!-- Рентген для Экрана 1 (Заставка) -->
+        <div class="xray-layer-set" data-xray="saver">
+          <div class="xray-zone" style="top:0;left:0;width:1080px;height:1920px;"></div>
+          <div class="xray-callout" style="top:170px;right:40px;">
+            <strong>Сезонный оверлей (Иней / Праздник)</strong>
+            <code>&lt;canvas&gt; z-index: 50; pointer-events: none;</code><br/>
+            При любом касании: <code>opacity: 0</code>, возврат через 4 сек.
+          </div>
+          <div class="xray-zone coral" style="bottom:110px;left:230px;width:620px;height:124px;border-radius:999px;"></div>
+          <div class="xray-callout" style="bottom:255px;left:230px;border-color:#F43F5E;">
+            <strong style="color:#F43F5E;">Плавающая 3D-кнопка (z-index: 30)</strong>
+            <code>bottom: 110px;</code> (не прижата к краю!),<br/>
+            анимация левитации + многослойная тень.
+          </div>
+        </div>
+
+        <!-- Рентген для Экрана 2 (Каталог) -->
+        <div class="xray-layer-set" data-xray="catalog">
+          <div class="xray-zone coral" style="top:0;left:0;width:1080px;height:168px;"></div>
+          <div class="xray-callout" style="top:184px;left:40px;border-color:#F43F5E;">
+            <strong style="color:#F43F5E;">Видеополоска строго вверху (y = 0)</strong>
+            <code>1080 × 168 px; background: #141416;</code><br/>
+            60 FPS Canvas / <code>&lt;video autoplay loop muted&gt;</code>.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        /* =====================================================================
+           1. МАСШТАБИРОВАНИЕ ХОЛСТА 1080 × 1920 PX
+           ===================================================================== */
+        const stage = document.getElementById('kiosk-stage');
+        const wrapper = document.getElementById('stage-wrapper');
+        function fitStage() {
+          const s = Math.min((wrapper.clientWidth - 16) / 1080, (wrapper.clientHeight - 16) / 1920);
+          stage.style.transform = 'scale(' + s + ')';
+        }
+        window.addEventListener('resize', fitStage);
+        fitStage();
+
+        /* =====================================================================
+           2. СТУДИЙНЫЕ SVG-ИЛЛЮСТРАЦИИ БЛЮД
+           ===================================================================== */
+        function getShawarmaHeroSVG() {
+          return '<svg viewBox="0 0 640 420" fill="none">' +
+            '<g transform="rotate(-11 320 200)">' +
+            '<rect x="76" y="74" width="430" height="148" rx="74" fill="#F2CF99" stroke="#D9A057" stroke-width="5"/>' +
+            '<path d="M150 80L122 216M216 80L188 216M282 80L254 216M348 80L320 216M414 80L386 216" stroke="#9E5722" stroke-width="11" stroke-linecap="round" opacity="0.42"/>' +
+            '<ellipse cx="486" cy="148" rx="44" ry="68" fill="#FFF8EC" stroke="#D9A057" stroke-width="5"/>' +
+            '<circle cx="478" cy="122" r="20" fill="#4BAE4F"/>' +
+            '<circle cx="496" cy="154" r="22" fill="#9E562A"/>' +
+            '<circle cx="474" cy="176" r="18" fill="#E53935"/>' +
+            '<ellipse cx="494" cy="128" rx="14" ry="10" fill="#C7A687"/>' +
+            '</g>' +
+            '<g transform="rotate(6 320 250)">' +
+            '<rect x="64" y="182" width="468" height="162" rx="80" fill="#F5D6A4" stroke="#DDA65C" stroke-width="6"/>' +
+            '<path d="M142 188L114 338M212 188L184 338M282 188L254 338M352 188L324 338M422 188L394 338" stroke="#9B5620" stroke-width="12" stroke-linecap="round" opacity="0.46"/>' +
+            '<ellipse cx="512" cy="263" rx="50" ry="76" fill="#FFF7E8" stroke="#DDA65C" stroke-width="6"/>' +
+            '<circle cx="510" cy="258" r="26" fill="#9E562A"/>' +
+            '<circle cx="492" cy="284" r="20" fill="#E53935"/>' +
+            '<circle cx="504" cy="226" r="18" fill="#52B75E"/>' +
+            '<ellipse cx="526" cy="242" rx="16" ry="11" fill="#D5B594"/>' +
+            '<circle cx="520" cy="286" r="14" fill="#FFD15C"/>' +
+            '</g></svg>';
+        }
+
+        function getMiniDishSVG(type) {
+          if (type === 'burger') {
+            return '<svg viewBox="0 0 220 180" fill="none">' +
+              '<rect x="44" y="120" width="132" height="26" rx="13" fill="#E8A252"/>' +
+              '<rect x="40" y="98" width="140" height="24" rx="12" fill="#7D3E21"/>' +
+              '<path d="M44 98H176L154 112L110 100L66 112L44 98Z" fill="#FFC83D"/>' +
+              '<path d="M42 92C58 84 78 98 100 90C122 82 144 98 178 90" stroke="#4BAE4F" stroke-width="9" stroke-linecap="round"/>' +
+              '<path d="M46 84C46 46 72 30 110 30C148 30 174 46 174 84H46Z" fill="#EB9F4B"/></svg>';
+          }
+          if (type === 'combo') {
+            return '<svg viewBox="0 0 260 180" fill="none">' +
+              '<rect x="26" y="26" width="208" height="132" rx="22" fill="#E9ECEF" stroke="#CFD4DC" stroke-width="4"/>' +
+              '<rect x="42" y="42" width="106" height="48" rx="22" fill="#F2CF99"/>' +
+              '<rect x="160" y="42" width="56" height="96" rx="14" fill="#EB7A67"/>' +
+              '<rect x="42" y="102" width="106" height="36" rx="12" fill="#FFD15C"/></svg>';
+          }
+          return getShawarmaHeroSVG();
+        }
+
+        /* =====================================================================
+           3. ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ И DEV-ПАНЕЛЬ
+           ===================================================================== */
+        let activeScreen = 'card';
+        const screens = {
+          saver: document.getElementById('screen-saver'),
+          catalog: document.getElementById('screen-catalog'),
+          card: document.getElementById('screen-card')
+        };
+
+        function switchScreen(name) {
+          activeScreen = name;
+          Object.keys(screens).forEach(function (k) {
+            screens[k].classList.toggle('is-active', k === name);
+          });
+          document.querySelectorAll('#dev-bar [data-screen]').forEach(function (b) {
+            b.classList.toggle('active', b.dataset.screen === name);
+          });
+          document.querySelectorAll('#xray-overlay .xray-layer-set').forEach(function (x) {
+            x.classList.toggle('is-active', x.dataset.xray === name);
+          });
+          document.getElementById('dev-card-controls').style.display = name === 'card' ? 'inline-flex' : 'none';
+          document.getElementById('dev-saver-controls').style.display = name === 'saver' ? 'inline-flex' : 'none';
+          document.getElementById('dev-catalog-controls').style.display = name === 'catalog' ? 'inline-flex' : 'none';
+        }
+
+        document.querySelectorAll('#dev-bar [data-screen]').forEach(function (btn) {
+          btn.addEventListener('click', function () { switchScreen(btn.dataset.screen); });
+        });
+
+        document.getElementById('btn-xray-toggle').addEventListener('click', function () {
+          this.classList.toggle('active');
+          stage.classList.toggle('is-xray');
+        });
+
+        /* Ползунки блюра и плотности стекла */
+        const sliderBlur = document.getElementById('slider-blur');
+        const sliderOpacity = document.getElementById('slider-opacity');
+        sliderBlur.addEventListener('input', function () {
+          const v = sliderBlur.value + 'px';
+          document.documentElement.style.setProperty('--sheet-blur', v);
+          document.getElementById('val-blur').textContent = v;
+          document.getElementById('xr-bl').textContent = v;
+        });
+        sliderOpacity.addEventListener('input', function () {
+          const v = (parseInt(sliderOpacity.value, 10) / 100).toFixed(2);
+          document.documentElement.style.setProperty('--sheet-opacity', v);
+          document.getElementById('val-opacity').textContent = v;
+          document.getElementById('xr-op').textContent = v;
+        });
+
+        /* =====================================================================
+           4. ЭКРАН 1: ЗАСТАВКА (СВАЙП + АВТОТАЙМЕР + ИНЕЙ/ПРАЗДНИК)
+           ===================================================================== */
+        document.getElementById('saver-svg-0').innerHTML = getShawarmaHeroSVG();
+        document.getElementById('saver-svg-1').innerHTML = getShawarmaHeroSVG();
+        document.getElementById('saver-svg-2').innerHTML = getMiniDishSVG('combo');
+
+        let saverIdx = 0;
+        let saverStart = performance.now();
+        const SAVER_DUR = 6000;
+        const saverTrack = document.getElementById('saver-track');
+
+        function goSaverSlide(idx) {
+          saverIdx = (idx + 3) % 3;
+          saverStart = performance.now();
+          saverTrack.style.transform = 'translateX(' + (-saverIdx * 1080) + 'px)';
+        }
+
+        document.getElementById('saver-prev').addEventListener('click', function () { meltFrost(); goSaverSlide(saverIdx - 1); });
+        document.getElementById('saver-next').addEventListener('click', function () { meltFrost(); goSaverSlide(saverIdx + 1); });
+        document.querySelectorAll('#saver-progress-bar .saver-prog-seg').forEach(function (seg) {
+          seg.addEventListener('click', function () { meltFrost(); goSaverSlide(parseInt(seg.dataset.sidx, 10)); });
+        });
+        document.getElementById('btn-start-order').addEventListener('click', function () { switchScreen('catalog'); });
+
+        /* Свайп мышью и тачем на заставке */
+        let dragStartX = null;
+        const saverViewport = document.getElementById('saver-viewport');
+        function onDragStart(x) { dragStartX = x; meltFrost(); }
+        function onDragEnd(x) {
+          if (dragStartX === null) return;
+          const dx = x - dragStartX;
+          if (dx < -60) goSaverSlide(saverIdx + 1);
+          else if (dx > 60) goSaverSlide(saverIdx - 1);
+          dragStartX = null;
+        }
+        saverViewport.addEventListener('mousedown', function (e) { onDragStart(e.clientX); });
+        window.addEventListener('mouseup', function (e) { onDragEnd(e.clientX); });
+        saverViewport.addEventListener('touchstart', function (e) { if (e.touches[0]) onDragStart(e.touches[0].clientX); }, { passive: true });
+        saverViewport.addEventListener('touchend', function (e) { if (e.changedTouches[0]) onDragEnd(e.changedTouches[0].clientX); });
+
+        /* Сезонный Canvas (Иней по краям / Праздник) */
+        let seasonMode = 'frost';
+        let frostMeltTimer = null;
+        const frostCanvas = document.getElementById('frost-canvas');
+        const fCtx = frostCanvas.getContext('2d');
+
+        function meltFrost() {
+          frostCanvas.classList.add('is-melted');
+          clearTimeout(frostMeltTimer);
+          frostMeltTimer = setTimeout(function () {
+            if (seasonMode !== 'off') frostCanvas.classList.remove('is-melted');
+          }, 4000);
+        }
+
+        document.querySelectorAll('#dev-saver-controls [data-season]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            seasonMode = btn.dataset.season;
+            document.querySelectorAll('#dev-saver-controls [data-season]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+            frostCanvas.classList.toggle('is-melted', seasonMode === 'off');
+          });
+        });
+
+        /* =====================================================================
+           5. ЭКРАН 2: КАТАЛОГ + ВЕРХНЯЯ ВИДЕОПОЛОСКА (1080 × 168 PX)
+           ===================================================================== */
+        const CAT_ITEMS = [
+          { id: 'sh-mush', name: 'Грибная Шаурма XXL', price: 399, sub: '520 г · Сливочно-грибной', badge: 'ХИТ', bCls: '', hero: true, type: 'shawarma', tags: ['hit', 'nopork'] },
+          { id: 'sh-cls', name: 'Шаурма Классическая', price: 249, sub: '340 г · Курочка гриль', badge: '', bCls: '', type: 'shawarma', tags: ['nopork'] },
+          { id: 'sh-pork', name: 'Шаурма Свинина в игре', price: 299, sub: '410 г · На углях', badge: 'НОВИНКА', bCls: 'dark', type: 'shawarma', tags: ['new', 'hit'] },
+          { id: 'bg-mush', name: 'Бургер Грибной', price: 349, sub: '310 г · Говядина', badge: 'ХИТ', bCls: '', type: 'burger', tags: ['hit', 'nopork'] },
+          { id: 'cb-base', name: 'Комбо Это База', price: 499, sub: 'Выгода 140 ₽', badge: 'ВЫГОДНО', bCls: 'green', type: 'combo', tags: ['profit', 'nopork'] }
+        ];
+
+        const SIDEBAR_CATS = ['Шаурма', 'Бургеры', 'Комбо', 'Закуски', 'Напитки', 'Соусы'];
+        document.getElementById('cat-sidebar').innerHTML = SIDEBAR_CATS.map(function (c, i) {
+          return '<button class="cat-side-btn' + (i === 0 ? ' active' : '') + '" type="button">' +
+            getMiniDishSVG(i === 1 ? 'burger' : (i === 2 ? 'combo' : 'shawarma')) +
+            '<span class="cat-side-lbl">' + c + '</span></button>';
+        }).join('');
+
+        let catFilter = 'all';
+        let catQuery = '';
+        function renderCatalogGrid() {
+          const grid = document.getElementById('cat-grid');
+          const list = CAT_ITEMS.filter(function (it) {
+            const mQ = !catQuery || it.name.toLowerCase().indexOf(catQuery) !== -1;
+            const mF = catFilter === 'all' || it.tags.indexOf(catFilter) !== -1;
+            return mQ && mF;
+          });
+          grid.innerHTML = list.map(function (it) {
+            return '<article class="dish-card' + (it.hero && catFilter === 'all' && !catQuery ? ' is-hero-2x2' : '') + '" data-open-card="1">' +
+              '<div class="dish-card-vis">' +
+              (it.badge ? '<span class="dish-badge ' + it.bCls + '">' + it.badge + '</span>' : '') +
+              getMiniDishSVG(it.type) +
+              '</div>' +
+              '<div class="dish-info">' +
+              '<div class="dish-name">' + it.name + '</div>' +
+              '<div class="dish-sub">' + it.sub + '</div>' +
+              '<div class="dish-price">' + it.price + ' ₽</div>' +
+              '</div></article>';
+          }).join('');
+        }
+        renderCatalogGrid();
+
+        document.getElementById('cat-grid').addEventListener('click', function (e) {
+          if (e.target.closest('[data-open-card]')) switchScreen('card');
+        });
+        document.getElementById('cat-filters').addEventListener('click', function (e) {
+          const b = e.target.closest('.cat-filter-chip');
+          if (!b) return;
+          catFilter = b.dataset.flt;
+          document.querySelectorAll('#cat-filters .cat-filter-chip').forEach(function (x) { x.classList.toggle('active', x === b); });
+          renderCatalogGrid();
+        });
+        document.getElementById('cat-search-input').addEventListener('input', function () {
+          catQuery = this.value.trim().toLowerCase();
+          renderCatalogGrid();
+        });
+
+        /* Верхняя видеополоска 60 FPS + загрузка .mp4 */
+        const vCanvas = document.getElementById('catalog-video-canvas');
+        const vCtx = vCanvas.getContext('2d');
+        const mp4Video = document.getElementById('catalog-mp4-video');
+        let hasMp4 = false;
+        let vIdx = 0;
+        let vStart = performance.now();
+        const V_SCENES = [
+          { title: 'СВИНИНА В ИГРЕ', sub: 'Новая сочная шаурма на углях · от 299 ₽', glow: '#EB7A67' },
+          { title: 'КОМБО ЭТО БАЗА', sub: 'Шаурма + Фри + Напиток за 499 ₽ (выгода 140 ₽)', glow: '#1D9A52' },
+          { title: 'ГРИБНАЯ ШАУРМА XXL', sub: 'Сливочно-грибной соус и шампиньоны · 399 ₽', glow: '#F59E0B' }
+        ];
+        const sparks = [];
+        for (let i = 0; i < 24; i++) sparks.push({ x: Math.random() * 1080, y: Math.random() * 168, r: 1.5 + Math.random() * 2.8, vy: 0.4 + Math.random() * 0.8 });
+
+        document.getElementById('top-video-strip').addEventListener('click', function (e) {
+          const d = e.target.closest('.vstrip-dot');
+          if (d) {
+            vIdx = parseInt(d.dataset.vidx, 10);
+            vStart = performance.now();
+            document.querySelectorAll('.vstrip-dot').forEach(function (b) { b.classList.toggle('active', parseInt(b.dataset.vidx, 10) === vIdx); });
+            return;
+          }
+          switchScreen('card');
+        });
+
+        document.getElementById('input-strip-mp4').addEventListener('change', function (e) {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          mp4Video.src = URL.createObjectURL(f);
+          mp4Video.classList.add('is-active');
+          mp4Video.play().catch(function () {});
+          hasMp4 = true;
+        });
+
+        /* =====================================================================
+           6. ЭКРАН 3: КАРТОЧКА ТОВАРА (3 СЛОЯ + РАЗМЕРЫ + ПАРАЛЛАКС + МОДИФИКАТОРЫ)
+           ===================================================================== */
+        const SIZES = {
+          L: { label: 'L', weight: 320, price: 299, kcal: 538, scale: 0.82 },
+          XL: { label: 'XL', weight: 410, price: 349, kcal: 688, scale: 1.00 },
+          XXL: { label: 'XXL', weight: 520, price: 429, kcal: 874, scale: 1.16 }
+        };
+        const BASE_INGS = ['Шампиньоны', 'Сливочный соус', 'Сыр Моцарелла', 'Томаты', 'Пекинская капуста', 'Огурцы маринованные'];
+        const MOD_GROUPS = [
+          {
+            title: 'Соусы',
+            items: [
+              { id: 'm-garlic', name: 'Чесночный соус', price: 45, icon: '🧄' },
+              { id: 'm-cheese', name: 'Сырный соус', price: 49, icon: '🧀' },
+              { id: 'm-bbq', name: 'Соус Барбекю', price: 49, icon: '🔥' }
+            ]
+          },
+          {
+            title: 'Сыр и мясо',
+            items: [
+              { id: 'm-cheddar', name: 'Сыр Чеддер', price: 59, icon: '🧀' },
+              { id: 'm-bacon', name: 'Бекон хрустящий', price: 69, icon: '🥓' },
+              { id: 'm-chicken', name: 'Двойная курочка', price: 99, icon: '🍗' }
+            ]
+          },
+          {
+            title: 'Овощи и халапеньо',
+            items: [
+              { id: 'm-jal', name: 'Халапеньо', price: 39, icon: '🌶' },
+              { id: 'm-mush', name: 'Жареные грибы', price: 55, icon: '🍄' },
+              { id: 'm-onion', name: 'Красный лук', price: 29, icon: '🧅' }
+            ]
+          }
+        ];
+
+        let curSize = 'XL';
+        let curQty = 1;
+        let cartCount = 1;
+        let cartSum = 349;
+        let removedIngs = new Set();
+        let selectedMods = new Map([
+          ['m-garlic', 1],
+          ['m-cheddar', 1],
+          ['m-bacon', 1],
+          ['m-jal', 1],
+          ['m-mush', 1]
+        ]);
+        let isDrawerOpen = false;
+        let uploadedPhotoUrl = null;
+
+        const heroStage = document.getElementById('card-hero-stage');
+        const heroScaler = document.getElementById('hero-dish-scaler');
+        const heroShadow = document.getElementById('hero-contact-shadow');
+        const heroParallax = document.getElementById('hero-parallax-wrap');
+
+        function renderHeroVisual() {
+          if (uploadedPhotoUrl) {
+            heroScaler.innerHTML = '<img src="' + uploadedPhotoUrl + '" alt="Фото блюда" />';
+          } else {
+            heroScaler.innerHTML = getShawarmaHeroSVG();
+          }
+          const sz = SIZES[curSize];
+          heroScaler.style.transform = 'scale(' + sz.scale + ')';
+          heroShadow.style.transform = 'scale(' + sz.scale + ')';
+          document.getElementById('card-hero-badge').textContent = '🔥 ХИТ · ' + sz.weight + ' г';
+          document.getElementById('sheet-kcal').textContent = sz.weight + ' г · ' + sz.kcal + ' ккал';
+        }
+
+        /* Переключение PNG / JPG и загрузка своего фото */
+        document.querySelectorAll('#dev-card-controls [data-photomode]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const m = btn.dataset.photomode;
+            document.querySelectorAll('#dev-card-controls [data-photomode]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+            heroStage.classList.toggle('mode-jpg', m === 'jpg');
+          });
+        });
+
+        document.getElementById('input-dish-photo').addEventListener('change', function (e) {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          uploadedPhotoUrl = URL.createObjectURL(f);
+          renderHeroVisual();
+        });
+
+        /* Параллакс СЛОЯ 1 при скролле СЛОЯ 2 */
+        const cardScroll = document.getElementById('card-scroll-container');
+        cardScroll.addEventListener('scroll', function () {
+          const st = cardScroll.scrollTop;
+          const shift = Math.min(200, st * 0.3);
+          const blurAmt = Math.min(8, st / 90);
+          const bright = Math.max(0.76, 1 - st / 1400);
+          heroParallax.style.transform = 'translateY(' + (-shift) + 'px)';
+          heroParallax.style.filter = 'blur(' + blurAmt.toFixed(1) + 'px) brightness(' + bright.toFixed(2) + ')';
+        });
+
+        document.getElementById('btn-card-back').addEventListener('click', function () { switchScreen('catalog'); });
+
+        document.getElementById('size-segmented').addEventListener('click', function (e) {
+          const b = e.target.closest('.size-seg-btn');
+          if (!b) return;
+          curSize = b.dataset.sz;
+          document.querySelectorAll('#size-segmented .size-seg-btn').forEach(function (x) { x.classList.toggle('active', x === b); });
+          renderHeroVisual();
+          updateCardPrice();
+        });
+
+        function renderIngredients() {
+          document.getElementById('ing-chips-wrap').innerHTML = BASE_INGS.map(function (ing) {
+            const rem = removedIngs.has(ing);
+            return '<button class="ing-chip' + (rem ? ' is-removed' : '') + '" data-ing="' + ing + '" type="button">' +
+              '<span>' + (rem ? 'Без: ' + ing : ing) + '</span><span>' + (rem ? '↺' : '×') + '</span></button>';
+          }).join('');
+        }
+        document.getElementById('ing-chips-wrap').addEventListener('click', function (e) {
+          const ch = e.target.closest('.ing-chip');
+          if (!ch) return;
+          const ing = ch.dataset.ing;
+          if (removedIngs.has(ing)) removedIngs.delete(ing);
+          else removedIngs.add(ing);
+          renderIngredients();
+        });
+
+        function findModItem(id) {
+          for (let i = 0; i < MOD_GROUPS.length; i++) {
+            const it = MOD_GROUPS[i].items.find(function (x) { return x.id === id; });
+            if (it) return it;
+          }
+          return null;
+        }
+
+        function renderModifiers() {
+          // Гибридная панель выбранного
+          let count = 0, sum = 0;
+          const entries = Array.from(selectedMods.entries()).reverse();
+          let chipsHtml = '';
+          entries.forEach(function (pair) {
+            const item = findModItem(pair[0]), qty = pair[1];
+            if (!item || qty <= 0) return;
+            count += qty;
+            sum += item.price * qty;
+            chipsHtml += '<span class="sel-mod-chip">' + (qty > 1 ? '×' + qty + ' ' : '') + item.name + ' <button data-del-mod="' + item.id + '" type="button">×</button></span>';
+          });
+
+          const hybridBox = document.getElementById('hybrid-mods-box');
+          hybridBox.style.display = count > 0 ? 'flex' : 'none';
+          document.getElementById('hybrid-chips-scroll').innerHTML = chipsHtml;
+          document.getElementById('hybrid-drawer-list').innerHTML = chipsHtml;
+          const allBtn = document.getElementById('btn-hybrid-all');
+          allBtn.classList.toggle('is-open', isDrawerOpen);
+          allBtn.textContent = isDrawerOpen ? 'Свернуть ⌃' : ('Все (' + count + ') · +' + sum + ' ₽ ⌄');
+          document.getElementById('hybrid-drawer').classList.toggle('is-open', isDrawerOpen);
+
+          // Сетка групп
+          document.getElementById('mod-groups-container').innerHTML = MOD_GROUPS.map(function (g) {
+            const cards = g.items.map(function (it) {
+              const q = selectedMods.get(it.id) || 0;
+              const ctrl = q > 0
+                ? '<div class="mod-stepper"><button class="mod-step-btn" data-mstep="-1" data-mid="' + it.id + '" type="button">−</button><span class="mod-step-val">' + q + '</span><button class="mod-step-btn" data-mstep="1" data-mid="' + it.id + '" type="button">+</button></div>'
+                : '<div class="mod-card-price">+' + it.price + ' ₽</div>';
+              return '<div class="mod-card' + (q > 0 ? ' is-selected' : '') + '" data-mid="' + it.id + '">' +
+                '<div class="mod-card-icon">' + it.icon + '</div>' +
+                '<div class="mod-card-name">' + it.name + '</div>' + ctrl + '</div>';
+            }).join('');
+            return '<div class="mod-group-block"><div class="mod-group-title">' + g.title + '</div><div class="mod-cards-grid">' + cards + '</div></div>';
+          }).join('');
+
+          updateCardPrice();
+        }
+
+        function updateCardPrice() {
+          let modsSum = 0;
+          selectedMods.forEach(function (q, id) {
+            const it = findModItem(id);
+            if (it) modsSum += it.price * q;
+          });
+          const total = (SIZES[curSize].price + modsSum) * curQty;
+          document.getElementById('dock-qty').textContent = curQty;
+          document.getElementById('btn-dock-add').textContent = 'В корзину · ' + total + ' ₽';
+        }
+
+        document.getElementById('btn-hybrid-all').addEventListener('click', function () {
+          isDrawerOpen = !isDrawerOpen;
+          renderModifiers();
+        });
+        document.getElementById('btn-clear-mods').addEventListener('click', function () {
+          selectedMods.clear();
+          isDrawerOpen = false;
+          renderModifiers();
+        });
+        document.getElementById('hybrid-mods-box').addEventListener('click', function (e) {
+          const del = e.target.closest('[data-del-mod]');
+          if (del) { selectedMods.delete(del.dataset.delMod); renderModifiers(); }
+        });
+
+        document.getElementById('mod-groups-container').addEventListener('click', function (e) {
+          const step = e.target.closest('.mod-step-btn');
+          if (step) {
+            e.stopPropagation();
+            const id = step.dataset.mid, d = parseInt(step.dataset.mstep, 10);
+            const next = (selectedMods.get(id) || 0) + d;
+            selectedMods.delete(id);
+            if (next > 0) selectedMods.set(id, next);
+            renderModifiers();
+            return;
+          }
+          const card = e.target.closest('.mod-card');
+          if (card) {
+            const id = card.dataset.mid;
+            if (!selectedMods.get(id)) { selectedMods.set(id, 1); renderModifiers(); }
+          }
+        });
+
+        document.getElementById('dock-minus').addEventListener('click', function () { if (curQty > 1) { curQty--; updateCardPrice(); } });
+        document.getElementById('dock-plus').addEventListener('click', function () { if (curQty < 20) { curQty++; updateCardPrice(); } });
+
+        let toastT = null;
+        document.getElementById('btn-dock-add').addEventListener('click', function () {
+          let modsSum = 0;
+          selectedMods.forEach(function (q, id) { const it = findModItem(id); if (it) modsSum += it.price * q; });
+          const added = (SIZES[curSize].price + modsSum) * curQty;
+          cartCount += curQty;
+          cartSum += added;
+          document.getElementById('cat-cart-count').textContent = '🛍 В корзине: ' + cartCount + ' поз.';
+          document.getElementById('cat-cart-total').textContent = cartSum + ' ₽ →';
+          const toast = document.getElementById('kiosk-toast');
+          toast.textContent = '✓ Добавлено: Грибная Шаурма (' + curSize + ') · ' + added + ' ₽';
+          toast.classList.add('is-show');
+          clearTimeout(toastT);
+          toastT = setTimeout(function () { toast.classList.remove('is-show'); }, 2200);
+        });
+
+        /* =====================================================================
+           7. ЕДИНЫЙ 60 FPS ЦИКЛ (ЗАСТАВКА + ИНЕЙ + ВИДЕОПОЛОСКА КАТАЛОГА)
+           ===================================================================== */
+        function mainLoop(now) {
+          // 1) Прогресс-бары и автосмена слайдов заставки
+          if (activeScreen === 'saver') {
+            const el = now - saverStart;
+            if (el >= SAVER_DUR) goSaverSlide(saverIdx + 1);
+            const pct = Math.min(100, ((now - saverStart) / SAVER_DUR) * 100);
+            for (let i = 0; i < 3; i++) {
+              document.getElementById('sp-' + i).style.width = i < saverIdx ? '100%' : (i === saverIdx ? pct.toFixed(1) + '%' : '0%');
+            }
+
+            // 2) Сезонный иней / праздник по краям экрана
+            if (seasonMode !== 'off') {
+              fCtx.clearRect(0, 0, 1080, 1920);
+              const breath = 0.45 + 0.35 * Math.sin(now * 0.0016);
+              if (seasonMode === 'frost') {
+                const gL = fCtx.createLinearGradient(0, 0, 130, 0);
+                gL.addColorStop(0, 'rgba(210, 238, 255, ' + (0.48 * breath) + ')');
+                gL.addColorStop(1, 'rgba(210, 238, 255, 0)');
+                fCtx.fillStyle = gL; fCtx.fillRect(0, 0, 130, 1920);
+
+                const gR = fCtx.createLinearGradient(1080, 0, 950, 0);
+                gR.addColorStop(0, 'rgba(210, 238, 255, ' + (0.48 * breath) + ')');
+                gR.addColorStop(1, 'rgba(210, 238, 255, 0)');
+                fCtx.fillStyle = gR; fCtx.fillRect(950, 0, 130, 1920);
+
+                const gT = fCtx.createLinearGradient(0, 0, 0, 120);
+                gT.addColorStop(0, 'rgba(220, 244, 255, ' + (0.42 * breath) + ')');
+                gT.addColorStop(1, 'rgba(220, 244, 255, 0)');
+                fCtx.fillStyle = gT; fCtx.fillRect(0, 0, 1080, 120);
+
+                // Тонкая паутинка льда по углам и кромкам
+                fCtx.strokeStyle = 'rgba(235, 248, 255, ' + (0.55 * breath) + ')';
+                fCtx.lineWidth = 1.5;
+                for (let k = 0; k < 14; k++) {
+                  const y = k * 140 + 40;
+                  fCtx.beginPath(); fCtx.moveTo(0, y); fCtx.lineTo(26 + (k % 3) * 14, y + 18); fCtx.lineTo(14, y + 42); fCtx.stroke();
+                  fCtx.beginPath(); fCtx.moveTo(1080, y + 30); fCtx.lineTo(1054 - (k % 3) * 14, y + 48); fCtx.lineTo(1066, y + 72); fCtx.stroke();
+                }
+              } else {
+                // Праздничные золотые огоньки по краям
+                for (let k = 0; k < 22; k++) {
+                  const y = (k * 90 + (now * 0.03) % 90) % 1920;
+                  const x = k % 2 === 0 ? 22 + Math.sin(now * 0.002 + k) * 14 : 1058 - Math.sin(now * 0.002 + k) * 14;
+                  fCtx.beginPath();
+                  fCtx.arc(x, y, 5 + (k % 4) * 2, 0, Math.PI * 2);
+                  fCtx.fillStyle = 'rgba(255, 215, 110, ' + (0.6 * breath) + ')';
+                  fCtx.fill();
+                }
+              }
+            }
+          }
+
+          // 3) Верхняя видеополоска каталога
+          if (activeScreen === 'catalog') {
+            const vEl = now - vStart;
+            if (vEl >= 5000) {
+              vIdx = (vIdx + 1) % 3;
+              vStart = now;
+              document.querySelectorAll('.vstrip-dot').forEach(function (b) { b.classList.toggle('active', parseInt(b.dataset.vidx, 10) === vIdx); });
+            }
+            const vp = Math.min(100, ((now - vStart) / 5000) * 100);
+            for (let i = 0; i < 3; i++) {
+              document.getElementById('vf-' + i).style.width = i < vIdx ? '100%' : (i === vIdx ? vp.toFixed(1) + '%' : '0%');
+            }
+            if (!hasMp4) {
+              const sc = V_SCENES[vIdx];
+              vCtx.fillStyle = '#141416';
+              vCtx.fillRect(0, 0, 1080, 168);
+              const sx = ((now * 0.14) % 1400) - 200;
+              const gr = vCtx.createRadialGradient(sx, 84, 20, sx, 84, 340);
+              gr.addColorStop(0, sc.glow + '55');
+              gr.addColorStop(1, 'rgba(20,20,22,0)');
+              vCtx.fillStyle = gr; vCtx.fillRect(0, 0, 1080, 168);
+
+              for (let i = 0; i < sparks.length; i++) {
+                const p = sparks[i];
+                p.y -= p.vy;
+                if (p.y < -6) { p.y = 174; p.x = Math.random() * 1080; }
+                vCtx.beginPath(); vCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                vCtx.fillStyle = 'rgba(255, 190, 90, 0.55)';
+                vCtx.fill();
+              }
+
+              vCtx.fillStyle = '#FFFFFF';
+              vCtx.font = '900 38px Inter, sans-serif';
+              vCtx.fillText(sc.title, 44, 78);
+              vCtx.fillStyle = '#C7CAD6';
+              vCtx.font = '600 21px Inter, sans-serif';
+              vCtx.fillText(sc.sub, 44, 118);
+
+              vCtx.fillStyle = '#EB7A67';
+              vCtx.beginPath(); vCtx.roundRect(834, 52, 202, 64, 20); vCtx.fill();
+              vCtx.fillStyle = '#FFFFFF';
+              vCtx.font = '800 22px Inter, sans-serif';
+              vCtx.fillText('Открыть →', 876, 92);
+            }
+          }
+
+          requestAnimationFrame(mainLoop);
+        }
+
+        /* Инициализация */
+        renderHeroVisual();
+        renderIngredients();
+        renderModifiers();
+        requestAnimationFrame(mainLoop);
+      } catch (err) {
+        console.error('Blueprint error:', err);
+      }
+    });
+  </script>
+</body>
+</html>

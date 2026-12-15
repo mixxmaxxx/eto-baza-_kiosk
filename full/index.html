@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Киоск «это база — здесь еда» (Полная модульная версия)</title>
+  <link rel="stylesheet" href="css/base.css?v=11" />
+  <link rel="stylesheet" href="css/idle.css?v=11" />
+  <link rel="stylesheet" href="css/catalog.css?v=11" />
+  <link rel="stylesheet" href="css/card.css?v=11" />
+  <link rel="stylesheet" href="css/combo.css?v=11" />
+  <link rel="stylesheet" href="css/modals.css?v=11" />
+</head>
+<body>
+  <!-- Верхняя панель переключения экранов -->
+  <header class="dev-topbar">
+    <div class="dev-brand">
+      <span>ЭТО БАЗА · 1080×1920</span>
+      <span class="dev-badge">Полная сборка v11</span>
+    </div>
+    <nav class="dev-nav">
+      <button class="dev-btn" data-nav="idle">1. Заставка</button>
+      <button class="dev-btn" data-nav="catalog">2. Каталог</button>
+      <button class="dev-btn" data-nav="card">3. Карточка</button>
+      <button class="dev-btn" data-nav="combo">4. Комбо</button>
+      <button class="dev-btn" data-nav="cart">5. Корзина</button>
+      <button class="dev-btn" data-nav="queue">6. Оплата / QR</button>
+      <button class="dev-btn" id="btn-xray">🔍 Рентген</button>
+      <button class="dev-btn" id="btn-toggle-studio">🎛 Студия</button>
+      <a href="wiki.html" class="dev-btn wiki-link">📚 Вики ТЗ</a>
+      <a href="kiosk-card-blueprint.html" class="dev-btn wiki-link">✨ Эталон</a>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <!-- Экран киоска 1080x1920 -->
+    <div class="kiosk-stage" id="kiosk-stage">
+      <div class="kiosk-scaler" id="kiosk-scaler">
+        <div class="toast" id="kiosk-toast">Добавлено в заказ</div>
+
+        <!-- Все 6 экранов (наполняются модулями js/screen-*.js) -->
+        <section class="screen idle-screen" id="screen-idle"></section>
+        <section class="screen" id="screen-catalog"></section>
+        <section class="screen card-screen" id="screen-card"></section>
+        <section class="screen combo-screen" id="screen-combo"></section>
+        <section class="screen cart-screen" id="screen-cart"></section>
+        <section class="screen queue-screen" id="screen-queue"></section>
+      </div>
+    </div>
+
+    <!-- Студийная панель тестирования фото, видео и стекла -->
+    <aside class="studio-panel" id="studio-panel">
+      <h3>
+        <span>🎛 Студия карточки</span>
+        <span style="font-size:11px; color:#9CA3AF; font-weight:600;">Фото · Стекло · Видео</span>
+      </h3>
+
+      <div class="studio-sec">
+        <div class="studio-label">1. Реальные фото на размеры</div>
+        <div style="font-size:11px; color:#9CA3AF; line-height:1.35;">
+          Загрузите свои PNG/JPG (или перетащите фото прямо на блюдо в карточке).
+        </div>
+        <div id="studio-uploads-container"></div>
+      </div>
+
+      <div class="studio-sec">
+        <div class="studio-label">2. Тип фотографий</div>
+        <div class="studio-toggle-row">
+          <button class="studio-toggle active" id="mode-png-btn">PNG (альфа)</button>
+          <button class="studio-toggle" id="mode-jpg-btn">JPG (с фоном)</button>
+        </div>
+      </div>
+
+      <div class="studio-sec">
+        <div class="studio-label">3. Фото и высота шторки</div>
+        <div class="studio-range-row">
+          <div><span>Размер фото</span><strong id="val-photo-scale">100%</strong></div>
+          <input type="range" id="range-photo-scale" min="60" max="150" value="100" />
+        </div>
+        <div class="studio-range-row">
+          <div><span>Сдвиг фото (вверх / вниз)</span><strong id="val-photo-y">0px</strong></div>
+          <input type="range" id="range-photo-y" min="-220" max="220" value="0" />
+        </div>
+        <div class="studio-range-row">
+          <div><span>Высота шторки (размеры и допы)</span><strong id="val-sheet-top">610px</strong></div>
+          <input type="range" id="range-sheet-top" min="420" max="840" value="610" />
+        </div>
+        <button class="dev-btn" id="btn-reset-layout" style="width:100%; justify-content:center;">↺ Сбросить положение</button>
+      </div>
+
+      <div class="studio-sec">
+        <div class="studio-label">4. Параметры матового стекла</div>
+        <div class="studio-range-row">
+          <div><span>Размытие (blur)</span><strong id="val-blur">30px</strong></div>
+          <input type="range" id="range-blur" min="0" max="48" value="30" />
+        </div>
+        <div class="studio-range-row">
+          <div><span>Плотность подложки</span><strong id="val-alpha">74%</strong></div>
+          <input type="range" id="range-alpha" min="40" max="96" value="74" />
+        </div>
+        <div class="studio-code" id="studio-css-preview">backdrop-filter: blur(30px) saturate(185%);
+background: rgba(20, 21, 26, 0.74);</div>
+      </div>
+
+      <div class="studio-sec">
+        <div class="studio-label">5. Быстрые тесты</div>
+        <button class="dev-btn" id="btn-preset-6mods" style="width:100%;">⚡ Выбрать 6 допов (тест гибрида)</button>
+        <div style="font-size:11px; color:#9CA3AF; font-weight:700; margin-top:4px;">Положение полоски-баннера (Каталог)</div>
+        <div class="studio-toggle-row">
+          <button class="studio-toggle active" data-banner-pos="top">Сверху</button>
+          <button class="studio-toggle" data-banner-pos="bottom">Снизу</button>
+          <button class="studio-toggle" data-banner-pos="off">Скрыть</button>
+        </div>
+        <button class="dev-btn" id="btn-upload-video" style="width:100%;">🎬 Загрузить свой .mp4 в полоску</button>
+        <input type="file" id="input-video-file" accept="video/mp4,video/webm" class="hidden" />
+      </div>
+    </aside>
+  </main>
+
+  <!-- Данные и модули -->
+  <script src="data/promos.js?v=11"></script>
+  <script src="data/menu.js?v=11"></script>
+  <script src="js/state.js?v=11"></script>
+  <script src="js/router.js?v=11"></script>
+  <script src="js/screen-idle.js?v=11"></script>
+  <script src="js/screen-catalog.js?v=11"></script>
+  <script src="js/screen-card.js?v=11"></script>
+  <script src="js/screen-combo.js?v=11"></script>
+  <script src="js/screen-cart.js?v=11"></script>
+  <script src="js/screen-queue.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
+</body>
+</html>
