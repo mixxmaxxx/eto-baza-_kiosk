@@ -21,8 +21,8 @@ window.Kiosk.state = {
   // Дизайн и Студия
   glassTheme: 'dark',   // 'dark' | 'light'
   photoMode: 'png',     // 'png' | 'jpg'
-  sheetBlur: 30,
-  sheetAlpha: 0.74,
+  sheetBlur: 26,
+  sheetAlpha: 0.58,
   photoScale: 100,
   photoOffsetY: 0,
   sheetTop: 610,

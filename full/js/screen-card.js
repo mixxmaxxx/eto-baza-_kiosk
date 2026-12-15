@@ -7,8 +7,8 @@ window.Kiosk.card = {
 
     window.Kiosk.state = window.Kiosk.state || {};
     if (!window.Kiosk.state.glassTheme) window.Kiosk.state.glassTheme = 'dark';
-    if (!window.Kiosk.state.sheetBlur) window.Kiosk.state.sheetBlur = 30;
-    if (!window.Kiosk.state.sheetAlpha) window.Kiosk.state.sheetAlpha = 0.74;
+    if (!window.Kiosk.state.sheetBlur) window.Kiosk.state.sheetBlur = 26;
+    if (!window.Kiosk.state.sheetAlpha) window.Kiosk.state.sheetAlpha = 0.58;
     if (typeof window.Kiosk.state.photoScale !== 'number') window.Kiosk.state.photoScale = 100;
     if (typeof window.Kiosk.state.photoOffsetY !== 'number') window.Kiosk.state.photoOffsetY = 0;
     if (typeof window.Kiosk.state.sheetTop !== 'number') window.Kiosk.state.sheetTop = 610;
@@ -244,14 +244,18 @@ window.Kiosk.card = {
       inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleFb.toFixed(3) + ')';
       badge.textContent = 'Размер ' + size.key + ' · scale(' + fScaleFb.toFixed(2) + ')';
     } else {
-      var fScaleDef = scaleVal * userScale;
+      var useBg = (st.photoMode === 'jpg') && !!size.imgBg;
+      var activeSrc = useBg ? size.imgBg : size.img;
+      var fScaleDef = (useBg ? 1.0 : scaleVal) * userScale;
       inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleDef.toFixed(3) + ')';
-      badge.textContent = 'Размер ' + size.key + ' · scale(' + fScaleDef.toFixed(2) + ')';
+      badge.textContent = useBg
+        ? ('Размер ' + size.key + ' · Фото с фоном')
+        : ('Размер ' + size.key + ' · scale(' + fScaleDef.toFixed(2) + ')');
       svgEl.innerHTML = window.KioskData.getFallbackSVG(prod.svgType, size.label);
       imgEl.classList.add('hidden');
       svgEl.classList.remove('hidden');
 
-      if (size.img) {
+      if (activeSrc) {
         imgEl.onload = function() {
           imgEl.classList.remove('hidden');
           svgEl.classList.add('hidden');
@@ -260,7 +264,7 @@ window.Kiosk.card = {
           imgEl.classList.add('hidden');
           svgEl.classList.remove('hidden');
         };
-        imgEl.src = size.img;
+        imgEl.src = activeSrc;
       }
     }
   },
@@ -640,9 +644,10 @@ window.Kiosk.card = {
       tag.className = 'studio-size-tag';
       tag.textContent = sz.key;
 
+      var hasBuiltIn = !!(sz.img || sz.imgBg);
       var status = document.createElement('span');
-      status.className = 'studio-status' + (uploaded ? ' ok' : '');
-      status.textContent = uploaded ? ('✓ ' + uploaded.fileName) : 'SVG-заглушка';
+      status.className = 'studio-status' + ((uploaded || hasBuiltIn) ? ' ok' : '');
+      status.textContent = uploaded ? ('✓ ' + uploaded.fileName) : (hasBuiltIn ? '✓ Фото (альфа + фон)' : 'SVG-заглушка');
 
       var btn = document.createElement('button');
       btn.className = 'studio-file-btn';
@@ -682,12 +687,14 @@ window.Kiosk.card = {
         pngBtn.classList.add('active');
         jpgBtn.classList.remove('active');
         self.render();
+        if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
       });
       jpgBtn.addEventListener('click', function() {
         st.photoMode = 'jpg';
         jpgBtn.classList.add('active');
         pngBtn.classList.remove('active');
         self.render();
+        if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
       });
     }
 

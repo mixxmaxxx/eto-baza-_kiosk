@@ -251,9 +251,13 @@ window.Kiosk.catalog = {
 
         var customMap = window.Kiosk.state.customPhotos && window.Kiosk.state.customPhotos[prod.id];
         var customSrc = customMap && customMap[defSize.key] ? customMap[defSize.key].dataUrl : null;
-        var imgInner = customSrc
-          ? '<img src="' + customSrc + '" alt="' + prod.name + '" />'
-          : window.KioskData.getFallbackSVG(prod.svgType, '');
+        var useBgMode = (window.Kiosk.state.photoMode === 'jpg') && defSize.imgBg;
+        var builtInSrc = customSrc || (useBgMode ? defSize.imgBg : defSize.img);
+        var fitStyle = useBgMode ? ' style="width:100%;height:100%;object-fit:cover;"' : '';
+        var fallbackSvg = window.KioskData.getFallbackSVG(prod.svgType, '');
+        var imgInner = builtInSrc
+          ? ('<img src="' + builtInSrc + '" alt="' + prod.name + '"' + fitStyle + ' onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">' + fallbackSvg + '</div>')
+          : fallbackSvg;
 
         var firstSize = prod.sizes[0];
         var minPrice = firstSize.price;

@@ -9,6 +9,7 @@ window.KioskData.IDLE_SLIDES = [
     price: '399 ₽',
     oldPrice: '459 ₽',
     svgType: 'shaurma',
+    img: 'assets/img/shaurma-mushroom-alpha.png',
     targetScreen: 'card',
     targetItemId: 'shaurma-mushroom'
   },

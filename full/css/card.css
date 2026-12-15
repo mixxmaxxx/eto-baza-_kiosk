@@ -6,7 +6,7 @@
 .card-screen {
   background: #101114;
   color: #FFFFFF;
-  --glass-bg: rgba(20, 21, 26, var(--sheet-alpha, 0.74));
+  --glass-bg: rgba(20, 21, 26, var(--sheet-alpha, 0.58));
   --glass-border: rgba(255, 255, 255, 0.14);
   --glass-tile: rgba(255, 255, 255, 0.07);
   --glass-tile-border: rgba(255, 255, 255, 0.12);
@@ -19,7 +19,7 @@
 .card-screen.theme-light {
   background: #E8EAEE;
   color: #18181B;
-  --glass-bg: rgba(255, 255, 255, var(--sheet-alpha, 0.78));
+  --glass-bg: rgba(255, 255, 255, var(--sheet-alpha, 0.68));
   --glass-border: rgba(255, 255, 255, 0.90);
   --glass-tile: rgba(255, 255, 255, 0.62);
   --glass-tile-border: rgba(24, 24, 27, 0.09);
@@ -202,8 +202,8 @@
   bottom: 184px;
   z-index: 2;
   background: var(--glass-bg);
-  backdrop-filter: blur(var(--sheet-blur, 30px)) saturate(185%);
-  -webkit-backdrop-filter: blur(var(--sheet-blur, 30px)) saturate(185%);
+  backdrop-filter: blur(var(--sheet-blur, 26px)) saturate(185%);
+  -webkit-backdrop-filter: blur(var(--sheet-blur, 26px)) saturate(185%);
   border-top: 2px solid var(--glass-border);
   border-radius: 46px 46px 0 0;
   box-shadow: 0 -22px 54px rgba(0, 0, 0, 0.28);

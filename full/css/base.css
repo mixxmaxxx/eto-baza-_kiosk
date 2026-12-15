@@ -11,8 +11,8 @@
   --green: #16A34A;
   --kiosk-w: 1080px;
   --kiosk-h: 1920px;
-  --sheet-blur: 30px;
-  --sheet-alpha: 0.74;
+  --sheet-blur: 26px;
+  --sheet-alpha: 0.58;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {

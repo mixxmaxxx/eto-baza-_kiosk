@@ -205,7 +205,7 @@ window.Kiosk.idle = {
               '<button class="idle-open-dish-btn" data-open-idx="' + i + '">Подробнее →</button>' +
             '</div>' +
           '</div>' +
-          '<div class="idle-art-wrap">' + svgFn(s.svgType || 'shaurma', '') + '</div>' +
+          '<div class="idle-art-wrap">' + (s.img ? ('<img class="idle-real-img" src="' + s.img + '" alt="' + s.title + '" onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="width:100%;height:100%;">' + svgFn(s.svgType || 'shaurma', '') + '</div>') : svgFn(s.svgType || 'shaurma', '')) + '</div>' +
         '</div>'
       );
     }).join('');

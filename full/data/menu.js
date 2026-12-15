@@ -136,9 +136,9 @@ window.KioskData.PRODUCTS = [
     tags: ['hit', 'new', 'nopork'], badges: [{ text: 'ХИТ', type: 'hit' }, { text: 'НОВИНКА', type: 'new' }],
     modGroupKey: 'shaurma', removable: ['Свежий лук', 'Помидоры', 'Огурцы марин.', 'Капуста пекинская', 'Укроп'],
     sizes: [
-      { key: 'L', label: 'L · Овал', weight: '380 г', kcal: '510 ккал', price: 299, oldPrice: 349, scale: 0.84, img: 'assets/img/shaurma-mushroom-l.png' },
-      { key: 'XL', label: 'XL · База', weight: '490 г', kcal: '680 ккал', price: 349, oldPrice: 399, scale: 1.00, img: 'assets/img/shaurma-mushroom-xl.png' },
-      { key: 'XXL', label: 'XXL · Гигант', weight: '550 г', kcal: '790 ккал', price: 399, oldPrice: 459, scale: 1.15, img: 'assets/img/shaurma-mushroom-xxl.png' }
+      { key: 'L', label: 'L · Овал', weight: '380 г', kcal: '510 ккал', price: 299, oldPrice: 349, scale: 0.84, img: 'assets/img/shaurma-mushroom-alpha.png', imgBg: 'assets/img/shaurma-mushroom-bg.jpg' },
+      { key: 'XL', label: 'XL · База', weight: '490 г', kcal: '680 ккал', price: 349, oldPrice: 399, scale: 1.00, img: 'assets/img/shaurma-mushroom-alpha.png', imgBg: 'assets/img/shaurma-mushroom-bg.jpg' },
+      { key: 'XXL', label: 'XXL · Гигант', weight: '550 г', kcal: '790 ккал', price: 399, oldPrice: 459, scale: 1.15, img: 'assets/img/shaurma-mushroom-alpha.png', imgBg: 'assets/img/shaurma-mushroom-bg.jpg' }
     ], defaultSize: 'XL', svgType: 'shaurma'
   },
 
