@@ -108,11 +108,13 @@ window.Kiosk.cart = {
         if (item.mods && item.mods.length) details.push('+ ' + item.mods.join(', '));
         if (item.removed && item.removed.length) details.push('Без: ' + item.removed.join(', '));
 
+        var canEdit = !!(item.isCombo || item.productId || item.name);
         return (
           '<div class="cart-item">' +
-            '<div style="flex:1; min-width:0;">' +
+            '<div class="cart-item-main" data-cedit="' + idx + '" title="Нажмите, чтобы изменить размер или добавки">' +
               '<div class="cart-item-title">' + item.name + '</div>' +
               '<div class="cart-item-details">' + details.join(' · ') + '</div>' +
+              (canEdit ? '<div class="cart-edit-badge">✏️ Изменить состав и размер ›</div>' : '') +
             '</div>' +
             '<div class="cart-item-right">' +
               '<div class="cart-qty-mini">' +
@@ -293,6 +295,35 @@ window.Kiosk.cart = {
       });
     }
 
+    // Переход обратно в карточку блюда / комбо для редактирования состава и модификаторов
+    var editEls = root.querySelectorAll('[data-cedit]');
+    for (var ei = 0; ei < editEls.length; ei++) {
+      editEls[ei].addEventListener('click', function() {
+        var idx = parseInt(this.getAttribute('data-cedit'), 10);
+        var item = cart[idx];
+        if (!item) return;
+        if (item.isCombo && window.Kiosk.combo && window.Kiosk.combo.openForEdit) {
+          window.Kiosk.combo.openForEdit(idx, item);
+          window.Kiosk.router.go('combo');
+          return;
+        }
+        // Если у позиции не сохранён productId (например, старый чек), пробуем найти товар по названию
+        if (!item.productId && window.KioskData && window.KioskData.PRODUCTS) {
+          var plist = window.KioskData.PRODUCTS;
+          for (var p = 0; p < plist.length; p++) {
+            if (item.name && item.name.indexOf(plist[p].name) !== -1) {
+              item.productId = plist[p].id;
+              break;
+            }
+          }
+        }
+        if (window.Kiosk.card && window.Kiosk.card.openForEdit) {
+          window.Kiosk.card.openForEdit(idx, item);
+          window.Kiosk.router.go('card');
+        }
+      });
+    }
+
     // +/-/удалить позиции
     var decBtns = root.querySelectorAll('[data-cdec]');
     for (var i = 0; i < decBtns.length; i++) {
@@ -406,10 +437,15 @@ window.Kiosk.cart = {
           st.cart.push({
             id: Date.now() + Math.random(),
             upsellId: found.id,
+            productId: found.productId || null,
+            sizeKey: found.sizeKey || null,
             name: found.name,
             sizeLabel: 'Допродажа',
             qty: 1,
             unitPrice: found.price,
+            selectedMods: {},
+            selectedModsOrder: [],
+            removedIngs: {},
             mods: [],
             removed: []
           });
@@ -446,10 +482,16 @@ window.Kiosk.cart = {
           self._upsellAdded[uid] = true;
           st.cart.push({
             id: Date.now() + Math.random(),
+            upsellId: found.id,
+            productId: found.productId || null,
+            sizeKey: found.sizeKey || null,
             name: found.name,
             sizeLabel: 'Допродажа',
             qty: 1,
             unitPrice: found.price,
+            selectedMods: {},
+            selectedModsOrder: [],
+            removedIngs: {},
             mods: [],
             removed: []
           });

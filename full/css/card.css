@@ -580,32 +580,158 @@
   color: var(--glass-muted);
 }
 
-/* «В составе (можно убрать)» */
-.removable-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 24px;
-}
-
-.ing-chip {
+/* Баннер режима редактирования позиции из корзины */
+.card-edit-banner {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
-  border-radius: 14px;
-  background: var(--glass-tile);
-  border: 1.5px solid var(--glass-tile-border);
-  font-size: 18px;
-  font-weight: 700;
+  background: rgba(59, 130, 246, 0.22);
+  border: 1.5px solid rgba(96, 165, 250, 0.65);
   color: var(--glass-text);
-  cursor: pointer;
+  border-radius: 99px;
+  padding: 7px 16px;
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 10px;
 }
 
-.ing-chip.removed {
-  opacity: 0.48;
-  border-style: dashed;
+/* «В составе (нажмите, чтобы убрать / вернуть)» — одна альфа-картинка с переключением */
+.removable-wrap {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 14px;
+  row-gap: 24px;
+  padding-top: 20px;
+  margin-bottom: 28px;
+}
+
+.ing-card {
+  position: relative;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 44px 10px 14px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  color: var(--glass-text);
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: all 0.2s ease;
+}
+
+.card-screen.theme-light .ing-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.68) 100%);
+  border-color: rgba(24, 24, 27, 0.10);
+  box-shadow: 0 10px 20px rgba(17, 24, 39, 0.08), inset 0 1px 0 #FFFFFF;
+}
+
+.ing-card:hover {
+  border-color: rgba(235, 122, 103, 0.65);
+  transform: translateY(-2px);
+}
+
+.ing-card.removed {
+  background: rgba(239, 68, 68, 0.10);
+  border: 1.5px dashed rgba(239, 68, 68, 0.55);
+  box-shadow: none;
+}
+
+.ing-art {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.36));
+  transition: filter 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ing-art img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.ing-card.removed .ing-art {
+  filter: grayscale(1) opacity(0.32);
+  transform: translateX(-50%) scale(0.92);
+}
+
+/* Диагональный красный перечёркивающий штрих поверх той же картинки при исключении */
+.ing-slash {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 4px;
+  background: #EF4444;
+  border-radius: 99px;
+  transform: translate(-50%, -50%) rotate(-32deg);
+  box-shadow: 0 0 0 2px rgba(20, 21, 26, 0.75);
+}
+.card-screen.theme-light .ing-slash {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+.ing-card.removed .ing-slash {
+  display: block;
+}
+
+.ing-toggle-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--glass-muted);
+  font-size: 16px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-screen.theme-light .ing-toggle-badge {
+  background: rgba(24, 24, 27, 0.08);
+}
+.ing-card.removed .ing-toggle-badge {
+  background: #EF4444;
+  color: #FFFFFF;
+}
+
+.ing-name {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.18;
+  margin-bottom: 4px;
+}
+.ing-card.removed .ing-name {
   text-decoration: line-through;
+  opacity: 0.72;
+}
+
+.ing-state-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: #4ADE80;
+}
+.card-screen.theme-light .ing-state-label {
+  color: #16A34A;
+}
+.ing-card.removed .ing-state-label {
+  color: #F87171;
+}
+.card-screen.theme-light .ing-card.removed .ing-state-label {
+  color: #DC2626;
 }
 
 /* Закреплённые сверху кнопки групп модификаторов (никогда не исчезают) */

@@ -48,6 +48,17 @@ window.Kiosk.combo = {
     this.render();
   },
 
+  openForEdit: function(cartIndex, cartItem) {
+    var st = window.Kiosk.state;
+    st.editingCartIndex = cartIndex;
+    this.resetSelection();
+    if (cartItem && cartItem.comboSelected) {
+      this._selected = Object.assign({}, cartItem.comboSelected);
+    }
+    this._qty = Math.max(1, (cartItem && cartItem.qty) || 1);
+    this.render();
+  },
+
   resetSelection: function() {
     var slots = this.getSlots();
     this._selected = {};
@@ -94,6 +105,8 @@ window.Kiosk.combo = {
 
     root.classList.add('combo-screen');
     var slots = this.getSlots();
+    var st = window.Kiosk.state || {};
+    var isEditing = (typeof st.editingCartIndex === 'number' && st.editingCartIndex >= 0 && st.cart && st.cart[st.editingCartIndex]);
     var unitPrice = this.calcUnitPrice();
     var totalPrice = unitPrice * this._qty;
     var extraSum = unitPrice - this._basePrice;
@@ -134,7 +147,7 @@ window.Kiosk.combo = {
           '<h1>Комбо «Это База»</h1>' +
           '<p>Соберите идеальный набор из 3 позиций — доплаты считаются автоматически</p>' +
         '</div>' +
-        '<button class="card-back-btn" id="combo-back-btn" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.2);">← В меню</button>' +
+        '<button class="card-back-btn" id="combo-back-btn" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.2);">' + (isEditing ? '← В корзину' : '← В меню') + '</button>' +
       '</div>' +
 
       '<div class="combo-body scroll-y">' +
@@ -159,7 +172,7 @@ window.Kiosk.combo = {
             '<button id="combo-qty-plus" style="background:#fff; color:var(--ink);">+</button>' +
           '</div>' +
           '<button class="add-to-cart-btn" id="combo-add-btn" style="max-width:380px;">' +
-            '<span>В заказ</span>' +
+            '<span>' + (isEditing ? 'Сохранить комбо' : 'В заказ') + '</span>' +
             '<span>' + totalPrice + ' ₽</span>' +
           '</button>' +
         '</div>' +
@@ -174,7 +187,14 @@ window.Kiosk.combo = {
     var backBtn = root.querySelector('#combo-back-btn');
     if (backBtn) {
       backBtn.addEventListener('click', function() {
-        window.Kiosk.router.go('catalog');
+        var st = window.Kiosk.state || {};
+        if (typeof st.editingCartIndex === 'number' && st.editingCartIndex >= 0) {
+          st.editingCartIndex = null;
+          self.resetSelection();
+          window.Kiosk.router.go('cart');
+        } else {
+          window.Kiosk.router.go('catalog');
+        }
       });
     }
 
@@ -214,16 +234,32 @@ window.Kiosk.combo = {
         var unitPrice = self.calcUnitPrice();
         var modsList = chosen.map(function(c) { return c.option.name; });
 
-        window.Kiosk.state.cart = window.Kiosk.state.cart || [];
-        window.Kiosk.state.cart.push({
-          id: Date.now(),
+        var st = window.Kiosk.state;
+        st.cart = st.cart || [];
+        var isEditing = (typeof st.editingCartIndex === 'number' && st.editingCartIndex >= 0 && st.cart[st.editingCartIndex]);
+        var comboItem = {
+          id: isEditing ? st.cart[st.editingCartIndex].id : Date.now(),
+          isCombo: true,
+          comboSelected: Object.assign({}, self._selected),
           name: 'Комбо «Это База»',
           sizeLabel: 'Набор (3 позиции)',
           qty: self._qty,
           unitPrice: unitPrice,
           mods: modsList,
           removed: []
-        });
+        };
+
+        if (isEditing) {
+          st.cart[st.editingCartIndex] = comboItem;
+          st.editingCartIndex = null;
+          if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
+          if (window.Kiosk.showToast) window.Kiosk.showToast('✓ Комбо обновлено в корзине');
+          self.resetSelection();
+          window.Kiosk.router.go('cart');
+          return;
+        }
+
+        st.cart.push(comboItem);
 
         if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
         if (window.Kiosk.showToast) window.Kiosk.showToast('Комбо «Это База» добавлено в заказ');

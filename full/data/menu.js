@@ -13,14 +13,12 @@ window.KioskData.MODIFIER_GROUPS = {
   shaurma: [
     {
       id: 'veg',
-      name: 'Овощи и зелень',
+      name: 'Овощи и сытное',
       items: [
         { id: 'm-jalapeno', name: 'Халапеньо', price: 45, icon: '🌶', img: 'assets/img/mods/m-jalapeno.png' },
-        { id: 'm-pickles', name: 'Огурчики марин.', price: 35, icon: '🥒', img: 'assets/img/mods/m-pickles.png' },
-        { id: 'm-red-onion', name: 'Красный лук', price: 35, icon: '🧅', img: 'assets/img/mods/m-red-onion.png' },
-        { id: 'm-herbs', name: 'Свежая зелень', price: 39, icon: '🌿', img: 'assets/img/mods/m-herbs.png' },
         { id: 'm-fries-in', name: 'Фри внутрь', price: 59, icon: '🍟', img: 'assets/img/mods/m-fries-in.png' },
-        { id: 'm-fried-onion', name: 'Лук фри хрустящий', price: 39, icon: '🧅' }
+        { id: 'm-fried-onion', name: 'Лук фри хрустящий', price: 39, icon: '🧅' },
+        { id: 'm-tomato-extra', name: 'Двойные томаты', price: 39, icon: '🍅' }
       ]
     },
     {
@@ -37,7 +35,7 @@ window.KioskData.MODIFIER_GROUPS = {
       id: 'meat',
       name: 'Мясо и грибы',
       items: [
-        { id: 'm-mushrooms', name: 'Жареные шампиньоны', price: 69, icon: '🍄', img: 'assets/img/mods/m-mushrooms.png' },
+        { id: 'm-mushrooms', name: 'Доп. шампиньоны', price: 69, icon: '🍄', img: 'assets/img/mods/m-mushrooms.png' },
         { id: 'm-chicken-extra', name: 'Курица гриль +80 г', price: 99, icon: '🍗', img: 'assets/img/mods/m-chicken-extra.png' },
         { id: 'm-bacon', name: 'Хрустящий бекон', price: 79, icon: '🥓' },
         { id: 'm-extra-meat', name: 'Двойное мясо', price: 119, icon: '🥩' },
@@ -139,7 +137,7 @@ window.KioskData.PRODUCTS = [
     id: 'shaurma-mushroom', category: 'hits', name: 'Грибная Шаурма', featured: true, video: 'assets/video/video_1.webm',
     desc: 'Курица гриль, жареные шампиньоны, сливочно-грибной соус, сыр чеддер и хрустящие овощи в тонком лаваше',
     tags: ['hit', 'new', 'nopork'], badges: [{ text: 'ХИТ', type: 'hit' }, { text: 'НОВИНКА', type: 'new' }],
-    modGroupKey: 'shaurma', removable: ['Свежий лук', 'Помидоры', 'Огурцы марин.', 'Капуста пекинская', 'Укроп'],
+    modGroupKey: 'shaurma', removable: ['Красный лук', 'Огурчики марин.', 'Свежая зелень', 'Помидоры', 'Капуста пекинская'],
     sizes: [
       { key: 'L', label: 'L · Овал', weight: '380 г', kcal: '510 ккал', price: 299, oldPrice: 349, scale: 0.82, img: 'assets/img/shaurma-mushroom-alpha.png', imgBg: 'assets/img/shaurma-mushroom-bg.jpg', sizeImg: 'assets/img/shaurma-mushroom-alpha.png' },
       { key: 'XL', label: 'XL · База', weight: '490 г', kcal: '680 ккал', price: 349, oldPrice: 399, scale: 1.00, img: 'assets/img/shaurma-mushroom-alpha.png', imgBg: 'assets/img/shaurma-mushroom-bg.jpg', sizeImg: 'assets/img/shaurma-mushroom-alpha.png' },
@@ -152,7 +150,7 @@ window.KioskData.PRODUCTS = [
     id: 'shaurma-pork', category: 'shaurma', name: 'Свинина в игре',
     desc: 'Сочная свиная шея на гриле, дымный соус BBQ, свежие томаты, маринованный лук',
     tags: ['new', 'hit'], badges: [{ text: 'НОВИНКА', type: 'new' }],
-    modGroupKey: 'shaurma', removable: ['Маринованный лук', 'Помидоры', 'Капуста', 'Зелень'],
+    modGroupKey: 'shaurma', removable: ['Красный лук', 'Свежая зелень', 'Помидоры', 'Капуста пекинская'],
     sizes: [
       { key: 'L', label: 'L · Овал', weight: '370 г', kcal: '560 ккал', price: 319, oldPrice: 359, scale: 0.84, img: 'assets/img/shaurma-pork-l.png' },
       { key: 'XL', label: 'XL · База', weight: '480 г', kcal: '720 ккал', price: 369, oldPrice: 419, scale: 1.00, img: 'assets/img/shaurma-pork-xl.png' },
@@ -163,7 +161,7 @@ window.KioskData.PRODUCTS = [
     id: 'shaurma-classic', category: 'shaurma', name: 'Шаурма Классик',
     desc: 'Куриное филе гриль, фирменный чесночный соус, томатный соус и хрустящие овощи',
     tags: ['hit', 'nopork'], badges: [{ text: 'ХИТ', type: 'hit' }],
-    modGroupKey: 'shaurma', removable: ['Лук', 'Помидоры', 'Огурцы', 'Капуста'],
+    modGroupKey: 'shaurma', removable: ['Красный лук', 'Огурчики марин.', 'Помидоры', 'Капуста пекинская'],
     sizes: [
       { key: 'L', label: 'L · Овал', weight: '360 г', kcal: '490 ккал', price: 249, scale: 0.84, img: 'assets/img/shaurma-classic-l.png' },
       { key: 'XL', label: 'XL · База', weight: '470 г', kcal: '640 ккал', price: 299, scale: 1.00, img: 'assets/img/shaurma-classic-xl.png' },
@@ -174,7 +172,7 @@ window.KioskData.PRODUCTS = [
     id: 'shaurma-cheese', category: 'shaurma', name: 'Шаурма Сырная',
     desc: 'Курица гриль, двойной сырный соус, тёртый чеддер, моцарелла и овощи в сырном лаваше',
     tags: ['hit', 'nopork'], badges: [{ text: 'ХИТ', type: 'hit' }],
-    modGroupKey: 'shaurma', removable: ['Лук', 'Помидоры', 'Капуста'],
+    modGroupKey: 'shaurma', removable: ['Красный лук', 'Помидоры', 'Капуста пекинская'],
     sizes: [
       { key: 'L', label: 'L · Овал', weight: '370 г', kcal: '540 ккал', price: 279, scale: 0.84, img: '' },
       { key: 'XL', label: 'XL · База', weight: '480 г', kcal: '700 ккал', price: 329, scale: 1.00, img: '' },

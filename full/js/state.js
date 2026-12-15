@@ -56,6 +56,7 @@ window.Kiosk.state = {
 
   // Корзина, Айко и оплата
   cart: [],
+  editingCartIndex: null,
   loyalty: { connected: false, phone: '', name: 'Гость', balance: 240, useBonuses: false },
   promoCode: '',
   lastOrderTotal: 0

@@ -30,9 +30,27 @@
 .cart-head h2 { margin: 0; font-size: 38px; font-weight: 900; }
 .cart-scroll { flex: 1; padding: 24px 36px 40px; display: flex; flex-direction: column; gap: 22px; }
 .cart-items-wrap { display: flex; flex-direction: column; gap: 14px; }
-.cart-item { background: #fff; border-radius: 26px; padding: 22px 26px; display: flex; justify-content: space-between; align-items: center; gap: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.04); }
+.cart-item {
+  background: #fff; border-radius: 26px; padding: 22px 26px;
+  display: flex; justify-content: space-between; align-items: center; gap: 18px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.04); border: 2px solid transparent;
+  transition: border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+.cart-item:hover {
+  border-color: rgba(235, 122, 103, 0.55);
+  box-shadow: 0 10px 26px rgba(235, 122, 103, 0.12);
+}
+.cart-item-main {
+  flex: 1; min-width: 0; cursor: pointer; padding-right: 8px;
+}
 .cart-item-title { font-size: 25px; font-weight: 900; margin-bottom: 5px; }
 .cart-item-details { font-size: 18px; color: var(--muted); line-height: 1.35; }
+.cart-edit-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 8px; padding: 5px 12px; border-radius: 99px;
+  background: var(--coral-soft); color: var(--coral-dark);
+  font-size: 15px; font-weight: 800;
+}
 .cart-item-right { display: flex; align-items: center; gap: 16px; }
 .cart-qty-mini { display: flex; align-items: center; gap: 10px; background: var(--bg); padding: 6px; border-radius: 16px; }
 .cart-qty-mini button { width: 44px; height: 44px; border-radius: 12px; border: none; background: #fff; font-size: 24px; font-weight: 900; cursor: pointer; }

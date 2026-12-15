@@ -76,10 +76,10 @@ window.KioskData.COMBO_SLOTS = [
 ];
 
 window.KioskData.UPSELLS = [
-  { id: 'u-fries', name: 'Картофель Фри M', sub: 'Хрустящий с морской солью', icon: '🍟', price: 159 },
-  { id: 'u-sauce', name: 'Соус Сливочно-грибной', sub: 'Фирменный дип, 40 г', icon: '🥫', price: 49 },
-  { id: 'u-bubble', name: 'Bubble Juice Манго 0.4', sub: 'С джус-боллами, 400 мл', icon: '🧋', price: 249 },
-  { id: 'u-latte', name: 'Латте на зерне 0.4', sub: '100% арабика, 400 мл', icon: '☕', price: 219 }
+  { id: 'u-fries', productId: 'snacks-fries', sizeKey: 'M', name: 'Картофель Фри M', sub: 'Хрустящий с морской солью', icon: '🍟', price: 159 },
+  { id: 'u-sauce', productId: 'sauce-mush-cup', sizeKey: '40', name: 'Соус Сливочно-грибной', sub: 'Фирменный дип, 40 г', icon: '🥫', price: 49 },
+  { id: 'u-bubble', productId: 'bubble-mango', sizeKey: '0.4', name: 'Bubble Juice Манго 0.4', sub: 'С джус-боллами, 400 мл', icon: '🧋', price: 249 },
+  { id: 'u-latte', productId: 'coffee-latte', sizeKey: '0.4', name: 'Латте на зерне 0.4', sub: '100% арабика, 400 мл', icon: '☕', price: 219 }
 ];
 
 window.KioskData.PROMOCODES = {
