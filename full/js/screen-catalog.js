@@ -180,7 +180,15 @@ window.Kiosk.catalog = {
       var btn = document.createElement('button');
       btn.className = 'cat-nav-item' + (window.Kiosk.state.activeCategory === cat.id ? ' active' : '');
       btn.setAttribute('data-cat-btn', cat.id);
-      btn.innerHTML = '<span class="cat-ico">' + cat.icon + '</span><span class="cat-name">' + cat.name + '</span>';
+      var thumbSvg = window.KioskData.getFallbackSVG(cat.svgType || 'shaurma', '');
+      var hitBadge = cat.id === 'hits' ? '<span class="cat-nav-badge">ХИТ</span>' : '';
+      btn.innerHTML =
+        '<div class="cat-nav-thumb">' +
+          hitBadge +
+          (cat.img ? ('<img src="' + cat.img + '" alt="' + cat.name + '" class="hidden" onload="this.classList.remove(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.add(\'hidden\');" onerror="this.remove();" />') : '') +
+          '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">' + thumbSvg + '</div>' +
+        '</div>' +
+        '<span class="cat-name">' + cat.name + '</span>';
       btn.addEventListener('click', function() {
         window.Kiosk.state.activeCategory = cat.id;
         self.highlightSidebar(cat.id);

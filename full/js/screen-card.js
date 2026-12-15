@@ -208,35 +208,6 @@ window.Kiosk.card = {
     var imgEl = document.getElementById('card-photo-img');
     var svgEl = document.getElementById('card-photo-svg');
     var inner = document.getElementById('card-photo-inner');
-    var grabber = document.getElementById('sheet-grabber-hit');
-    var sheetEl = document.getElementById('card-glass-sheet');
-    if (grabber && sheetEl) {
-      var dragStartY = null;
-      var dragStartTop = 610;
-      grabber.addEventListener('pointerdown', function(e) {
-        dragStartY = e.clientY;
-        dragStartTop = typeof st.sheetTop === 'number' ? st.sheetTop : 610;
-        sheetEl.classList.add('dragging');
-        if (grabber.setPointerCapture) grabber.setPointerCapture(e.pointerId);
-      });
-      grabber.addEventListener('pointermove', function(e) {
-        if (dragStartY === null) return;
-        var scaler = document.getElementById('kiosk-scaler');
-        var ratio = scaler ? (scaler.getBoundingClientRect().height / 1920) : 0.5;
-        if (!ratio || ratio < 0.1) ratio = 0.5;
-        var dy = (e.clientY - dragStartY) / ratio;
-        var nextTop = Math.round(Math.max(420, Math.min(840, dragStartTop + dy)));
-        st.sheetTop = nextTop;
-        self.applyGlassParams();
-      });
-      var endDrag = function() {
-        dragStartY = null;
-        sheetEl.classList.remove('dragging');
-      };
-      grabber.addEventListener('pointerup', endDrag);
-      grabber.addEventListener('pointercancel', endDrag);
-    }
-
     var stage = document.getElementById('card-photo-stage');
     var badge = document.getElementById('card-scale-badge');
 

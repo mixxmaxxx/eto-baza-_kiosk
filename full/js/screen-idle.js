@@ -64,58 +64,98 @@ window.Kiosk.idle = {
   },
 
   buildNewYearSVG: function() {
-    return (
-      '<svg class="ny-decor-svg" viewBox="0 0 1080 360" xmlns="http://www.w3.org/2000/svg">' +
-        '<!-- Тонкая гирлянда по самому верху -->' +
-        '<path d="M0 18 Q270 76 540 24 T1080 20" fill="none" stroke="rgba(253,224,71,0.38)" stroke-width="2.5"/>' +
-        '<circle class="ny-light-1" cx="95" cy="36" r="5" fill="#FDE047"/>' +
-        '<circle class="ny-light-2" cx="215" cy="50" r="4.5" fill="#FB923C"/>' +
-        '<circle class="ny-light-3" cx="350" cy="48" r="5" fill="#FDE047"/>' +
-        '<circle class="ny-light-1" cx="470" cy="34" r="4.5" fill="#FCA5A5"/>' +
-        '<circle class="ny-light-2" cx="620" cy="36" r="5" fill="#FDE047"/>' +
-        '<circle class="ny-light-3" cx="760" cy="52" r="4.5" fill="#FB923C"/>' +
-        '<circle class="ny-light-1" cx="910" cy="46" r="5" fill="#FDE047"/>' +
-        '<circle class="ny-light-2" cx="1010" cy="32" r="4.5" fill="#FCA5A5"/>' +
+    // Генерируем мерцающие огоньки и мини-игрушки по всему периметру (верх, низ, левый и правый края)
+    var lights = [];
+    var colors = ['#FDE047', '#EB7A67', '#38BDF8', '#4ADE80', '#FB923C', '#F472B6'];
+    var classes = ['ny-light-1', 'ny-light-2', 'ny-light-3', 'ny-light-4'];
 
-        '<!-- Аккуратные хвойные веточки в левом и правом верхних углах -->' +
-        '<g opacity="0.72">' +
+    // Верхняя и нижняя гирлянды (отступ 16–30px от кромки)
+    for (var x = 55; x <= 1025; x += 64) {
+      var ci = Math.floor(x / 64);
+      var waveTop = 18 + Math.sin(x * 0.015) * 10;
+      var waveBot = 1902 - Math.sin(x * 0.015) * 10;
+      lights.push('<circle class="' + classes[ci % 4] + '" cx="' + x + '" cy="' + waveTop.toFixed(1) + '" r="6" fill="' + colors[ci % colors.length] + '" filter="url(#nyGlow)"/>');
+      lights.push('<circle class="' + classes[(ci + 2) % 4] + '" cx="' + x + '" cy="' + waveBot.toFixed(1) + '" r="6" fill="' + colors[(ci + 3) % colors.length] + '" filter="url(#nyGlow)"/>');
+    }
+
+    // Левая и правая гирлянды по боковым кромкам (отступ 16–28px)
+    for (var y = 110; y <= 1810; y += 85) {
+      var yi = Math.floor(y / 85);
+      var waveL = 18 + Math.sin(y * 0.012) * 8;
+      var waveR = 1062 - Math.sin(y * 0.012) * 8;
+      lights.push('<circle class="' + classes[(yi + 1) % 4] + '" cx="' + waveL.toFixed(1) + '" cy="' + y + '" r="5.5" fill="' + colors[(yi + 1) % colors.length] + '" filter="url(#nyGlow)"/>');
+      lights.push('<circle class="' + classes[(yi + 3) % 4] + '" cx="' + waveR.toFixed(1) + '" cy="' + y + '" r="5.5" fill="' + colors[(yi + 4) % colors.length] + '" filter="url(#nyGlow)"/>');
+    }
+
+    // Небольшие мерцающие шары и звёзды по бокам и в углах (не перекрывают контент)
+    var sideOrnaments =
+      '<!-- Боковые шарики и звёздочки слева -->' +
+      '<g class="ny-orn-glow"><circle cx="24" cy="360" r="14" fill="#EB7A67"/><circle cx="20" cy="356" r="4" fill="rgba(255,255,255,0.45)"/></g>' +
+      '<g class="ny-orn-glow-b"><polygon points="24,690 28,701 40,702 31,710 34,722 24,715 14,722 17,710 8,702 20,701" fill="#FDE047"/></g>' +
+      '<g class="ny-orn-glow"><circle cx="24" cy="1080" r="13" fill="#38BDF8"/><circle cx="20" cy="1076" r="3.5" fill="rgba(255,255,255,0.45)"/></g>' +
+      '<g class="ny-orn-glow-b"><circle cx="24" cy="1460" r="14" fill="#F59E0B"/><circle cx="20" cy="1456" r="4" fill="rgba(255,255,255,0.45)"/></g>' +
+      '<!-- Боковые шарики и звёздочки справа -->' +
+      '<g class="ny-orn-glow-b"><circle cx="1056" cy="410" r="14" fill="#16A34A"/><circle cx="1052" cy="406" r="4" fill="rgba(255,255,255,0.45)"/></g>' +
+      '<g class="ny-orn-glow"><polygon points="1056,770 1060,781 1072,782 1063,790 1066,802 1056,795 1046,802 1049,790 1040,782 1052,781" fill="#FDE047"/></g>' +
+      '<g class="ny-orn-glow-b"><circle cx="1056" cy="1160" r="13" fill="#EB7A67"/><circle cx="1052" cy="1156" r="3.5" fill="rgba(255,255,255,0.45)"/></g>' +
+      '<g class="ny-orn-glow"><circle cx="1056" cy="1510" r="14" fill="#38BDF8"/><circle cx="1052" cy="1506" r="4" fill="rgba(255,255,255,0.45)"/></g>' +
+      '<!-- Нижние угловые веточки и игрушки -->' +
+      '<g opacity="0.82">' +
+        '<path d="M-8 1920 Q45 1885 110 1898 Q62 1865 10 1848 Z" fill="#14532D"/>' +
+        '<path d="M1088 1920 Q1035 1885 970 1898 Q1018 1865 1070 1848 Z" fill="#14532D"/>' +
+      '</g>' +
+      '<g class="ny-orn-glow"><circle cx="42" cy="1878" r="18" fill="#EB7A67"/><circle cx="37" cy="1872" r="5" fill="rgba(255,255,255,0.4)"/></g>' +
+      '<g class="ny-orn-glow-b"><circle cx="82" cy="1896" r="13" fill="#FDE047"/></g>' +
+      '<g class="ny-orn-glow-b"><circle cx="1038" cy="1878" r="18" fill="#16A34A"/><circle cx="1033" cy="1872" r="5" fill="rgba(255,255,255,0.4)"/></g>' +
+      '<g class="ny-orn-glow"><circle cx="998" cy="1896" r="13" fill="#F59E0B"/></g>';
+
+    return (
+      '<svg class="ny-decor-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">' +
+        '<defs>' +
+          '<filter id="nyGlow" x="-60%" y="-60%" width="220%" height="220%">' +
+            '<feGaussianBlur stdDeviation="4" result="blur"/>' +
+            '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+          '</filter>' +
+        '</defs>' +
+
+        '<!-- Тонкий провод гирлянды по всему периметру -->' +
+        '<rect x="18" y="18" width="1044" height="1884" rx="34" fill="none" stroke="rgba(253,224,71,0.22)" stroke-width="2"/>' +
+
+        '<!-- Хвойные веточки в верхних углах -->' +
+        '<g opacity="0.78">' +
           '<path d="M-10 0 Q55 32 125 22 Q70 55 15 72 Z" fill="#14532D"/>' +
           '<path d="M-10 18 Q42 54 96 64 Q44 86 0 112 Z" fill="#166534"/>' +
           '<path d="M1090 0 Q1025 32 955 22 Q1010 55 1065 72 Z" fill="#14532D"/>' +
           '<path d="M1090 18 Q1038 54 984 64 Q1036 86 1080 112 Z" fill="#166534"/>' +
         '</g>' +
 
-        '<!-- Игрушка 1 (слева, коралловый шар) -->' +
-        '<g class="ny-toy-a">' +
-          '<line x1="138" y1="0" x2="138" y2="112" stroke="rgba(253,224,71,0.65)" stroke-width="2"/>' +
-          '<rect x="131" y="108" width="14" height="9" rx="3" fill="#F59E0B"/>' +
-          '<circle cx="138" cy="144" r="28" fill="#EB7A67"/>' +
-          '<circle cx="129" cy="134" r="8" fill="rgba(255,255,255,0.34)"/>' +
-          '<path d="M114 148 Q138 158 162 148" fill="none" stroke="rgba(253,224,71,0.75)" stroke-width="2.5"/>' +
+        '<!-- Покачивающиеся верхние игрушки -->' +
+        '<g class="ny-toy-a ny-orn-glow">' +
+          '<line x1="138" y1="0" x2="138" y2="86" stroke="rgba(253,224,71,0.65)" stroke-width="2"/>' +
+          '<rect x="132" y="82" width="12" height="8" rx="2.5" fill="#F59E0B"/>' +
+          '<circle cx="138" cy="112" r="24" fill="#EB7A67"/>' +
+          '<circle cx="130" cy="103" r="6.5" fill="rgba(255,255,255,0.38)"/>' +
+          '<path d="M117 115 Q138 124 159 115" fill="none" stroke="rgba(253,224,71,0.8)" stroke-width="2"/>' +
+        '</g>' +
+        '<g class="ny-toy-b ny-orn-glow-b">' +
+          '<line x1="258" y1="0" x2="258" y2="56" stroke="rgba(253,224,71,0.55)" stroke-width="1.8"/>' +
+          '<rect x="253" y="53" width="10" height="7" rx="2" fill="#FDE047"/>' +
+          '<circle cx="258" cy="76" r="18" fill="#F59E0B"/>' +
+          '<circle cx="252" cy="70" r="5" fill="rgba(255,255,255,0.4)"/>' +
+        '</g>' +
+        '<g class="ny-toy-a ny-orn-glow">' +
+          '<line x1="810" y1="0" x2="810" y2="56" stroke="rgba(253,224,71,0.55)" stroke-width="1.8"/>' +
+          '<polygon points="810,54 816,68 831,70 820,80 823,94 810,87 797,94 800,80 789,70 804,68" fill="#FDE047"/>' +
+        '</g>' +
+        '<g class="ny-toy-b ny-orn-glow-b">' +
+          '<line x1="948" y1="0" x2="948" y2="80" stroke="rgba(253,224,71,0.65)" stroke-width="2"/>' +
+          '<rect x="942" y="76" width="12" height="8" rx="2.5" fill="#F59E0B"/>' +
+          '<circle cx="948" cy="106" r="22" fill="#16A34A"/>' +
+          '<circle cx="941" cy="98" r="6" fill="rgba(255,255,255,0.38)"/>' +
         '</g>' +
 
-        '<!-- Игрушка 2 (золотой шарик, выше) -->' +
-        '<g class="ny-toy-b">' +
-          '<line x1="258" y1="0" x2="258" y2="76" stroke="rgba(253,224,71,0.55)" stroke-width="1.8"/>' +
-          '<rect x="252" y="72" width="12" height="8" rx="2.5" fill="#FDE047"/>' +
-          '<circle cx="258" cy="100" r="21" fill="#F59E0B"/>' +
-          '<circle cx="251" cy="93" r="6" fill="rgba(255,255,255,0.38)"/>' +
-        '</g>' +
-
-        '<!-- Игрушка 3 (золотая звезда ближе к центру-праву) -->' +
-        '<g class="ny-toy-a">' +
-          '<line x1="790" y1="0" x2="790" y2="78" stroke="rgba(253,224,71,0.55)" stroke-width="1.8"/>' +
-          '<polygon points="790,76 797,92 814,94 801,105 805,122 790,113 775,122 779,105 766,94 783,92" fill="#FDE047" opacity="0.9"/>' +
-        '</g>' +
-
-        '<!-- Игрушка 4 (справа, изумрудный шар) -->' +
-        '<g class="ny-toy-b">' +
-          '<line x1="948" y1="0" x2="948" y2="104" stroke="rgba(253,224,71,0.65)" stroke-width="2"/>' +
-          '<rect x="941" y="100" width="14" height="9" rx="3" fill="#F59E0B"/>' +
-          '<circle cx="948" cy="134" r="26" fill="#16A34A"/>' +
-          '<circle cx="940" cy="125" r="7.5" fill="rgba(255,255,255,0.34)"/>' +
-          '<path d="M925 137 Q948 146 971 137" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>' +
-        '</g>' +
+        lights.join('') +
+        sideOrnaments +
       '</svg>'
     );
   },

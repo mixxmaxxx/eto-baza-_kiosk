@@ -114,18 +114,18 @@ window.KioskData.MODIFIER_GROUPS = {
 };
 
 window.KioskData.CATEGORIES = [
-  { id: 'hits', name: 'Хиты и акции', icon: '🔥' },
-  { id: 'shaurma', name: 'Шаурма', icon: '🌯' },
-  { id: 'burgers', name: 'Бургеры', icon: '🍔' },
-  { id: 'pizza', name: 'Пицца', icon: '🍕' },
-  { id: 'combo', name: 'Комбо-наборы', icon: '🎁' },
-  { id: 'bento', name: 'Бенто-ланчи', icon: '🍱' },
-  { id: 'rolls', name: 'Хот-доги и роллы', icon: '🌭' },
-  { id: 'snacks', name: 'Фри и снеки', icon: '🍟' },
-  { id: 'sauces', name: 'Соусы', icon: '🥫' },
-  { id: 'bubble', name: 'Bubble Tea', icon: '🧋' },
-  { id: 'coffee', name: 'Кофе и чай', icon: '☕' },
-  { id: 'desserts', name: 'Десерты', icon: '🍩' }
+  { id: 'hits', name: 'Хиты и акции', icon: '🔥', svgType: 'shaurma', img: 'assets/img/cat-hits.png' },
+  { id: 'shaurma', name: 'Шаурма', icon: '🌯', svgType: 'shaurma', img: 'assets/img/cat-shaurma.png' },
+  { id: 'burgers', name: 'Бургеры', icon: '🍔', svgType: 'burger', img: 'assets/img/cat-burgers.png' },
+  { id: 'pizza', name: 'Пицца', icon: '🍕', svgType: 'pizza', img: 'assets/img/cat-pizza.png' },
+  { id: 'combo', name: 'Комбо-наборы', icon: '🎁', svgType: 'combo', img: 'assets/img/cat-combo.png' },
+  { id: 'bento', name: 'Бенто-ланчи', icon: '🍱', svgType: 'bento', img: 'assets/img/cat-bento.png' },
+  { id: 'rolls', name: 'Хот-доги и роллы', icon: '🌭', svgType: 'shaurma', img: 'assets/img/cat-rolls.png' },
+  { id: 'snacks', name: 'Фри и снеки', icon: '🍟', svgType: 'snacks', img: 'assets/img/cat-snacks.png' },
+  { id: 'sauces', name: 'Соусы', icon: '🥫', svgType: 'sauce', img: 'assets/img/cat-sauces.png' },
+  { id: 'bubble', name: 'Bubble Tea', icon: '🧋', svgType: 'drink', img: 'assets/img/cat-bubble.png' },
+  { id: 'coffee', name: 'Кофе и чай', icon: '☕', svgType: 'drink', img: 'assets/img/cat-coffee.png' },
+  { id: 'desserts', name: 'Десерты', icon: '🍩', svgType: 'dessert', img: 'assets/img/cat-desserts.png' }
 ];
 
 window.KioskData.PRODUCTS = [
