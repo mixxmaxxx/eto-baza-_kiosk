@@ -5,6 +5,7 @@ window.Kiosk.catalog = {
   _sceneProgress: 0,
   _stripTimer: null,
   _rafId: null,
+  _featSteamRaf: null,
 
   init: function() {
     var root = document.getElementById('screen-catalog');
@@ -249,15 +250,41 @@ window.Kiosk.catalog = {
           }).join('') + '</div>';
         }
 
-        var customMap = window.Kiosk.state.customPhotos && window.Kiosk.state.customPhotos[prod.id];
+        var st = window.Kiosk.state || {};
+        var customMap = st.customPhotos && st.customPhotos[prod.id];
         var customSrc = customMap && customMap[defSize.key] ? customMap[defSize.key].dataUrl : null;
-        var useBgMode = (window.Kiosk.state.photoMode === 'jpg') && defSize.imgBg;
+        var useBgMode = (st.photoMode === 'jpg') && defSize.imgBg;
         var builtInSrc = customSrc || (useBgMode ? defSize.imgBg : defSize.img);
         var fitStyle = useBgMode ? ' style="width:100%;height:100%;object-fit:cover;"' : '';
         var fallbackSvg = window.KioskData.getFallbackSVG(prod.svgType, '');
-        var imgInner = builtInSrc
+        var staticImgHtml = builtInSrc
           ? ('<img src="' + builtInSrc + '" alt="' + prod.name + '"' + fitStyle + ' onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">' + fallbackSvg + '</div>')
           : fallbackSvg;
+
+        var imgInner = staticImgHtml;
+        if (prod.featured) {
+          var customVids = st.customCardVideos || {};
+          var vObj = customVids[prod.id] || customVids['*'];
+          var fVideoSrc = (vObj && vObj.url) || prod.video || '';
+          var wantFeatSteam = (st.steamMode || 'hot') !== 'off';
+          var demoSteamOverlay = wantFeatSteam
+            ? '<div class="feat-glint"></div><canvas class="feat-steam-canvas" width="300" height="240"></canvas>'
+            : '';
+          if (fVideoSrc) {
+            imgInner =
+              '<video class="feat-card-video hidden" src="' + fVideoSrc + '" muted loop playsinline ' +
+                'onloadeddata="this.classList.remove(\'hidden\'); var s=this.parentElement.querySelector(\'.feat-static-wrap\'); if(s) s.classList.add(\'hidden\'); this.play().catch(function(){});" ' +
+                'onerror="this.remove();"></video>' +
+              '<div class="feat-static-wrap" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;">' +
+                staticImgHtml + demoSteamOverlay +
+              '</div>';
+          } else {
+            imgInner =
+              '<div class="feat-static-wrap" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;">' +
+                staticImgHtml + demoSteamOverlay +
+              '</div>';
+          }
+        }
 
         var firstSize = prod.sizes[0];
         var minPrice = firstSize.price;
@@ -297,7 +324,72 @@ window.Kiosk.catalog = {
 
     if (totalShown === 0) {
       main.innerHTML = '<div style="text-align:center; padding:80px 20px; color:var(--muted); font-size:26px; font-weight:700;">Ничего не найдено. Попробуйте другой запрос или фильтр.</div>';
+    } else {
+      this.initFeaturedSteam();
     }
+  },
+
+  initFeaturedSteam: function() {
+    var self = this;
+    var canvases = document.querySelectorAll('#cat-main .feat-steam-canvas');
+    if (self._featSteamRaf) cancelAnimationFrame(self._featSteamRaf);
+    if (!canvases.length) return;
+
+    var puffs = [];
+    for (var i = 0; i < 14; i++) {
+      puffs.push({
+        x: 70 + Math.random() * 160,
+        y: 120 + Math.random() * 90,
+        r: 14 + Math.random() * 20,
+        vy: -0.35 - Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2,
+        life: Math.random()
+      });
+    }
+
+    function step() {
+      var st = window.Kiosk.state || {};
+      var liveCanvases = document.querySelectorAll('#cat-main .feat-steam-canvas');
+      if (!liveCanvases.length) {
+        self._featSteamRaf = null;
+        return;
+      }
+      if (st.screen !== 'catalog') {
+        self._featSteamRaf = requestAnimationFrame(step);
+        return;
+      }
+      for (var pIdx = 0; pIdx < puffs.length; pIdx++) {
+        var p = puffs[pIdx];
+        p.life += 0.007;
+        p.phase += 0.03;
+        p.y += p.vy;
+        p.x += Math.sin(p.phase) * 0.35;
+        if (p.life >= 1 || p.y < 20) {
+          p.x = 75 + Math.random() * 150;
+          p.y = 165 + Math.random() * 55;
+          p.life = 0;
+        }
+      }
+      for (var c = 0; c < liveCanvases.length; c++) {
+        var cv = liveCanvases[c];
+        if (cv.closest && cv.closest('.hidden')) continue;
+        var ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, 300, 240);
+        for (var j = 0; j < puffs.length; j++) {
+          var pf = puffs[j];
+          var a = Math.sin(pf.life * Math.PI) * 0.24;
+          var g = ctx.createRadialGradient(pf.x, pf.y, 1, pf.x, pf.y, pf.r);
+          g.addColorStop(0, 'rgba(255, 250, 244, ' + a.toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(255, 240, 225, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      self._featSteamRaf = requestAnimationFrame(step);
+    }
+    self._featSteamRaf = requestAnimationFrame(step);
   },
 
   updateCartBar: function() {

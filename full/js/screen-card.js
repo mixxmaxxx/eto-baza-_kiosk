@@ -3,6 +3,8 @@ window.Kiosk = window.Kiosk || {};
 window.Kiosk.card = {
   _scrollExpanded: false,
   _photoPinned: false,
+  _steamRafId: null,
+  _steamPuffs: null,
   _addUpsellOpen: false,
   _addUpsellItemName: '',
   _addUpsellAdded: {},
@@ -22,6 +24,7 @@ window.Kiosk.card = {
     if (typeof st.sheetTop !== 'number') st.sheetTop = st.baseSheetTop;
     if (typeof st.autoFitSheet !== 'boolean') st.autoFitSheet = true;
     if (typeof st.upsellOnAdd !== 'boolean') st.upsellOnAdd = true;
+    if (!st.steamMode) st.steamMode = 'hot';
 
     this.buildDOM(root);
     this.bindEvents();
@@ -43,10 +46,13 @@ window.Kiosk.card = {
       '<div class="card-photo-stage" id="card-photo-stage">' +
         '<span class="xray-tag" style="top:170px; left:28px;">СЛОЙ 1 · z-index: 1 · Полновысотная сцена + фото</span>' +
         '<div class="card-photo-hero">' +
+          '<video id="card-photo-video" class="card-photo-video hidden" muted loop playsinline></video>' +
+          '<div class="card-warm-glint hidden" id="card-warm-glint"></div>' +
           '<div class="card-photo-inner" id="card-photo-inner">' +
             '<img id="card-photo-img" class="hidden" alt="Фото блюда" />' +
             '<div class="card-photo-svg" id="card-photo-svg"></div>' +
           '</div>' +
+          '<canvas id="card-steam-canvas" class="card-steam-canvas hidden" width="780" height="600"></canvas>' +
         '</div>' +
       '</div>' +
 
@@ -314,76 +320,187 @@ window.Kiosk.card = {
     this.renderStudioUploads(prod);
   },
 
+  shouldShowSteam: function(prod) {
+    var st = window.Kiosk.state;
+    var mode = st.steamMode || 'hot';
+    if (mode === 'off') return false;
+    if (mode === 'all') return true;
+    return window.Kiosk.isHotDish ? window.Kiosk.isHotDish(prod) : true;
+  },
+
+  startSteamLoop: function() {
+    var self = this;
+    var canvas = document.getElementById('card-steam-canvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    if (!self._steamPuffs) {
+      self._steamPuffs = [];
+      for (var i = 0; i < 26; i++) {
+        self._steamPuffs.push({
+          x: 240 + Math.random() * 300,
+          y: 260 + Math.random() * 190,
+          r: 22 + Math.random() * 38,
+          vy: -0.45 - Math.random() * 0.75,
+          vx: (Math.random() - 0.5) * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          life: Math.random()
+        });
+      }
+    }
+    if (self._steamRafId) cancelAnimationFrame(self._steamRafId);
+
+    function tick() {
+      var st = window.Kiosk.state || {};
+      if (canvas.classList.contains('hidden')) {
+        self._steamRafId = null;
+        return;
+      }
+      if (st.screen && st.screen !== 'card') {
+        self._steamRafId = requestAnimationFrame(tick);
+        return;
+      }
+      ctx.clearRect(0, 0, 780, 600);
+      for (var i = 0; i < self._steamPuffs.length; i++) {
+        var p = self._steamPuffs[i];
+        p.life += 0.0055;
+        p.phase += 0.024;
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.phase) * 0.42;
+        if (p.life >= 1 || p.y < 55) {
+          p.x = 245 + Math.random() * 290;
+          p.y = 360 + Math.random() * 110;
+          p.r = 22 + Math.random() * 36;
+          p.life = 0;
+        }
+        var alpha = Math.sin(p.life * Math.PI) * 0.16;
+        var curR = p.r * (0.85 + p.life * 0.75);
+        var grad = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, curR);
+        grad.addColorStop(0, 'rgba(255, 248, 240, ' + alpha.toFixed(3) + ')');
+        grad.addColorStop(0.55, 'rgba(255, 232, 214, ' + (alpha * 0.45).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(255, 232, 214, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, curR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      self._steamRafId = requestAnimationFrame(tick);
+    }
+    self._steamRafId = requestAnimationFrame(tick);
+  },
+
   renderPhoto: function(prod, size) {
+    var self = this;
     var st = window.Kiosk.state;
     var imgEl = document.getElementById('card-photo-img');
     var svgEl = document.getElementById('card-photo-svg');
     var inner = document.getElementById('card-photo-inner');
     var stage = document.getElementById('card-photo-stage');
-    stage.addEventListener('click', function() {
-      var prod = window.Kiosk.getProduct(st.currentItemId);
-      var startTop = self.computeInitialSheetTop(prod);
-      if ((st.sheetTop || 600) < startTop - 25) {
-        self.collapseToPhoto();
-      }
-    });
     var badge = document.getElementById('card-scale-badge');
+    var vidEl = document.getElementById('card-photo-video');
+    var steamCanvas = document.getElementById('card-steam-canvas');
+    var glintEl = document.getElementById('card-warm-glint');
 
-    stage.classList.toggle('mode-jpg', st.photoMode === 'jpg');
+    var customVids = st.customCardVideos || {};
+    var customVidObj = customVids[prod.id] || customVids['*'];
+    var videoSrc = (customVidObj && customVidObj.url) || prod.video || '';
 
-    var customForItem = (st.customPhotos && st.customPhotos[prod.id]) || {};
-    var exactCustom = customForItem[size.key];
-    var fallbackCustom = null;
-    if (!exactCustom) {
-      var keys = Object.keys(customForItem);
-      if (keys.length > 0) fallbackCustom = customForItem[keys[0]];
+    function showStaticOrSteam() {
+      stage.classList.remove('mode-video');
+      if (vidEl) {
+        try { vidEl.pause(); } catch (e) {}
+        vidEl.classList.add('hidden');
+      }
+      inner.classList.remove('hidden');
+
+      var wantSteam = self.shouldShowSteam(prod);
+      if (steamCanvas) steamCanvas.classList.toggle('hidden', !wantSteam);
+      if (glintEl) glintEl.classList.toggle('hidden', !wantSteam);
+      if (wantSteam) self.startSteamLoop();
+
+      stage.classList.toggle('mode-jpg', st.photoMode === 'jpg');
+
+      var customForItem = (st.customPhotos && st.customPhotos[prod.id]) || {};
+      var exactCustom = customForItem[size.key];
+      var fallbackCustom = null;
+      if (!exactCustom) {
+        var keys = Object.keys(customForItem);
+        if (keys.length > 0) fallbackCustom = customForItem[keys[0]];
+      }
+
+      var scaleVal = size.scale || 1.0;
+      var userScale = (typeof st.photoScale === 'number' ? st.photoScale : 100) / 100;
+      var userY = typeof st.photoOffsetY === 'number' ? st.photoOffsetY : 0;
+
+      if (exactCustom) {
+        var fScaleEx = 1.0 * userScale;
+        imgEl.onload = null;
+        imgEl.onerror = null;
+        imgEl.src = exactCustom.dataUrl;
+        imgEl.classList.remove('hidden');
+        svgEl.classList.add('hidden');
+        inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleEx.toFixed(3) + ')';
+        badge.textContent = 'Размер ' + size.key + ' · Фото (' + exactCustom.fileName + ')' + (wantSteam ? ' · Пар' : '');
+      } else if (fallbackCustom) {
+        var fScaleFb = scaleVal * userScale;
+        imgEl.onload = null;
+        imgEl.onerror = null;
+        imgEl.src = fallbackCustom.dataUrl;
+        imgEl.classList.remove('hidden');
+        svgEl.classList.add('hidden');
+        inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleFb.toFixed(3) + ')';
+        badge.textContent = 'Размер ' + size.key + ' · scale(' + fScaleFb.toFixed(2) + ')' + (wantSteam ? ' · Пар' : '');
+      } else {
+        var useBg = (st.photoMode === 'jpg') && !!size.imgBg;
+        var activeSrc = useBg ? size.imgBg : size.img;
+        var fScaleDef = (useBg ? 1.0 : scaleVal) * userScale;
+        inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleDef.toFixed(3) + ')';
+        badge.textContent = (useBg
+          ? ('Размер ' + size.key + ' · Фото с фоном')
+          : ('Размер ' + size.key + ' · scale(' + fScaleDef.toFixed(2) + ')')) + (wantSteam ? ' · Живой пар' : '');
+        svgEl.innerHTML = window.KioskData.getFallbackSVG(prod.svgType, size.label);
+        imgEl.classList.add('hidden');
+        svgEl.classList.remove('hidden');
+
+        if (activeSrc) {
+          imgEl.onload = function() {
+            imgEl.classList.remove('hidden');
+            svgEl.classList.add('hidden');
+          };
+          imgEl.onerror = function() {
+            imgEl.classList.add('hidden');
+            svgEl.classList.remove('hidden');
+          };
+          imgEl.src = activeSrc;
+        }
+      }
     }
 
-    var scaleVal = size.scale || 1.0;
-    var userScale = (typeof st.photoScale === 'number' ? st.photoScale : 100) / 100;
-    var userY = typeof st.photoOffsetY === 'number' ? st.photoOffsetY : 0;
-
-    if (exactCustom) {
-      var fScaleEx = 1.0 * userScale;
-      imgEl.onload = null;
-      imgEl.onerror = null;
-      imgEl.src = exactCustom.dataUrl;
-      imgEl.classList.remove('hidden');
-      svgEl.classList.add('hidden');
-      inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleEx.toFixed(3) + ')';
-      badge.textContent = 'Размер ' + size.key + ' · Фото (' + exactCustom.fileName + ')';
-    } else if (fallbackCustom) {
-      var fScaleFb = scaleVal * userScale;
-      imgEl.onload = null;
-      imgEl.onerror = null;
-      imgEl.src = fallbackCustom.dataUrl;
-      imgEl.classList.remove('hidden');
-      svgEl.classList.add('hidden');
-      inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleFb.toFixed(3) + ')';
-      badge.textContent = 'Размер ' + size.key + ' · scale(' + fScaleFb.toFixed(2) + ')';
-    } else {
-      var useBg = (st.photoMode === 'jpg') && !!size.imgBg;
-      var activeSrc = useBg ? size.imgBg : size.img;
-      var fScaleDef = (useBg ? 1.0 : scaleVal) * userScale;
-      inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleDef.toFixed(3) + ')';
-      badge.textContent = useBg
-        ? ('Размер ' + size.key + ' · Фото с фоном')
-        : ('Размер ' + size.key + ' · scale(' + fScaleDef.toFixed(2) + ')');
-      svgEl.innerHTML = window.KioskData.getFallbackSVG(prod.svgType, size.label);
-      imgEl.classList.add('hidden');
-      svgEl.classList.remove('hidden');
-
-      if (activeSrc) {
-        imgEl.onload = function() {
-          imgEl.classList.remove('hidden');
-          svgEl.classList.add('hidden');
-        };
-        imgEl.onerror = function() {
-          imgEl.classList.add('hidden');
-          svgEl.classList.remove('hidden');
-        };
-        imgEl.src = activeSrc;
+    if (videoSrc && vidEl) {
+      // Сначала сразу показываем фото как мгновенный poster, чтобы не было чёрного кадра
+      showStaticOrSteam();
+      vidEl.onloadeddata = function() {
+        stage.classList.remove('mode-jpg');
+        stage.classList.add('mode-video');
+        vidEl.classList.remove('hidden');
+        inner.classList.add('hidden');
+        if (steamCanvas) steamCanvas.classList.add('hidden');
+        if (glintEl) glintEl.classList.add('hidden');
+        var vName = customVidObj ? customVidObj.fileName : 'MP4 луп';
+        badge.textContent = 'Размер ' + size.key + ' · 🎬 Видео (' + vName + ')';
+        vidEl.play().catch(function() {});
+      };
+      vidEl.onerror = function() {
+        showStaticOrSteam();
+      };
+      if (vidEl.getAttribute('data-loaded-src') !== videoSrc) {
+        vidEl.setAttribute('data-loaded-src', videoSrc);
+        vidEl.src = videoSrc;
+      } else if (vidEl.readyState >= 2) {
+        vidEl.onloadeddata();
       }
+    } else {
+      if (vidEl) vidEl.removeAttribute('data-loaded-src');
+      showStaticOrSteam();
     }
   },
 
@@ -1005,10 +1122,27 @@ window.Kiosk.card = {
       e.preventDefault();
       stage.classList.remove('drag-over');
       var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (file && file.type.indexOf('image/') === 0) {
+      if (!file) return;
+      if (file.type.indexOf('video/') === 0) {
+        self.loadCardVideoFile(st.currentItemId, file);
+      } else if (file.type.indexOf('image/') === 0) {
         self.loadPhotoFile(st.currentItemId, st.currentSizeKey, file);
       }
     });
+  },
+
+  loadCardVideoFile: function(itemId, file) {
+    var st = window.Kiosk.state;
+    st.customCardVideos = st.customCardVideos || {};
+    var objUrl = URL.createObjectURL(file);
+    st.customCardVideos[itemId] = { url: objUrl, fileName: file.name };
+    // Также ставим на флагманскую карточку каталога, если загружено на текущее блюдо
+    if (itemId === 'shaurma-mushroom') {
+      st.customCardVideos['*'] = { url: objUrl, fileName: file.name };
+    }
+    this.render();
+    if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
+    if (window.Kiosk.showToast) window.Kiosk.showToast('🎬 Видео загружено в карточку: ' + file.name);
   },
 
   loadPhotoFile: function(itemId, sizeKey, file) {
@@ -1286,6 +1420,44 @@ window.Kiosk.card = {
         self.recalcAutoSheetTop();
         window.Kiosk.router.go('card');
         if (window.Kiosk.showToast) window.Kiosk.showToast('Выбрано 6 добавок — шторка поднялась на фото');
+      });
+    }
+
+    var cardVidBtn = document.getElementById('btn-upload-card-video');
+    var cardVidInp = document.getElementById('input-card-video-file');
+    var cardVidClear = document.getElementById('btn-clear-card-video');
+    if (cardVidBtn && cardVidInp) {
+      cardVidBtn.addEventListener('click', function() { cardVidInp.click(); });
+      cardVidInp.addEventListener('change', function() {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        self.loadCardVideoFile(st.currentItemId, file);
+        if (cardVidClear) cardVidClear.classList.remove('hidden');
+        window.Kiosk.router.go('card');
+      });
+    }
+    if (cardVidClear) {
+      cardVidClear.addEventListener('click', function() {
+        st.customCardVideos = {};
+        cardVidClear.classList.add('hidden');
+        self.render();
+        if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
+        if (window.Kiosk.showToast) window.Kiosk.showToast('Видео убрано — включён живой пар на фото');
+      });
+    }
+
+    var steamBtns = document.querySelectorAll('[data-steam-mode]');
+    for (var sm = 0; sm < steamBtns.length; sm++) {
+      steamBtns[sm].classList.toggle('active', steamBtns[sm].getAttribute('data-steam-mode') === (st.steamMode || 'hot'));
+      steamBtns[sm].addEventListener('click', function() {
+        var val = this.getAttribute('data-steam-mode');
+        st.steamMode = val;
+        for (var k = 0; k < steamBtns.length; k++) {
+          steamBtns[k].classList.toggle('active', steamBtns[k].getAttribute('data-steam-mode') === val);
+        }
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+        self.render();
+        if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
       });
     }
 

@@ -18,6 +18,19 @@ window.Kiosk.router = {
       navBtns[j].classList.toggle('active', navBtns[j].getAttribute('data-nav') === screenName);
     }
 
+    // Ставим видео на паузу на неактивных экранах, чтобы не нагружать киоск
+    var cardVid = document.getElementById('card-photo-video');
+    if (cardVid && screenName !== 'card') {
+      try { cardVid.pause(); } catch (e) {}
+    }
+    var featVids = document.querySelectorAll('.feat-card-video');
+    for (var fv = 0; fv < featVids.length; fv++) {
+      try {
+        if (screenName === 'catalog') featVids[fv].play().catch(function() {});
+        else featVids[fv].pause();
+      } catch (e) {}
+    }
+
     if (screenName === 'card' && window.Kiosk.card) {
       if (opts.itemId) window.Kiosk.card.open(opts.itemId);
       else window.Kiosk.card.render();

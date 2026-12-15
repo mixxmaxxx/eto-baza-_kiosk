@@ -136,7 +136,7 @@ window.KioskData.CATEGORIES = [
 window.KioskData.PRODUCTS = [
   // 1. ХИТЫ И АКЦИИ (Акцентная карточка 2x2)
   {
-    id: 'shaurma-mushroom', category: 'hits', name: 'Грибная Шаурма', featured: true,
+    id: 'shaurma-mushroom', category: 'hits', name: 'Грибная Шаурма', featured: true, video: 'assets/video/card-hero.mp4',
     desc: 'Курица гриль, жареные шампиньоны, сливочно-грибной соус, сыр чеддер и хрустящие овощи в тонком лаваше',
     tags: ['hit', 'new', 'nopork'], badges: [{ text: 'ХИТ', type: 'hit' }, { text: 'НОВИНКА', type: 'new' }],
     modGroupKey: 'shaurma', removable: ['Свежий лук', 'Помидоры', 'Огурцы марин.', 'Капуста пекинская', 'Укроп'],

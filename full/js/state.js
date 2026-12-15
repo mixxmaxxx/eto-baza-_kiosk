@@ -10,6 +10,7 @@ window.Kiosk.DEFAULT_PREFS = {
   baseSheetTop: 600,
   autoFitSheet: true,
   upsellOnAdd: true,
+  steamMode: 'hot',
   bannerPos: 'top'
 };
 
@@ -43,11 +44,13 @@ window.Kiosk.state = {
   sheetTop: 600,
   autoFitSheet: true,
   upsellOnAdd: true,
+  steamMode: 'hot',
   studioOpen: false,
   hintsMode: false,
   xray: false,
   customPhotos: {},
   customModPhotos: {},
+  customCardVideos: {},
 
   // Корзина, Айко и оплата
   cart: [],
@@ -86,6 +89,7 @@ window.Kiosk.resetPrefs = function() {
   window.Kiosk.state.sheetTop = window.Kiosk.state.baseSheetTop;
   window.Kiosk.state.customPhotos = {};
   window.Kiosk.state.customModPhotos = {};
+  window.Kiosk.state.customCardVideos = {};
   try { localStorage.removeItem('eto_baza_kiosk_prefs_v13'); } catch (e) {}
 };
 
@@ -108,4 +112,10 @@ window.Kiosk.showToast = function(text) {
   window.Kiosk._toastTimer = setTimeout(function() {
     el.classList.remove('show');
   }, 2200);
+};
+
+window.Kiosk.isHotDish = function(prod) {
+  if (!prod) return true;
+  var hotCats = ['hits', 'shaurma', 'burgers', 'pizza', 'combo', 'bento', 'rolls', 'snacks', 'coffee'];
+  return hotCats.indexOf(prod.category) !== -1;
 };
