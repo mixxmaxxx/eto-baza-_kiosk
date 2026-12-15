@@ -1021,3 +1021,14 @@
     linear-gradient(115deg, transparent 32%, rgba(255, 245, 230, 0.14) 50%, transparent 68%);
   animation: warmGlintSweep 5.4s ease-in-out infinite;
 }
+
+
+.card-pill-btn.media-video-on {
+  border-color: rgba(235, 122, 103, 0.78);
+  background: rgba(235, 122, 103, 0.24);
+}
+.card-screen.theme-light .card-pill-btn.media-video-on {
+  border-color: #EB7A67;
+  background: rgba(235, 122, 103, 0.16);
+  color: #B93824;
+}

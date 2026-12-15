@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Эталон карточки товара · Киоск «это база» (1080×1920)</title>
-  <link rel="stylesheet" href="css/base.css?v=21" />
-  <link rel="stylesheet" href="css/card.css?v=21" />
-  <link rel="stylesheet" href="css/modals.css?v=21" />
-  <link rel="stylesheet" href="css/spec-hints.css?v=21" />
+  <link rel="stylesheet" href="css/base.css?v=22" />
+  <link rel="stylesheet" href="css/card.css?v=22" />
+  <link rel="stylesheet" href="css/modals.css?v=22" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=22" />
   <style>
     .blueprint-3d .kiosk-scaler {
       transform-style: preserve-3d;
@@ -81,7 +81,12 @@
       </div>
 
       <div class="studio-sec">
-        <div class="studio-label">2. Режим фото</div>
+        <div class="studio-label">2. Видео или Фото (сравнение)</div>
+        <div class="studio-toggle-row">
+          <button class="studio-toggle active" data-media-mode="video">🎬 Видео</button>
+          <button class="studio-toggle" data-media-mode="photo">🖼 Фото</button>
+        </div>
+        <div class="studio-label" style="margin-top:4px;">Тип фотографий (в режиме Фото)</div>
         <div class="studio-toggle-row">
           <button class="studio-toggle active" id="mode-png-btn">PNG (альфа)</button>
           <button class="studio-toggle" id="mode-jpg-btn">JPG (с фоном)</button>
@@ -121,12 +126,12 @@ background: rgba(20, 21, 26, 0.58);</div>
     </aside>
   </main>
 
-  <script src="data/assets-inline.js?v=21"></script>
-  <script src="data/promos.js?v=21"></script>
-  <script src="data/menu.js?v=21"></script>
-  <script src="js/state.js?v=21"></script>
-  <script src="js/screen-card.js?v=21"></script>
-  <script src="js/spec-hints.js?v=21"></script>
+  <script src="data/assets-inline.js?v=22"></script>
+  <script src="data/promos.js?v=22"></script>
+  <script src="data/menu.js?v=22"></script>
+  <script src="js/state.js?v=22"></script>
+  <script src="js/screen-card.js?v=22"></script>
+  <script src="js/spec-hints.js?v=22"></script>
   <script>
     (function() {
       window.Kiosk.router = {

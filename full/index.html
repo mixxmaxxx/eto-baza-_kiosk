@@ -4,20 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Киоск «это база — здесь еда» (Полная модульная версия)</title>
-  <link rel="stylesheet" href="css/base.css?v=21" />
-  <link rel="stylesheet" href="css/idle.css?v=21" />
-  <link rel="stylesheet" href="css/catalog.css?v=21" />
-  <link rel="stylesheet" href="css/card.css?v=21" />
-  <link rel="stylesheet" href="css/combo.css?v=21" />
-  <link rel="stylesheet" href="css/modals.css?v=21" />
-  <link rel="stylesheet" href="css/spec-hints.css?v=21" />
+  <link rel="stylesheet" href="css/base.css?v=22" />
+  <link rel="stylesheet" href="css/idle.css?v=22" />
+  <link rel="stylesheet" href="css/catalog.css?v=22" />
+  <link rel="stylesheet" href="css/card.css?v=22" />
+  <link rel="stylesheet" href="css/combo.css?v=22" />
+  <link rel="stylesheet" href="css/modals.css?v=22" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=22" />
 </head>
 <body>
   <!-- Верхняя панель переключения экранов -->
   <header class="dev-topbar">
     <div class="dev-brand">
       <span>ЭТО БАЗА · 1080×1920</span>
-      <span class="dev-badge">Полная сборка v21</span>
+      <span class="dev-badge">Полная сборка v22</span>
     </div>
     <nav class="dev-nav">
       <button class="dev-btn" data-nav="idle">1. Заставка</button>
@@ -112,8 +112,12 @@ background: rgba(20, 21, 26, 0.58);</div>
 
       <div class="studio-sec">
         <div class="studio-label">5. Видеолуп и живой пар (Карточка)</div>
+        <div class="studio-toggle-row">
+          <button class="studio-toggle active" data-media-mode="video">🎬 Видео</button>
+          <button class="studio-toggle" data-media-mode="photo">🖼 Фото</button>
+        </div>
         <div style="font-size:11px; color:#9CA3AF; line-height:1.35;">
-          Пока не загружен MP4, на фото работает демо-пар и тёплый блик.
+          Переключайте «Видео / Фото» для сравнения. В режиме Фото на горячих блюдах работает живой пар.
         </div>
         <div style="display:flex; gap:6px;">
           <button class="dev-btn" id="btn-upload-card-video" style="flex:1; justify-content:center;">🎬 MP4 в карточку</button>
@@ -146,18 +150,18 @@ background: rgba(20, 21, 26, 0.58);</div>
   </main>
 
   <!-- Данные и модули -->
-  <script src="data/assets-inline.js?v=21"></script>
-  <script src="data/promos.js?v=21"></script>
-  <script src="data/menu.js?v=21"></script>
-  <script src="js/state.js?v=21"></script>
-  <script src="js/router.js?v=21"></script>
-  <script src="js/screen-idle.js?v=21"></script>
-  <script src="js/screen-catalog.js?v=21"></script>
-  <script src="js/screen-card.js?v=21"></script>
-  <script src="js/screen-combo.js?v=21"></script>
-  <script src="js/screen-cart.js?v=21"></script>
-  <script src="js/screen-queue.js?v=21"></script>
-  <script src="js/spec-hints.js?v=21"></script>
-  <script src="js/app.js?v=21"></script>
+  <script src="data/assets-inline.js?v=22"></script>
+  <script src="data/promos.js?v=22"></script>
+  <script src="data/menu.js?v=22"></script>
+  <script src="js/state.js?v=22"></script>
+  <script src="js/router.js?v=22"></script>
+  <script src="js/screen-idle.js?v=22"></script>
+  <script src="js/screen-catalog.js?v=22"></script>
+  <script src="js/screen-card.js?v=22"></script>
+  <script src="js/screen-combo.js?v=22"></script>
+  <script src="js/screen-cart.js?v=22"></script>
+  <script src="js/screen-queue.js?v=22"></script>
+  <script src="js/spec-hints.js?v=22"></script>
+  <script src="js/app.js?v=22"></script>
 </body>
 </html>

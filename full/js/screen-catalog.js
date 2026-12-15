@@ -25,6 +25,8 @@ window.Kiosk.catalog = {
   buildDOM: function(root) {
     var orderType = (window.Kiosk.state && window.Kiosk.state.orderType) || 'dine-in';
     var typeLabel = orderType === 'takeaway' ? '🛍 С собой' : '🍽 В зале';
+    var mediaMode = (window.Kiosk.state && window.Kiosk.state.mediaMode) || 'video';
+    var mediaLabel = mediaMode === 'photo' ? '🖼 Фото' : '🎬 Видео';
 
     root.innerHTML =
       '<div class="video-strip" id="video-strip" title="Нажмите, чтобы перейти к акции">' +
@@ -48,6 +50,7 @@ window.Kiosk.catalog = {
             '<div class="brand-logo-sub">здесь еда · ул. Ленина, 72</div>' +
           '</div>' +
           '<button class="filter-chip" id="cat-order-type-btn" style="background:#FFF1EE; color:#D65E4A; font-weight:800;">' + typeLabel + '</button>' +
+          '<button class="filter-chip" id="cat-media-btn" title="Сравнить видеолупы и фото в каталоге" style="background:' + (mediaMode === 'photo' ? '#F3F4F6' : '#18181B') + '; color:' + (mediaMode === 'photo' ? '#18181B' : '#FFFFFF') + '; font-weight:800;">' + mediaLabel + '</button>' +
           '<div class="search-box">' +
             '<span class="search-icon">🔍</span>' +
             '<input type="text" class="search-input" id="cat-search" placeholder="Найти шаурму, бургер, пиццу..." />' +
@@ -92,6 +95,24 @@ window.Kiosk.catalog = {
         var next = window.Kiosk.state.orderType === 'takeaway' ? 'dine-in' : 'takeaway';
         window.Kiosk.state.orderType = next;
         typeBtn.textContent = next === 'takeaway' ? '🛍 С собой' : '🍽 В зале';
+      });
+    }
+
+    var catMediaBtn = document.getElementById('cat-media-btn');
+    if (catMediaBtn) {
+      catMediaBtn.addEventListener('click', function() {
+        var st = window.Kiosk.state;
+        st.mediaMode = (st.mediaMode === 'photo') ? 'video' : 'photo';
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+        self.syncMediaBtn();
+        self.renderCatalogContent();
+        if (window.Kiosk.card) {
+          window.Kiosk.card.syncMediaModeButtons();
+          window.Kiosk.card.render();
+        }
+        if (window.Kiosk.showToast) {
+          window.Kiosk.showToast(st.mediaMode === 'photo' ? '🖼 Каталог: режим Фото' : '🎬 Каталог: режим Видео');
+        }
       });
     }
 
@@ -266,7 +287,8 @@ window.Kiosk.catalog = {
 
         var customVids = st.customCardVideos || {};
         var vObj = customVids[prod.id] || (prod.featured ? customVids['*'] : null);
-        var cardVideoSrc = (vObj && vObj.url) || prod.video || '';
+        var rawCardVid = (vObj && vObj.url) || prod.video || '';
+        var cardVideoSrc = (st.mediaMode === 'photo') ? '' : rawCardVid;
         var imgInner = staticImgHtml;
 
         if (prod.featured || cardVideoSrc) {
@@ -413,6 +435,15 @@ window.Kiosk.catalog = {
       self._featSteamRaf = requestAnimationFrame(step);
     }
     self._featSteamRaf = requestAnimationFrame(step);
+  },
+
+  syncMediaBtn: function() {
+    var btn = document.getElementById('cat-media-btn');
+    if (!btn) return;
+    var isPhoto = ((window.Kiosk.state && window.Kiosk.state.mediaMode) || 'video') === 'photo';
+    btn.textContent = isPhoto ? '🖼 Фото' : '🎬 Видео';
+    btn.style.background = isPhoto ? '#F3F4F6' : '#18181B';
+    btn.style.color = isPhoto ? '#18181B' : '#FFFFFF';
   },
 
   updateCartBar: function() {

@@ -2,6 +2,7 @@ window.Kiosk = window.Kiosk || {};
 
 window.Kiosk.DEFAULT_PREFS = {
   glassTheme: 'dark',
+  mediaMode: 'video',
   photoMode: 'png',
   sheetBlur: 26,
   sheetAlpha: 0.58,
@@ -35,6 +36,7 @@ window.Kiosk.state = {
 
   // Дизайн и Студия
   glassTheme: 'dark',   // 'dark' | 'light'
+  mediaMode: 'video',   // 'video' | 'photo'
   photoMode: 'png',     // 'png' | 'jpg'
   sheetBlur: 26,
   sheetAlpha: 0.58,
