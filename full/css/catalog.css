@@ -1,18 +1,47 @@
+/* Экран каталога: без верхних отступов, полоска-баннер вплотную к y=0 */
+#screen-catalog { padding: 0; margin: 0; }
+
 .video-strip {
-  width: 100%; height: 168px; background: var(--dark); position: relative; flex-shrink: 0; overflow: hidden; cursor: pointer;
+  width: 100%; height: 168px; margin: 0; padding: 0; border-radius: 0;
+  background: var(--dark); position: relative; flex-shrink: 0; overflow: hidden; cursor: pointer;
+  order: 1;
 }
+#screen-catalog .cat-header { order: 2; }
+#screen-catalog .cat-body { order: 3; }
+
+/* Режим: полоска-баннер снизу (над плашкой корзины) */
+#screen-catalog.banner-bottom .video-strip {
+  order: 4;
+  margin-bottom: 138px;
+  border-top: 2px solid rgba(255, 255, 255, 0.12);
+}
+#screen-catalog.banner-bottom .cat-sidebar { padding-bottom: 40px; }
+#screen-catalog.banner-bottom .cat-main { padding-bottom: 40px; }
+
+/* Режим: полоска-баннер скрыта */
+#screen-catalog.banner-off .video-strip { display: none; }
+
 .video-strip video, .video-strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .video-strip-overlay {
-  position: absolute; inset: 0; padding: 20px 36px; display: flex; align-items: center; justify-content: space-between;
+  position: absolute; inset: 0; padding: 16px 36px 28px; display: flex; align-items: center; justify-content: space-between;
   background: linear-gradient(90deg, rgba(20,20,22,0.82) 0%, rgba(20,20,22,0.35) 55%, rgba(20,20,22,0.72) 100%);
   color: #fff; pointer-events: none;
 }
-.vs-tag { display: inline-block; background: var(--coral); color: #fff; font-size: 16px; font-weight: 800; padding: 5px 14px; border-radius: 99px; text-transform: uppercase; margin-bottom: 8px; }
+.vs-tag { display: inline-block; background: var(--coral); color: #fff; font-size: 16px; font-weight: 800; padding: 5px 14px; border-radius: 99px; text-transform: uppercase; margin-bottom: 6px; }
 .vs-title { font-size: 34px; font-weight: 900; line-height: 1.08; margin: 0; }
 .vs-sub { font-size: 20px; color: #E5E7EB; margin-top: 4px; }
 .vs-cta { background: #fff; color: var(--ink); font-size: 22px; font-weight: 800; padding: 16px 28px; border-radius: 18px; }
-.vs-progress { position: absolute; left: 36px; right: 36px; bottom: 10px; display: flex; gap: 8px; }
-.vs-bar { flex: 1; height: 5px; background: rgba(255,255,255,0.22); border-radius: 99px; overflow: hidden; }
+
+/* Нижний интерактивный переключатель сцен внутри баннера */
+.vs-progress {
+  position: absolute; left: 36px; right: 36px; bottom: 0; height: 28px;
+  display: flex; align-items: center; gap: 10px; z-index: 6;
+}
+.vs-bar-btn {
+  flex: 1; height: 28px; background: transparent; border: none; padding: 0;
+  cursor: pointer; display: flex; align-items: center;
+}
+.vs-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.26); border-radius: 99px; overflow: hidden; }
 .vs-bar-fill { height: 100%; width: 0%; background: var(--coral); transition: width 0.2s linear; }
 
 .cat-header { background: var(--surface); padding: 18px 28px 14px; border-bottom: 1px solid var(--line); flex-shrink: 0; }

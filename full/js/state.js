@@ -6,6 +6,7 @@ window.Kiosk.state = {
   activeCategory: 'hits',
   activeFilter: 'all',
   searchQuery: '',
+  bannerPos: 'top',     // 'top' | 'bottom' | 'off'
 
   // Карточка товара
   currentItemId: 'shaurma-mushroom',

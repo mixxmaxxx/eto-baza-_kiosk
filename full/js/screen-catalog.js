@@ -16,6 +16,8 @@ window.Kiosk.catalog = {
     this.renderCatalogContent();
     this.bindEvents();
     this.initVideoStrip();
+    this.applyBannerPos((window.Kiosk.state && window.Kiosk.state.bannerPos) || 'top');
+    this.bindBannerStudioControls();
     this.updateCartBar();
   },
 
@@ -345,17 +347,6 @@ window.Kiosk.catalog = {
       });
     }
 
-    var progWrap = document.getElementById('vs-progress');
-    if (progWrap) {
-      progWrap.innerHTML = '';
-      cfg.scenes.forEach(function(_, i) {
-        var bar = document.createElement('div');
-        bar.className = 'vs-bar';
-        bar.innerHTML = '<div class="vs-bar-fill" id="vs-fill-' + i + '"></div>';
-        progWrap.appendChild(bar);
-      });
-    }
-
     function applyScene(idx) {
       var sc = cfg.scenes[idx];
       if (!sc) return;
@@ -368,6 +359,29 @@ window.Kiosk.catalog = {
       var cEl = document.getElementById('vs-cta');
       if (cEl) cEl.textContent = sc.cta;
     }
+    var progWrap = document.getElementById('vs-progress');
+    if (progWrap) {
+      progWrap.innerHTML = '';
+      cfg.scenes.forEach(function(sc, i) {
+        var btn = document.createElement('button');
+        btn.className = 'vs-bar-btn';
+        btn.title = sc.title || ('Баннер ' + (i + 1));
+        btn.innerHTML = '<div class="vs-bar"><div class="vs-bar-fill" id="vs-fill-' + i + '"></div></div>';
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          self._sceneIdx = i;
+          self._sceneProgress = 0;
+          applyScene(i);
+          for (var k = 0; k < cfg.scenes.length; k++) {
+            var f = document.getElementById('vs-fill-' + k);
+            if (!f) continue;
+            f.style.width = k < i ? '100%' : '0%';
+          }
+        });
+        progWrap.appendChild(btn);
+      });
+    }
+
     applyScene(0);
 
     var canvas = document.getElementById('strip-canvas');
@@ -429,5 +443,36 @@ window.Kiosk.catalog = {
         else fill.style.width = '0%';
       }
     }, 200);
+  }
+,
+
+  applyBannerPos: function(pos) {
+    var root = document.getElementById('screen-catalog');
+    if (!root) return;
+    window.Kiosk.state = window.Kiosk.state || {};
+    window.Kiosk.state.bannerPos = pos;
+    root.classList.toggle('banner-bottom', pos === 'bottom');
+    root.classList.toggle('banner-off', pos === 'off');
+
+    var btns = document.querySelectorAll('[data-banner-pos]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-banner-pos') === pos);
+    }
+  },
+
+  bindBannerStudioControls: function() {
+    var self = this;
+    var btns = document.querySelectorAll('[data-banner-pos]');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i]._boundBanner) continue;
+      btns[i]._boundBanner = true;
+      btns[i].addEventListener('click', function() {
+        var pos = this.getAttribute('data-banner-pos');
+        self.applyBannerPos(pos);
+        if (window.Kiosk.router && window.Kiosk.state.screen !== 'catalog') {
+          window.Kiosk.router.go('catalog');
+        }
+      });
+    }
   }
 };

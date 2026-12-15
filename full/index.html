@@ -4,19 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Киоск «это база — здесь еда» (Полная модульная версия)</title>
-  <link rel="stylesheet" href="css/base.css?v=10" />
-  <link rel="stylesheet" href="css/idle.css?v=10" />
-  <link rel="stylesheet" href="css/catalog.css?v=10" />
-  <link rel="stylesheet" href="css/card.css?v=10" />
-  <link rel="stylesheet" href="css/combo.css?v=10" />
-  <link rel="stylesheet" href="css/modals.css?v=10" />
+  <link rel="stylesheet" href="css/base.css?v=11" />
+  <link rel="stylesheet" href="css/idle.css?v=11" />
+  <link rel="stylesheet" href="css/catalog.css?v=11" />
+  <link rel="stylesheet" href="css/card.css?v=11" />
+  <link rel="stylesheet" href="css/combo.css?v=11" />
+  <link rel="stylesheet" href="css/modals.css?v=11" />
 </head>
 <body>
   <!-- Верхняя панель переключения экранов -->
   <header class="dev-topbar">
     <div class="dev-brand">
       <span>ЭТО БАЗА · 1080×1920</span>
-      <span class="dev-badge">Полная сборка v10</span>
+      <span class="dev-badge">Полная сборка v11</span>
     </div>
     <nav class="dev-nav">
       <button class="dev-btn" data-nav="idle">1. Заставка</button>
@@ -105,6 +105,12 @@ background: rgba(20, 21, 26, 0.74);</div>
       <div class="studio-sec">
         <div class="studio-label">5. Быстрые тесты</div>
         <button class="dev-btn" id="btn-preset-6mods" style="width:100%;">⚡ Выбрать 6 допов (тест гибрида)</button>
+        <div style="font-size:11px; color:#9CA3AF; font-weight:700; margin-top:4px;">Положение полоски-баннера (Каталог)</div>
+        <div class="studio-toggle-row">
+          <button class="studio-toggle active" data-banner-pos="top">Сверху</button>
+          <button class="studio-toggle" data-banner-pos="bottom">Снизу</button>
+          <button class="studio-toggle" data-banner-pos="off">Скрыть</button>
+        </div>
         <button class="dev-btn" id="btn-upload-video" style="width:100%;">🎬 Загрузить свой .mp4 в полоску</button>
         <input type="file" id="input-video-file" accept="video/mp4,video/webm" class="hidden" />
       </div>
@@ -112,16 +118,16 @@ background: rgba(20, 21, 26, 0.74);</div>
   </main>
 
   <!-- Данные и модули -->
-  <script src="data/promos.js?v=10"></script>
-  <script src="data/menu.js?v=10"></script>
-  <script src="js/state.js?v=10"></script>
-  <script src="js/router.js?v=10"></script>
-  <script src="js/screen-idle.js?v=10"></script>
-  <script src="js/screen-catalog.js?v=10"></script>
-  <script src="js/screen-card.js?v=10"></script>
-  <script src="js/screen-combo.js?v=10"></script>
-  <script src="js/screen-cart.js?v=10"></script>
-  <script src="js/screen-queue.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="data/promos.js?v=11"></script>
+  <script src="data/menu.js?v=11"></script>
+  <script src="js/state.js?v=11"></script>
+  <script src="js/router.js?v=11"></script>
+  <script src="js/screen-idle.js?v=11"></script>
+  <script src="js/screen-catalog.js?v=11"></script>
+  <script src="js/screen-card.js?v=11"></script>
+  <script src="js/screen-combo.js?v=11"></script>
+  <script src="js/screen-cart.js?v=11"></script>
+  <script src="js/screen-queue.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>
