@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Эталон карточки товара · Киоск «это база» (1080×1920)</title>
+  <link rel="stylesheet" href="css/base.css?v=15" />
+  <link rel="stylesheet" href="css/card.css?v=15" />
+  <link rel="stylesheet" href="css/modals.css?v=15" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=15" />
+  <style>
+    .blueprint-3d .kiosk-scaler {
+      transform-style: preserve-3d;
+      overflow: visible;
+      box-shadow: none;
+      background: transparent;
+    }
+    .blueprint-3d .card-screen {
+      transform-style: preserve-3d;
+      transform: perspective(1800px) rotateY(-22deg) rotateX(8deg);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: visible;
+      border-radius: 44px;
+    }
+    .blueprint-3d .card-photo-stage { transform: translateZ(0px); border-radius: 44px; outline: 4px dashed #3B82F6; }
+    .blueprint-3d .card-glass-sheet { transform: translateZ(90px); outline: 4px dashed #10B981; }
+    .blueprint-3d .card-bottom-dock { transform: translateZ(170px); outline: 4px dashed #EC4899; border-radius: 0 0 44px 44px; }
+    .bp-legend {
+      font-size: 12px; color: #D1D5DB; line-height: 1.45;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .bp-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <header class="dev-topbar">
+    <div class="dev-brand">
+      <span>ЭТАЛОН КАРТОЧКИ · 1080×1920</span>
+      <span class="dev-badge">Слои + Стекло</span>
+    </div>
+    <nav class="dev-nav">
+      <a href="wiki.html" class="dev-btn wiki-link">← Вики ТЗ</a>
+      <a href="index.html" class="dev-btn">Открыть киоск</a>
+      <button class="dev-btn active" id="bp-preset-shaurma">🌯 Шаурма (L/XL/XXL)</button>
+      <button class="dev-btn" id="bp-preset-drink">☕ Стаканчики (0.3/0.4/0.5)</button>
+      <button class="dev-btn" id="btn-toggle-hints">💡 Описание ТЗ</button>
+      <button class="dev-btn" id="btn-xray">🔍 Рентген слоёв</button>
+      <button class="dev-btn" id="bp-btn-3d">🧊 3D-разрез</button>
+      <button class="dev-btn" id="btn-preset-20mods">📜 20 допов (лендинг)</button>
+      <button class="dev-btn" id="btn-preset-6mods">⚡ 6 допов</button>
+    </nav>
+  </header>
+
+  <main class="workspace" id="bp-workspace">
+    <div class="kiosk-stage" id="kiosk-stage">
+      <div class="kiosk-scaler" id="kiosk-scaler">
+        <div class="toast" id="kiosk-toast">Готово</div>
+        <section class="screen card-screen active" id="screen-card"></section>
+      </div>
+    </div>
+
+    <aside class="studio-panel" id="studio-panel">
+      <h3>
+        <span>🎛 Инспектор и Студия</span>
+        <span style="font-size:11px; color:#9CA3AF;">Эталон ТЗ</span>
+      </h3>
+
+      <div class="studio-sec">
+        <div class="studio-label">Архитектура слоёв (z-index)</div>
+        <div class="bp-legend">
+          <div><span class="bp-dot" style="background:#3B82F6;"></span><b>Слой 1 (z:1):</b> Полновысотный фон + фото блюда</div>
+          <div><span class="bp-dot" style="background:#10B981;"></span><b>Слой 2 (z:2):</b> Матовое стекло + Sticky-шапка</div>
+          <div><span class="bp-dot" style="background:#F59E0B;"></span><b>Sticky:</b> Парящие размеры + гибрид допов</div>
+          <div><span class="bp-dot" style="background:#EC4899;"></span><b>Слой 3 (z:3):</b> Фиксированный 2-этажный док</div>
+        </div>
+      </div>
+
+      <div class="studio-sec">
+        <div class="studio-label">1. Свои фото на размеры</div>
+        <div id="studio-uploads-container"></div>
+      </div>
+
+      <div class="studio-sec">
+        <div class="studio-label">2. Режим фото</div>
+        <div class="studio-toggle-row">
+          <button class="studio-toggle active" id="mode-png-btn">PNG (альфа)</button>
+          <button class="studio-toggle" id="mode-jpg-btn">JPG (с фоном)</button>
+        </div>
+      </div>
+
+      <div class="studio-sec">
+        <div class="studio-label">3. Фото и высота шторки</div>
+        <div class="studio-range-row">
+          <div><span>Размер фото</span><strong id="val-photo-scale">100%</strong></div>
+          <input type="range" id="range-photo-scale" min="60" max="150" value="100" />
+        </div>
+        <div class="studio-range-row">
+          <div><span>Сдвиг фото (вверх / вниз)</span><strong id="val-photo-y">0px</strong></div>
+          <input type="range" id="range-photo-y" min="-220" max="220" value="0" />
+        </div>
+        <div class="studio-range-row">
+          <div><span>Высота шторки (размеры и допы)</span><strong id="val-sheet-top">610px</strong></div>
+          <input type="range" id="range-sheet-top" min="420" max="840" value="610" />
+        </div>
+        <button class="dev-btn" id="btn-reset-layout" style="width:100%; justify-content:center;">↺ Сбросить положение</button>
+      </div>
+
+      <div class="studio-sec">
+        <div class="studio-label">4. Параметры стекла</div>
+        <div class="studio-range-row">
+          <div><span>Размытие (blur)</span><strong id="val-blur">26px</strong></div>
+          <input type="range" id="range-blur" min="0" max="48" value="26" />
+        </div>
+        <div class="studio-range-row">
+          <div><span>Плотность</span><strong id="val-alpha">58%</strong></div>
+          <input type="range" id="range-alpha" min="35" max="96" value="58" />
+        </div>
+        <div class="studio-code" id="studio-css-preview">backdrop-filter: blur(26px) saturate(185%);
+background: rgba(20, 21, 26, 0.58);</div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="data/promos.js?v=15"></script>
+  <script src="data/menu.js?v=15"></script>
+  <script src="js/state.js?v=15"></script>
+  <script src="js/screen-card.js?v=15"></script>
+  <script src="js/spec-hints.js?v=15"></script>
+  <script>
+    (function() {
+      window.Kiosk.router = {
+        go: function(screenName) {
+          if (screenName === 'catalog') window.location.href = 'index.html?screen=catalog';
+          else if (window.Kiosk.card) window.Kiosk.card.render();
+        }
+      };
+
+      function fit() {
+        var stage = document.getElementById('kiosk-stage');
+        var scaler = document.getElementById('kiosk-scaler');
+        var availH = stage.clientHeight - 8;
+        var availW = window.innerWidth - 400;
+        var scale = Math.min(availH / 1920, availW / 1080, 0.54);
+        scaler.style.transform = 'scale(' + scale + ')';
+        stage.style.width = Math.round(1080 * scale) + 'px';
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        window.Kiosk.card.init();
+        window.Kiosk.state.screen = 'card';
+        window.Kiosk.card.open('shaurma-mushroom');
+        if (window.Kiosk.hints) window.Kiosk.hints.init();
+
+        var btnSh = document.getElementById('bp-preset-shaurma');
+        var btnDr = document.getElementById('bp-preset-drink');
+        btnSh.addEventListener('click', function() {
+          btnSh.classList.add('active'); btnDr.classList.remove('active');
+          window.Kiosk.state.screen = 'card';
+        window.Kiosk.card.open('shaurma-mushroom');
+        if (window.Kiosk.hints) window.Kiosk.hints.init();
+        });
+        btnDr.addEventListener('click', function() {
+          btnDr.classList.add('active'); btnSh.classList.remove('active');
+          window.Kiosk.card.open('coffee-latte');
+        });
+
+        var btn3d = document.getElementById('bp-btn-3d');
+        btn3d.addEventListener('click', function() {
+          var ws = document.getElementById('bp-workspace');
+          var on = ws.classList.toggle('blueprint-3d');
+          btn3d.classList.toggle('active', on);
+        });
+
+        fit();
+        window.addEventListener('resize', fit);
+      });
+    })();
+  </script>
+</body>
+</html>
