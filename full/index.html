@@ -4,20 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Киоск «это база — здесь еда» (Полная модульная версия)</title>
-  <link rel="stylesheet" href="css/base.css?v=53" />
-  <link rel="stylesheet" href="css/idle.css?v=53" />
-  <link rel="stylesheet" href="css/catalog.css?v=53" />
-  <link rel="stylesheet" href="css/card.css?v=53" />
-  <link rel="stylesheet" href="css/combo.css?v=53" />
-  <link rel="stylesheet" href="css/modals.css?v=53" />
-  <link rel="stylesheet" href="css/spec-hints.css?v=53" />
+  <link rel="stylesheet" href="css/base.css?v=54" />
+  <link rel="stylesheet" href="css/idle.css?v=54" />
+  <link rel="stylesheet" href="css/catalog.css?v=54" />
+  <link rel="stylesheet" href="css/card.css?v=54" />
+  <link rel="stylesheet" href="css/combo.css?v=54" />
+  <link rel="stylesheet" href="css/modals.css?v=54" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=54" />
 </head>
 <body>
   <!-- Верхняя панель переключения экранов -->
   <header class="dev-topbar">
     <div class="dev-brand">
       <span>ЭТО БАЗА<span class="dev-brand-res"> · 1080×1920</span></span>
-      <span class="dev-badge">v53</span>
+      <span class="dev-badge">v54</span>
     </div>
     <div class="dev-nav-wrap" id="dev-nav-wrap">
       <button type="button" class="dev-nav-arrow" id="dev-nav-prev" title="Прокрутить меню влево">‹</button>
@@ -85,7 +85,23 @@
       </div>
 
       <div class="studio-sec">
-        <div class="studio-label">3. Фото и автоподстройка шторки</div>
+        <div class="studio-label">3. Элементы карточки (тест видов)</div>
+        <div style="font-size:11px; color:#9CA3AF; line-height:1.35;">
+          Включайте и отключайте блоки карточки, чтобы проверить блюда с разным составом параметров.
+        </div>
+        <div class="studio-toggle-row">
+          <button type="button" class="studio-toggle active" id="btn-toggle-demo-removable" title="Показать или скрыть блок «В составе» (исключение ингредиентов)">🥗 В составе: ВКЛ</button>
+          <button type="button" class="studio-toggle active" id="btn-toggle-demo-modifiers" title="Показать или скрыть блок «Добавить по вкусу» (платные модификаторы)">➕ Добавки: ВКЛ</button>
+        </div>
+        <div class="studio-toggle-row">
+          <button type="button" class="studio-toggle active" id="btn-toggle-demo-sizes" title="Показать или скрыть плитки выбора размера / объёма">📏 Размеры: ВКЛ</button>
+          <button type="button" class="studio-toggle active" id="btn-toggle-demo-weight" title="Показать или скрыть вес / объём (г, мл)">⚖️ Вес: ВКЛ</button>
+        </div>
+        <button type="button" class="studio-toggle active" id="btn-toggle-demo-qty" style="width:100%;" title="Показать или скрыть степпер количества (− 1 +) в нижнем доке">🔢 Количество (− 1 +) внизу: ВКЛ</button>
+      </div>
+
+      <div class="studio-sec">
+        <div class="studio-label">3.1 Фото и автоподстройка шторки</div>
         <button class="studio-toggle active" id="btn-toggle-autofit" style="width:100%;">✨ Автоподстройка: ВКЛ</button>
         <div class="studio-range-row">
           <div><span>Размер фото</span><strong id="val-photo-scale">100%</strong></div>
@@ -99,8 +115,6 @@
           <div><span>Стартовая высота шторки</span><strong id="val-sheet-top">600px</strong></div>
           <input type="range" id="range-sheet-top" min="240" max="840" value="600" />
         </div>
-        <button type="button" class="studio-toggle active" id="btn-toggle-demo-sizes" style="width:100%; margin-bottom:8px;" title="Демо-переключатель: скрыть выбор размеров на карточке товара, оставив модификаторы">📏 Размеры в карточке: ВКЛ (демо)</button>
-        <button type="button" class="studio-toggle active" id="btn-toggle-demo-weight" style="width:100%; margin-bottom:8px;" title="Демо-переключатель: скрыть отображение веса в карточке и каталоге">⚖️ Вес в карточке: ВКЛ (демо)</button>
         <button class="dev-btn" id="btn-reset-layout" style="width:100%; justify-content:center;">↺ Сбросить всё по умолчанию</button>
       </div>
 
@@ -200,19 +214,19 @@ background: rgba(16, 19, 26, 0.58);</div>
   </main>
 
   <!-- Данные и модули -->
-  <script src="data/assets-inline.js?v=53"></script>
-  <script src="data/promos.js?v=53"></script>
-  <script src="data/menu.js?v=53"></script>
+  <script src="data/assets-inline.js?v=54"></script>
+  <script src="data/promos.js?v=54"></script>
+  <script src="data/menu.js?v=54"></script>
   <script src="data/my-custom-assets.js"></script>
-  <script src="js/state.js?v=53"></script>
-  <script src="js/router.js?v=53"></script>
-  <script src="js/screen-idle.js?v=53"></script>
-  <script src="js/screen-catalog.js?v=53"></script>
-  <script src="js/screen-card.js?v=53"></script>
-  <script src="js/screen-combo.js?v=53"></script>
-  <script src="js/screen-cart.js?v=53"></script>
-  <script src="js/screen-queue.js?v=53"></script>
-  <script src="js/spec-hints.js?v=53"></script>
-  <script src="js/app.js?v=53"></script>
+  <script src="js/state.js?v=54"></script>
+  <script src="js/router.js?v=54"></script>
+  <script src="js/screen-idle.js?v=54"></script>
+  <script src="js/screen-catalog.js?v=54"></script>
+  <script src="js/screen-card.js?v=54"></script>
+  <script src="js/screen-combo.js?v=54"></script>
+  <script src="js/screen-cart.js?v=54"></script>
+  <script src="js/screen-queue.js?v=54"></script>
+  <script src="js/spec-hints.js?v=54"></script>
+  <script src="js/app.js?v=54"></script>
 </body>
 </html>

@@ -229,7 +229,7 @@
   border-bottom: 1px solid var(--glass-tile-border);
   flex-shrink: 0;
   position: relative;
-  z-index: 8;
+  z-index: 25;
 }
 
 .card-glass-sheet.dragging {
@@ -428,14 +428,24 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(235, 122, 103, 0.2);
-  border: 1.5px solid rgba(235, 122, 103, 0.55);
+  background: rgba(235, 122, 103, 0.22);
+  border: 1.5px solid rgba(235, 122, 103, 0.6);
   color: var(--glass-text);
   padding: 8px 14px;
   border-radius: 99px;
   font-size: 17px;
   font-weight: 700;
   flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.sel-chip:hover {
+  background: rgba(235, 122, 103, 0.36);
+  border-color: #EB7A67;
+  transform: scale(1.03);
+}
+.sel-chip:active {
+  transform: scale(0.96);
 }
 
 .sel-chip button {
@@ -475,12 +485,12 @@
   top: 100%;
   left: 0;
   right: 0;
-  background: rgba(20, 21, 26, 0.96);
+  background: rgba(20, 21, 26, 0.97);
   backdrop-filter: blur(24px);
   border-bottom: 1.5px solid var(--glass-tile-border);
-  box-shadow: 0 26px 52px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 26px 52px rgba(0, 0, 0, 0.55);
   padding: 18px 32px 24px;
-  z-index: 15;
+  z-index: 30;
   max-height: 500px;
   overflow-y: auto;
 }
@@ -560,6 +570,30 @@
 
 .card-screen.theme-light .drawer-item .di-step button {
   background: #E5E7EB;
+}
+.drawer-item .di-remove {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(239, 68, 68, 0.24);
+  color: #FCA5A5;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 4px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.drawer-item .di-remove:hover {
+  background: #EF4444;
+  color: #FFFFFF;
+}
+.card-screen.theme-light .drawer-item .di-remove {
+  background: rgba(239, 68, 68, 0.14);
+  color: #DC2626;
 }
 
 /* Внутренняя скроллящаяся зона шторки */

@@ -155,11 +155,15 @@ window.Kiosk.card = {
   computeInitialSheetTop: function(prod) {
     var st = window.Kiosk.state;
     var base = typeof st.baseSheetTop === 'number' ? st.baseSheetTop : 600;
-    if (!st.autoFitSheet) return base;
+    if (st.autoFitSheet === false) return base;
 
     var hasSizes = !st.demoHideSizes && prod.sizes && prod.sizes.length > 1;
-    var hasMods = !!prod.modGroupKey;
+    var hasRemovable = !st.demoHideRemovable && prod.removable && prod.removable.length > 0;
+    var hasMods = !st.demoHideModifiers && !!prod.modGroupKey;
+
+    if (!hasSizes && !hasMods && !hasRemovable) return Math.max(base, 820);
     if (!hasSizes && !hasMods) return Math.max(base, 755);
+    if (!hasMods && hasSizes) return Math.max(base, 690);
     if (!hasSizes && hasMods) return Math.max(base, 670);
     return base;
   },
@@ -172,48 +176,57 @@ window.Kiosk.card = {
     if (st.modsLandingOpen) {
       st.sheetTop = 124;
       this.applyGlassParams();
-    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
-      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
-    }
+      if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+        window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+      }
       return;
     }
 
     var startTop = this.computeInitialSheetTop(prod);
-    if (!st.autoFitSheet) {
+    if (st.autoFitSheet === false) {
       st.sheetTop = startTop;
       this.applyGlassParams();
-    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
-      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
-    }
+      if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+        window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+      }
       return;
     }
 
     if (this._photoPinned) {
       st.sheetTop = startTop;
       this.applyGlassParams();
-    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
-      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
-    }
+      if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+        window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+      }
       return;
     }
 
     if (this._scrollExpanded) {
       st.sheetTop = 165;
       this.applyGlassParams();
-    if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
-      window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
-    }
+      if (window.Kiosk.catalog && window.Kiosk.catalog.applyDealAnimMode) {
+        window.Kiosk.catalog.applyDealAnimMode((window.Kiosk.state && window.Kiosk.state.dealAnimMode) || 'pulse');
+      }
       return;
     }
 
     var totalSel = 0;
-    Object.keys(st.selectedMods || {}).forEach(function(id) {
-      totalSel += st.selectedMods[id] || 0;
-    });
+    if (!st.demoHideModifiers) {
+      Object.keys(st.selectedMods || {}).forEach(function(id) {
+        totalSel += st.selectedMods[id] || 0;
+      });
+    }
+    var removedCount = 0;
+    if (!st.demoHideRemovable) {
+      Object.keys(st.removedIngs || {}).forEach(function(k) {
+        if (st.removedIngs[k]) removedCount++;
+      });
+    }
+    var totalActions = totalSel + removedCount;
 
-    if (totalSel > 0) {
-      // Чем больше выбрано модификаторов, тем выше шторка плавно наезжает на фото
-      st.sheetTop = Math.max(195, startTop - totalSel * 54);
+    if (totalActions > 0) {
+      // На первом же выборе модификатора или исключении ингредиента шторка плавно поднимается вверх на фото
+      st.sheetTop = Math.max(195, startTop - 165 - (totalActions - 1) * 44);
     } else {
       st.sheetTop = startTop;
     }
@@ -678,9 +691,18 @@ window.Kiosk.card = {
     var self = this;
     var st = window.Kiosk.state;
     var line = document.getElementById('selected-chips-line');
+    var barWrap = line ? line.parentElement : null;
     var allBtn = document.getElementById('sel-all-btn');
     var drawer = document.getElementById('selected-drawer');
     var drawerList = document.getElementById('drawer-list');
+
+    if (st.demoHideModifiers || !prod.modGroupKey) {
+      if (barWrap) barWrap.classList.add('hidden');
+      st.drawerOpen = false;
+      if (drawer) drawer.classList.add('hidden');
+      return;
+    }
+    if (barWrap) barWrap.classList.remove('hidden');
 
     var activeIds = st.selectedModsOrder.filter(function(id) { return (st.selectedMods[id] || 0) > 0; });
     var totalCount = 0;
@@ -712,8 +734,9 @@ window.Kiosk.card = {
       var qty = st.selectedMods[id];
       var chip = document.createElement('span');
       chip.className = 'sel-chip';
-      chip.innerHTML = '<span>' + m.name + (qty > 1 ? ' ×' + qty : '') + '</span><button title="Убрать">×</button>';
-      chip.querySelector('button').addEventListener('click', function(e) {
+      chip.title = 'Нажмите, чтобы убрать добавку';
+      chip.innerHTML = '<span>' + m.name + (qty > 1 ? ' ×' + qty : '') + '</span><button type="button" title="Убрать">×</button>';
+      chip.addEventListener('click', function(e) {
         e.stopPropagation();
         self.setModQty(id, 0);
       });
@@ -737,9 +760,11 @@ window.Kiosk.card = {
         item.innerHTML =
           '<span>' + m.name + '</span>' +
           '<span class="di-price">+' + (m.price * qty) + ' ₽</span>' +
-          '<div class="di-step"><button class="dm">−</button><span>' + qty + '</span><button class="dp">+</button></div>';
-        item.querySelector('.dm').addEventListener('click', function() { self.setModQty(id, qty - 1); });
-        item.querySelector('.dp').addEventListener('click', function() { self.setModQty(id, qty + 1); });
+          '<div class="di-step"><button type="button" class="dm">−</button><span>' + qty + '</span><button type="button" class="dp">+</button></div>' +
+          '<button type="button" class="di-remove" title="Убрать добавку">×</button>';
+        item.querySelector('.dm').addEventListener('click', function(e) { e.stopPropagation(); self.setModQty(id, qty - 1); });
+        item.querySelector('.dp').addEventListener('click', function(e) { e.stopPropagation(); self.setModQty(id, qty + 1); });
+        item.querySelector('.di-remove').addEventListener('click', function(e) { e.stopPropagation(); self.setModQty(id, 0); });
         drawerList.appendChild(item);
       });
     }
@@ -782,7 +807,7 @@ window.Kiosk.card = {
     var block = document.getElementById('card-removable-block');
     var list = document.getElementById('card-removable-list');
 
-    if (!prod.removable || !prod.removable.length) {
+    if (st.demoHideRemovable || !prod.removable || !prod.removable.length) {
       block.classList.add('hidden');
       return;
     }
@@ -801,6 +826,8 @@ window.Kiosk.card = {
         '<div class="ing-state-label">' + (isRem ? 'Без этого' : 'В составе') + '</div>';
       card.addEventListener('click', function() {
         st.removedIngs[ing] = !isRem;
+        self._photoPinned = false;
+        self.recalcAutoSheetTop();
         self.renderRemovable(prod);
       });
       list.appendChild(card);
@@ -856,7 +883,7 @@ window.Kiosk.card = {
     var contentEl = document.getElementById('card-mod-content');
     var landingBtn = document.getElementById('btn-toggle-mods-landing');
 
-    if (!prod.modGroupKey) {
+    if (st.demoHideModifiers || !prod.modGroupKey) {
       block.classList.add('hidden');
       return;
     }
@@ -1005,16 +1032,28 @@ window.Kiosk.card = {
     var self = this;
     var st = window.Kiosk.state;
     var modsSum = 0;
-    Object.keys(st.selectedMods).forEach(function(id) {
-      var m = self.findModifierById(prod, id);
-      if (m) modsSum += m.price * st.selectedMods[id];
-    });
+    if (!st.demoHideModifiers) {
+      Object.keys(st.selectedMods).forEach(function(id) {
+        var m = self.findModifierById(prod, id);
+        if (m) modsSum += m.price * st.selectedMods[id];
+      });
+    }
+    var qtyValEl = document.getElementById('card-qty-val');
+    var stepperEl = qtyValEl ? qtyValEl.closest('.qty-stepper') : null;
+    if (stepperEl) {
+      stepperEl.classList.toggle('hidden', !!st.demoHideQty);
+    }
+    if (st.demoHideQty) {
+      st.cardQty = 1;
+    }
     var unitPrice = size.price + modsSum;
     var total = unitPrice * st.cardQty;
 
-    document.getElementById('dock-breakdown').textContent = 'База ' + size.price + ' ₽ + допы ' + modsSum + ' ₽';
+    document.getElementById('dock-breakdown').textContent = st.demoHideModifiers
+      ? ('База ' + size.price + ' ₽')
+      : ('База ' + size.price + ' ₽ + допы ' + modsSum + ' ₽');
     document.getElementById('dock-unit-price').textContent = unitPrice + ' ₽';
-    document.getElementById('card-qty-val').textContent = st.cardQty;
+    if (qtyValEl) qtyValEl.textContent = st.cardQty;
     document.getElementById('card-add-total').textContent = total + ' ₽';
   },
 
@@ -1374,9 +1413,12 @@ window.Kiosk.card = {
         var dy = (e.clientY - dragStartY) / ratio;
         var nextTop = Math.round(Math.max(124, Math.min(840, dragStartTop + dy)));
         st.sheetTop = nextTop;
-        st.baseSheetTop = nextTop;
+        var prevLanding = !!st.modsLandingOpen;
         st.modsLandingOpen = nextTop <= 180;
         self.applyGlassParams();
+        if (prevLanding !== st.modsLandingOpen) {
+          self.renderModifiers(window.Kiosk.getProduct(st.currentItemId));
+        }
       });
       var endDrag = function() {
         dragStartY = null;
@@ -1627,46 +1669,33 @@ window.Kiosk.card = {
       });
     }
 
-    var demoSizesBtn = document.getElementById('btn-toggle-demo-sizes');
-    if (demoSizesBtn && !demoSizesBtn._bound) {
-      demoSizesBtn._bound = true;
-      var syncDemoSizesBtn = function() {
-        var hiddenNow = !!window.Kiosk.state.demoHideSizes;
-        demoSizesBtn.classList.toggle('active', !hiddenNow);
-        demoSizesBtn.textContent = hiddenNow
-          ? '📏 Размеры в карточке: ВЫКЛ (демо · без размеров)'
-          : '📏 Размеры в карточке: ВКЛ (демо)';
+    var bindDemoToggle = function(btnId, stateKey, labelOn, labelOff, refreshCatalog) {
+      var btn = document.getElementById(btnId);
+      if (!btn || btn._bound) return;
+      btn._bound = true;
+      var sync = function() {
+        var isHidden = !!window.Kiosk.state[stateKey];
+        btn.classList.toggle('active', !isHidden);
+        btn.textContent = isHidden ? labelOff : labelOn;
       };
-      syncDemoSizesBtn();
-      demoSizesBtn.addEventListener('click', function() {
-        window.Kiosk.state.demoHideSizes = !window.Kiosk.state.demoHideSizes;
-        syncDemoSizesBtn();
+      sync();
+      btn.addEventListener('click', function() {
+        window.Kiosk.state[stateKey] = !window.Kiosk.state[stateKey];
+        sync();
         self.recalcAutoSheetTop();
         self.render();
-        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
-      });
-    }
-    var demoWeightBtn = document.getElementById('btn-toggle-demo-weight');
-    if (demoWeightBtn && !demoWeightBtn._bound) {
-      demoWeightBtn._bound = true;
-      var syncDemoWeightBtn = function() {
-        var hiddenWeight = !!window.Kiosk.state.demoHideWeight;
-        demoWeightBtn.classList.toggle('active', !hiddenWeight);
-        demoWeightBtn.textContent = hiddenWeight
-          ? '⚖️ Вес в карточке: ВЫКЛ (демо · без веса)'
-          : '⚖️ Вес в карточке: ВКЛ (демо)';
-      };
-      syncDemoWeightBtn();
-      demoWeightBtn.addEventListener('click', function() {
-        window.Kiosk.state.demoHideWeight = !window.Kiosk.state.demoHideWeight;
-        syncDemoWeightBtn();
-        self.render();
-        if (window.Kiosk.catalog && window.Kiosk.catalog.renderCatalogContent) {
+        if (refreshCatalog && window.Kiosk.catalog && window.Kiosk.catalog.renderCatalogContent) {
           window.Kiosk.catalog.renderCatalogContent();
         }
         if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
       });
-    }
+    };
+
+    bindDemoToggle('btn-toggle-demo-removable', 'demoHideRemovable', '🥗 В составе: ВКЛ', '🥗 В составе: ВЫКЛ', false);
+    bindDemoToggle('btn-toggle-demo-modifiers', 'demoHideModifiers', '➕ Добавки: ВКЛ', '➕ Добавки: ВЫКЛ', false);
+    bindDemoToggle('btn-toggle-demo-sizes', 'demoHideSizes', '📏 Размеры: ВКЛ', '📏 Размеры: ВЫКЛ', false);
+    bindDemoToggle('btn-toggle-demo-weight', 'demoHideWeight', '⚖️ Вес: ВКЛ', '⚖️ Вес: ВЫКЛ', true);
+    bindDemoToggle('btn-toggle-demo-qty', 'demoHideQty', '🔢 Количество (− 1 +) внизу: ВКЛ', '🔢 Количество (− 1 +) внизу: ВЫКЛ', false);
     var autoFitBtn = document.getElementById('btn-toggle-autofit');
     if (autoFitBtn) {
       autoFitBtn.classList.toggle('active', !!st.autoFitSheet);
