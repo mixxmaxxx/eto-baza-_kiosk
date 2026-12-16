@@ -1,833 +1,130 @@
-/* =========================================================
-   ЭКРАН 4: КОМБО-НАБОР В СТИЛЕ 3-СЛОЙНОЙ СТЕКЛЯННОЙ КАРТОЧКИ
-   Слой 1 (z:1): Крупный поднос-сцена с наслоением PNG-блюд и каруселью
-   Слой 2 (z:2): Полупрозрачная матовая шторка с парящими PNG-карточками слотов
-   Слой 3 (z:3): Нижний 2-этажный док заказа
-   ========================================================= */
-
 .combo-screen {
-  background: #101114;
-  color: #FFFFFF;
-  --glass-bg: rgba(20, 21, 26, var(--sheet-alpha, 0.58));
-  --glass-border: rgba(255, 255, 255, 0.16);
-  --glass-tile: rgba(255, 255, 255, 0.08);
-  --glass-tile-border: rgba(255, 255, 255, 0.15);
-  --glass-text: #FFFFFF;
-  --glass-muted: #A1A1AA;
-  --dock-bg: rgba(16, 17, 21, 0.94);
-  --dock-border: rgba(255, 255, 255, 0.10);
+  background: var(--bg);
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
 }
-
 .combo-screen.active {
   display: flex;
 }
-
-.combo-screen.theme-light {
-  background: #E8EAEE;
-  color: #18181B;
-  --glass-bg: rgba(255, 255, 255, var(--sheet-alpha, 0.68));
-  --glass-border: rgba(255, 255, 255, 0.92);
-  --glass-tile: rgba(255, 255, 255, 0.66);
-  --glass-tile-border: rgba(24, 24, 27, 0.10);
-  --glass-text: #18181B;
-  --glass-muted: #52525B;
-  --dock-bg: rgba(255, 255, 255, 0.94);
-  --dock-border: rgba(24, 24, 27, 0.08);
-}
-
-/* Верхняя панель над подносом */
-.combo-top-bar {
-  position: absolute;
-  top: 28px;
-  left: 28px;
-  right: 28px;
-  z-index: 20;
+.combo-header {
+  background: var(--dark);
+  color: #fff;
+  padding: 36px 36px 30px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  pointer-events: none;
-}
-
-.combo-top-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  pointer-events: auto;
-}
-
-.combo-save-badge {
-  pointer-events: auto;
-  height: 64px;
-  border-radius: 22px;
-  background: linear-gradient(135deg, rgba(22, 163, 74, 0.92), rgba(21, 128, 61, 0.92));
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 10px 26px rgba(22, 163, 74, 0.32);
-  display: flex;
-  align-items: center;
-  padding: 0 22px;
-  font-size: 19px;
-  font-weight: 900;
-  color: #FFFFFF;
-}
-
-/* СЛОЙ 1: Полновысотная сцена с крупным подносом и каруселью блюд */
-.combo-tray-stage {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    radial-gradient(circle at 50% 25%, rgba(235, 122, 103, 0.14) 0%, rgba(148, 163, 184, 0.04) 44%, transparent 72%),
-    radial-gradient(circle at 20% 76%, rgba(56, 189, 248, 0.07) 0%, transparent 54%),
-    linear-gradient(180deg, #171922 0%, #101218 52%, #0B0C10 100%);
-  overflow: hidden;
-  transition: background 0.3s ease;
-}
-
-.combo-screen.theme-light .combo-tray-stage {
-  background:
-    radial-gradient(circle at 50% 25%, rgba(235, 122, 103, 0.14) 0%, rgba(226, 232, 240, 0.45) 48%, transparent 74%),
-    linear-gradient(180deg, #F6F7F9 0%, #ECEEF2 55%, #E2E5EB 100%);
-}
-
-/* Крупный объёмный поднос в верхней части экрана */
-.combo-tray-board {
-  position: absolute;
-  top: 108px;
-  left: 34px;
-  right: 34px;
-  height: 440px;
-  border-radius: 52px;
-  background:
-    radial-gradient(ellipse at 50% 38%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 62%, transparent 100%),
-    linear-gradient(170deg, #2B303E 0%, #191C24 55%, #111319 100%);
-  border: 2.5px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    0 34px 64px rgba(0, 0, 0, 0.56),
-    inset 0 2px 1px rgba(255, 255, 255, 0.24),
-    inset 0 -14px 28px rgba(0, 0, 0, 0.55);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 18px 20px 16px;
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
-}
-
-.combo-screen.theme-light .combo-tray-board {
-  background:
-    radial-gradient(ellipse at 50% 38%, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.85) 68%, rgba(226, 232, 240, 0.92) 100%);
-  border: 2.5px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    0 28px 56px rgba(15, 23, 42, 0.16),
-    inset 0 2px 2px #FFFFFF,
-    inset 0 -10px 22px rgba(148, 163, 184, 0.22);
-}
-
-.combo-screen.sheet-expanded .combo-tray-board {
-  transform: translateY(-42px) scale(0.96);
-  opacity: 0.84;
-}
-
-/* Внутренний бортик подноса */
-.combo-tray-board::before {
-  content: "";
-  position: absolute;
-  inset: 12px;
-  border-radius: 40px;
-  border: 1.5px solid rgba(255, 255, 255, 0.08);
-  pointer-events: none;
-}
-
-.combo-screen.theme-light .combo-tray-board::before {
-  border-color: rgba(15, 23, 42, 0.07);
-}
-
-.combo-tray-top-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 12px;
-  z-index: 6;
-}
-
-.combo-tray-caption {
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.combo-screen.theme-light .combo-tray-caption {
-  color: rgba(24, 24, 27, 0.68);
-}
-
-.combo-tray-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.combo-tray-arrow {
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.10);
-  color: #FFFFFF;
-  font-size: 22px;
-  font-weight: 900;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.16s ease;
-}
-
-.combo-screen.theme-light .combo-tray-arrow {
-  background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(24, 24, 27, 0.12);
-  color: #18181B;
-}
-
-.combo-tray-arrow:hover {
-  background: #EB7A67;
-  border-color: #EB7A67;
-  color: #FFFFFF;
-}
-
-/* Карусель с наслоением блюд на подносе */
-.combo-tray-carousel {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow-x: auto;
-  overflow-y: visible;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  padding: 6px 26px 10px;
-  scrollbar-width: none;
-  position: relative;
-  z-index: 5;
-}
-
-.combo-tray-carousel::-webkit-scrollbar {
-  display: none;
-}
-
-.combo-tray-carousel.many-items {
-  justify-content: flex-start;
-  padding-left: 36px;
-  padding-right: 48px;
-}
-
-/* Крупное блюдо на подносе с перекрытием соседних блюд */
-.combo-tray-dish {
-  position: relative;
-  flex-shrink: 0;
-  width: 332px;
-  height: 325px;
-  scroll-snap-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  cursor: pointer;
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
-}
-
-/* Эффект реального наслоения блюд друг на друга на подносе */
-.combo-tray-dish + .combo-tray-dish {
-  margin-left: -48px;
-}
-
-.combo-tray-dish[data-slot-idx="0"] {
-  z-index: 2;
-  transform: translateY(-10px) rotate(-2.5deg) scale(1.03);
-}
-
-.combo-tray-dish[data-slot-idx="1"] {
-  z-index: 4;
-  transform: translateY(12px) rotate(1.5deg) scale(1.04);
-}
-
-.combo-tray-dish[data-slot-idx="2"] {
-  z-index: 3;
-  transform: translateY(-6px) rotate(3deg) scale(0.98);
-}
-
-.combo-tray-dish[data-slot-idx="3"] {
-  z-index: 5;
-  transform: translateY(10px) rotate(-2deg) scale(1.0);
-}
-
-.combo-tray-dish:hover,
-.combo-tray-dish.focused {
-  z-index: 12 !important;
-  transform: translateY(-14px) scale(1.09) rotate(0deg) !important;
-}
-
-/* Анимация приземления нового блюда на поднос */
-@keyframes comboTrayDishLand {
-  0% {
-    transform: translateY(-54px) scale(1.22);
-    filter: brightness(1.18);
-  }
-  58% {
-    transform: translateY(8px) scale(0.95);
-  }
-  82% {
-    transform: translateY(-4px) scale(1.03);
-  }
-  100% {
-    transform: translateY(0) scale(1);
-  }
-}
-
-.combo-tray-dish.dish-landed {
-  z-index: 14 !important;
-  animation: comboTrayDishLand 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Тень под блюдом на поверхности подноса */
-.combo-tray-dish-shadow {
-  position: absolute;
-  bottom: 48px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 220px;
-  height: 36px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62) 0%, transparent 72%);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.combo-screen.theme-light .combo-tray-dish-shadow {
-  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.26) 0%, transparent 72%);
-}
-
-.combo-tray-dish-art {
-  position: relative;
-  z-index: 2;
-  width: 278px;
-  height: 248px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 136px;
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.55));
-  pointer-events: none;
-}
-
-.combo-tray-dish-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.combo-tray-dish-tag {
-  position: relative;
-  z-index: 3;
-  max-width: 276px;
-  padding: 6px 14px;
-  border-radius: 99px;
-  background: rgba(16, 18, 24, 0.84);
-  backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  color: #FFFFFF;
-  font-size: 15px;
-  font-weight: 800;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
-}
-
-.combo-screen.theme-light .combo-tray-dish-tag {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(24, 24, 27, 0.12);
-  color: #18181B;
-  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.10);
-}
-
-.combo-tray-dish.focused .combo-tray-dish-tag {
-  border-color: #EB7A67;
-  background: #EB7A67;
-  color: #FFFFFF;
-}
-
-/* Летящая крупная PNG-карточка блюда при выборе в слоте */
-.combo-tray-fly-card {
-  position: fixed;
-  z-index: 9990;
-  pointer-events: none;
-  width: 184px;
-  height: 184px;
-  border-radius: 32px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(20, 21, 26, 0.78) 100%);
-  backdrop-filter: blur(18px);
-  border: 2px solid #EB7A67;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.48), 0 0 0 4px rgba(235, 122, 103, 0.24);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-  font-size: 84px;
-  transform: translate(-50%, -50%) scale(1);
-  transition:
-    left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.48s cubic-bezier(0.32, -0.18, 0.62, 1),
-    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.48s ease;
-}
-
-.combo-tray-fly-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.45));
-}
-
-/* СЛОЙ 2: Матовая полупрозрачная стеклянная шторка (как в карточке товара) */
-.combo-glass-sheet {
-  position: absolute;
-  top: var(--combo-sheet-top, 558px);
-  left: 0;
-  right: 0;
-  bottom: 184px;
-  z-index: 2;
-  background: var(--glass-sheet-fill, var(--glass-bg));
-  backdrop-filter: blur(var(--sheet-blur, 26px)) saturate(var(--sheet-sat, 135%));
-  -webkit-backdrop-filter: blur(var(--sheet-blur, 26px)) saturate(var(--sheet-sat, 135%));
-  border-top: 2px solid var(--glass-border);
-  border-radius: 46px 46px 0 0;
-  box-shadow: 0 -22px 54px rgba(0, 0, 0, 0.32);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  transition: top 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.combo-glass-sheet.dragging {
-  transition: none;
-}
-
-.combo-sheet-head {
-  padding: 18px 32px 16px;
-  border-bottom: 1px solid var(--glass-tile-border);
-  flex-shrink: 0;
-  position: relative;
-  z-index: 8;
-}
-
-.combo-sheet-title-row {
-  display: flex;
-  align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 14px;
+  flex-shrink: 0;
 }
-
-.combo-sheet-title {
-  font-size: 36px;
+.combo-header h1 {
+  margin: 8px 0 6px;
+  font-size: 42px;
   font-weight: 900;
+}
+.combo-header p {
   margin: 0;
-  line-height: 1.08;
-  color: var(--glass-text);
+  font-size: 21px;
+  color: #D1D5DB;
 }
-
-.combo-sheet-sub {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--glass-muted);
-  margin-top: 6px;
-}
-
-.combo-sheet-price-col {
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.combo-sheet-price {
-  font-size: 38px;
-  font-weight: 900;
-  color: #EB7A67;
-  line-height: 1;
-}
-
-.combo-sheet-oldprice {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--glass-muted);
-  text-decoration: line-through;
-  margin-top: 4px;
-}
-
-/* Быстрые чипы слотов в шапке шторки */
-.combo-slot-pills-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.combo-slot-pills-row::-webkit-scrollbar {
-  display: none;
-}
-
-.combo-slot-pill {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+.combo-save-pill {
+  display: inline-block;
+  background: var(--green);
+  color: #fff;
+  padding: 6px 16px;
   border-radius: 99px;
-  background: var(--glass-tile);
-  border: 1.5px solid var(--glass-tile-border);
-  color: var(--glass-text);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
-  cursor: pointer;
-  transition: all 0.16s ease;
 }
-
-.combo-slot-pill:hover,
-.combo-slot-pill.active {
-  border-color: #EB7A67;
-  background: rgba(235, 122, 103, 0.22);
-}
-
-.combo-slot-pill img {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
-}
-
-/* Прокручиваемая область слотов внутри стеклянной шторки */
-.combo-sheet-body {
+.combo-body {
   flex: 1;
-  padding: 20px 32px 54px;
+  padding: 28px 36px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
   min-height: 0;
 }
-
-.combo-slot-section {
-  margin-bottom: 30px;
+.combo-slot {
+  background: #fff;
+  border-radius: 30px;
+  padding: 24px 28px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.05);
 }
-
-.combo-slot-heading {
+.combo-slot-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 18px;
 }
-
-.combo-slot-heading-left {
+.combo-slot-title {
+  font-size: 26px;
+  font-weight: 900;
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 23px;
-  font-weight: 900;
-  color: var(--glass-text);
 }
-
-.combo-slot-step-num {
-  width: 36px;
-  height: 36px;
+.combo-slot-num {
+  width: 38px;
+  height: 38px;
   border-radius: 12px;
-  background: rgba(235, 122, 103, 0.22);
-  border: 1px solid rgba(235, 122, 103, 0.5);
-  color: #EB7A67;
+  background: var(--coral-soft);
+  color: var(--coral-dark);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 900;
 }
-
-.combo-slot-count {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--glass-muted);
-}
-
-/* Сетка опций слота: выглядит 1-в-1 как парящие стеклянные карточки модификаторов (.mod-card) */
-.combo-mod-grid {
+.combo-options {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  column-gap: 16px;
-  row-gap: 44px;
-  padding-top: 38px;
+  gap: 14px;
 }
-
-.combo-mod-card {
-  position: relative;
-  overflow: visible;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  border-radius: 26px;
-  padding: 72px 12px 18px;
+.combo-opt {
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  padding: 18px 16px;
+  background: #F9FAFB;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  cursor: pointer;
-  color: var(--glass-text);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
-}
-
-.combo-screen.theme-light .combo-mod-card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.72) 100%);
-  border-color: rgba(24, 24, 27, 0.10);
-  box-shadow: 0 14px 28px rgba(17, 24, 39, 0.10), inset 0 1px 0 #FFFFFF;
-}
-
-.combo-mod-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(235, 122, 103, 0.7);
-}
-
-.combo-mod-card:active {
-  transform: scale(0.97);
-}
-
-.combo-mod-card.selected {
-  transform: translateY(-7px);
-  background: linear-gradient(180deg, rgba(235, 122, 103, 0.30) 0%, rgba(235, 122, 103, 0.15) 100%);
-  border-color: #EB7A67;
-  box-shadow: 0 20px 36px rgba(235, 122, 103, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-/* Крупная PNG-картинка блюда парит свободно над стеклянной плашкой (как .mod-alpha-art) */
-.combo-mod-alpha-art {
-  position: absolute;
-  top: -36px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 144px;
-  height: 106px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 62px;
-  pointer-events: none;
-  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.48));
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.combo-mod-alpha-art img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-
-.combo-mod-card.selected .combo-mod-alpha-art {
-  transform: translateX(-50%) translateY(-6px) scale(1.10);
-}
-
-.combo-opt-info-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 4;
-  width: 32px;
-  height: 32px;
-  border-radius: 99px;
-  border: 1.5px solid var(--glass-tile-border);
-  background: rgba(20, 21, 26, 0.65);
-  backdrop-filter: blur(12px);
-  color: #FFFFFF;
-  font-size: 15px;
-  font-weight: 900;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.16s ease;
-}
-
-.combo-screen.theme-light .combo-opt-info-btn {
-  background: rgba(255, 255, 255, 0.9);
-  color: #18181B;
-}
-
-.combo-opt-info-btn:hover {
-  border-color: #EB7A67;
-  background: #EB7A67;
-  color: #FFFFFF;
-}
-
-.combo-mod-name {
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1.22;
-  margin-bottom: 6px;
-}
-
-.combo-mod-extra {
-  font-size: 17px;
-  font-weight: 900;
-  color: #4ADE80;
-}
-
-.combo-screen.theme-light .combo-mod-extra {
-  color: #16A34A;
-}
-
-.combo-mod-extra.paid {
-  color: #EB7A67;
-}
-
-/* СЛОЙ 3: Нижний 2-этажный док заказа (184px — идентично карточке товара) */
-.combo-bottom-dock {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 184px;
-  z-index: 3;
-  background: var(--dock-bg);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border-top: 1px solid var(--dock-border);
-  padding: 18px 32px 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-/* Лёгкая всплывающая мини-карточка описания блюда (не перекрывает всю страницу) */
-.combo-info-modal-backdrop {
-  position: absolute;
-  inset: 0;
-  background: transparent;
-  z-index: 95;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 28px 36px 206px;
-}
-
-.combo-info-modal-backdrop.hidden {
-  display: none;
-}
-
-@keyframes comboPopoverPop {
-  0% {
-    opacity: 0;
-    transform: translateY(18px) scale(0.94);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.combo-info-modal {
-  width: 100%;
-  max-width: 640px;
-  background: rgba(20, 22, 29, 0.90);
-  backdrop-filter: blur(26px) saturate(140%);
-  -webkit-backdrop-filter: blur(26px) saturate(140%);
-  border: 1.5px solid rgba(235, 122, 103, 0.55);
-  color: #FFFFFF;
-  border-radius: 30px;
-  padding: 22px 24px;
-  box-shadow:
-    0 22px 48px rgba(0, 0, 0, 0.48),
-    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  animation: comboPopoverPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.combo-screen.theme-light .combo-info-modal {
-  background: rgba(255, 255, 255, 0.94);
-  border-color: rgba(235, 122, 103, 0.65);
-  color: #18181B;
-  box-shadow:
-    0 20px 44px rgba(15, 23, 42, 0.18),
-    0 0 0 1px #FFFFFF inset;
-}
-
-.combo-info-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.combo-info-title {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 900;
-  line-height: 1.18;
-}
-
-.combo-info-close {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border: 1.5px solid var(--glass-tile-border);
-  background: var(--glass-tile);
-  color: var(--glass-text);
-  border-radius: 14px;
-  font-size: 18px;
-  font-weight: 900;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.16s ease;
-}
-
-.combo-info-close:hover {
-  border-color: #EB7A67;
-  background: #EB7A67;
-  color: #FFFFFF;
-}
-
-.combo-info-pills {
-  display: flex;
-  flex-wrap: wrap;
   gap: 8px;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }
-
-.combo-info-pill {
-  background: rgba(235, 122, 103, 0.18);
-  border: 1px solid rgba(235, 122, 103, 0.42);
-  color: #EB7A67;
-  padding: 5px 12px;
-  border-radius: 99px;
-  font-size: 15px;
+.combo-opt:hover {
+  transform: translateY(-2px);
+}
+.combo-opt.selected {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+  box-shadow: 0 8px 20px rgba(235,122,103,0.18);
+  transform: scale(1.02);
+}
+.combo-opt-ico {
+  font-size: 48px;
+}
+.combo-opt-name {
+  font-size: 20px;
   font-weight: 800;
+  line-height: 1.2;
 }
-
-.combo-info-desc {
-  margin: 0;
+.combo-opt-extra {
   font-size: 18px;
-  line-height: 1.42;
-  color: var(--glass-text);
-  opacity: 0.92;
+  font-weight: 800;
+  color: var(--green);
 }
-
-.combo-info-actions {
+.combo-opt-extra.paid {
+  color: var(--coral-dark);
+}
+.combo-footer {
+  background: #fff;
+  border-top: 1px solid var(--line);
+  padding: 24px 36px 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 2px;
-}
-
-.combo-info-hint {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--glass-muted);
+  gap: 24px;
+  flex-shrink: 0;
 }

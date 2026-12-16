@@ -333,7 +333,7 @@ window.Kiosk.catalog = {
           '<div class="prod-info">' +
             '<h3 class="prod-title">' + prod.name + '</h3>' +
             '<p class="prod-desc">' + prod.desc + '</p>' +
-            '<div class="prod-meta">' + ((window.Kiosk && window.Kiosk.state && window.Kiosk.state.demoHideWeight) ? defSize.kcal : (defSize.weight + ' · ' + defSize.kcal)) + '</div>' +
+            '<div class="prod-meta">' + defSize.weight + ' · ' + defSize.kcal + '</div>' +
             '<div class="prod-bottom">' +
               '<div class="prod-price-wrap">' +
                 priceBlockHtml +

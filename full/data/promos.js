@@ -49,29 +49,31 @@ window.KioskData.COMBO_SLOTS = [
   {
     id: 'main',
     title: '1. Основное блюдо',
+    catalogCategories: ['shaurma', 'burgers', 'hits'],
     options: [
-      { id: 'c-noodle-cream', productId: 'bento-mushroom', name: 'Лапша сливочная с яйцом и лаймом', img: 'assets/img/combo-icons/noodle-cream-1.png', icon: '🍜', extra: 0, desc: 'Сытная лапша в сливочном бульоне с яйцом, зеленью, перцем и лаймом' },
-      { id: 'c-noodle-spicy', productId: 'bento-teriyaki', name: 'Лапша пряная с бульоном и лаймом', img: 'assets/img/combo-icons/noodle-spicy-2.png', icon: '🍲', extra: 39, desc: 'Ароматная лапша в пряном бульоне с яйцом, лаймом и зеленью' },
-      { id: 'c-noodle-miso', productId: 'shaurma-mushroom', name: 'Лапша с грибами, кунжутом и лаймом', img: 'assets/img/combo-icons/noodle-miso-3.png', icon: '🍄', extra: 49, desc: 'Лапша с грибами, яйцом, кунжутом, перцем чили и лаймом' },
-      { id: 'c-burger-smash', productId: 'burger-smash-mush', name: 'Smash Бургер с сыром и огурцами', img: 'assets/img/combo-icons/burger-smash-classic.png', icon: '🍔', extra: 69, desc: 'Сочный бургер на булочке с кунжутом, котлетой, сыром, маринованными огурцами и красным луком' }
+      { id: 'c-sh-classic', productId: 'shaurma-classic', sizeKey: 'XL', name: 'Шаурма Классик XL', icon: '🌯', extra: 0 },
+      { id: 'c-sh-mush', productId: 'shaurma-mushroom', sizeKey: 'XL', name: 'Грибная Шаурма XL', icon: '🍄', extra: 49 },
+      { id: 'c-bg-smash', productId: 'burger-smash-mush', sizeKey: 'M', name: 'Smash Бургер Грибной', icon: '🍔', extra: 69 }
     ]
   },
   {
     id: 'snack',
     title: '2. Закуска',
+    catalogCategories: ['snacks', 'rolls'],
     options: [
-      { id: 'c-fries-sauce', productId: 'snacks-fries', name: 'Картофель фри с соусом', img: 'assets/img/combo-icons/fries-sauce.png', icon: '🍟', extra: 0, desc: 'Золотистый картофель фри со специями и соус в креманке' },
-      { id: 'c-strips-chili', productId: 'snacks-nuggets', name: 'Стрипсы с соусом свит-чили', img: 'assets/img/combo-icons/strips-sweet-chili.png', icon: '🍗', extra: 39, desc: 'Хрустящие куриные стрипсы в панировке с кисло-сладким соусом' },
-      { id: 'c-pickles-sesame', productId: 'snacks-cheese', name: 'Огурчики с кунжутом и чили', img: 'assets/img/combo-icons/pickles-sesame.png', icon: '🥒', extra: 19, desc: 'Хрустящие маринованные огурчики в пряной заправке с кунжутом' }
+      { id: 'c-fries', productId: 'snacks-fries', sizeKey: 'M', name: 'Картофель Фри M', icon: '🍟', extra: 0 },
+      { id: 'c-nuggets', productId: 'snacks-nuggets', sizeKey: '6', name: 'Наггетсы 6 шт', icon: '🍗', extra: 39 },
+      { id: 'c-cheese-sticks', productId: 'snacks-cheese', sizeKey: '5', name: 'Сырные палочки 5 шт', icon: '🧀', extra: 59 }
     ]
   },
   {
-    id: 'sweet',
-    title: '3. Выпечка и десерт',
+    id: 'drink',
+    title: '3. Напиток 0.4 л',
+    catalogCategories: ['bubble', 'coffee'],
     options: [
-      { id: 'c-muffin-choco', productId: 'dessert-donut', name: 'Маффин шоколадный', img: 'assets/img/combo-icons/muffin-choco.png', icon: '🧁', extra: 0, desc: 'Пышный шоколадный маффин в бумажной капсуле' },
-      { id: 'c-rondel-choco', productId: 'dessert-cheesecake', name: 'Рондель ассорти (шоколад)', img: 'assets/img/combo-icons/rondel-choco.png', icon: '🥐', extra: 29, desc: 'Слоёный рондель с шоколадной глазурью и начинкой' },
-      { id: 'c-tartlet-nut', productId: 'dessert-donut', name: 'Тарталетка карамельно-ореховая', img: 'assets/img/combo-icons/tartlet-caramel-nut.png', icon: '🥧', extra: 39, desc: 'Песочная тарталетка с карамелью, орехами и шоколадной сеточкой' }
+      { id: 'c-cola', productId: 'coffee-cappuccino', sizeKey: '0.4', name: 'Капучино 0.4 л', icon: '☕', extra: 0 },
+      { id: 'c-latte', productId: 'coffee-latte', sizeKey: '0.4', name: 'Латте на зерне 0.4', icon: '🥛', extra: 39 },
+      { id: 'c-bubble', productId: 'bubble-mango', sizeKey: '0.4', name: 'Bubble Juice Манго', icon: '🧋', extra: 69 }
     ]
   }
 ];

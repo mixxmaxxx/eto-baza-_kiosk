@@ -376,10 +376,6 @@ window.Kiosk.card = {
     var prod = window.Kiosk.getProduct(st.currentItemId);
     var size = this.getCurrentSize(prod);
 
-    var comboScreenEl = document.getElementById('screen-combo');
-    if (comboScreenEl) {
-      comboScreenEl.classList.toggle('theme-light', isLight);
-    }
     var screenEl = document.getElementById('screen-card');
     if (screenEl) {
       screenEl.classList.toggle('theme-light', st.glassTheme === 'light');
@@ -412,10 +408,7 @@ window.Kiosk.card = {
     document.getElementById('card-base-price').innerHTML = size.oldPrice
       ? ('<span class="deal-price-box"><span>' + size.price + ' ₽</span> <s style="font-size:22px;color:#9CA3AF;font-weight:700;">' + size.oldPrice + ' ₽</s>' + (cDisc > 0 ? ('<span class="deal-flash-tag">−' + cDisc + '%</span>') : '') + '</span>')
       : (size.price + ' ₽');
-    var kcalPillEl = document.getElementById('card-kcal-pill');
-      if (kcalPillEl) {
-        kcalPillEl.textContent = st.demoHideWeight ? size.kcal : (size.weight + ' · ' + size.kcal);
-      }
+    document.getElementById('card-kcal-pill').textContent = size.weight + ' · ' + size.kcal;
 
     this.renderPhoto(prod, size);
     this.renderSizes(prod);
@@ -658,7 +651,7 @@ window.Kiosk.card = {
 
       btn.innerHTML =
         '<div class="size-vis-art">' + artHtml + '</div>' +
-        (st.demoHideWeight ? '' : ('<span class="size-vis-weight-pill">' + sz.weight + '</span>')) +
+        '<span class="size-vis-weight-pill">' + sz.weight + '</span>' +
         '<div class="size-vis-info">' +
           '<span class="size-vis-label">' + sz.label + '</span>' +
           '<span class="size-vis-meta">' + sz.price + ' ₽</span>' +
@@ -1640,27 +1633,6 @@ window.Kiosk.card = {
         syncDemoSizesBtn();
         self.recalcAutoSheetTop();
         self.render();
-        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
-      });
-    }
-    var demoWeightBtn = document.getElementById('btn-toggle-demo-weight');
-    if (demoWeightBtn && !demoWeightBtn._bound) {
-      demoWeightBtn._bound = true;
-      var syncDemoWeightBtn = function() {
-        var hiddenWeight = !!window.Kiosk.state.demoHideWeight;
-        demoWeightBtn.classList.toggle('active', !hiddenWeight);
-        demoWeightBtn.textContent = hiddenWeight
-          ? '⚖️ Вес в карточке: ВЫКЛ (демо · без веса)'
-          : '⚖️ Вес в карточке: ВКЛ (демо)';
-      };
-      syncDemoWeightBtn();
-      demoWeightBtn.addEventListener('click', function() {
-        window.Kiosk.state.demoHideWeight = !window.Kiosk.state.demoHideWeight;
-        syncDemoWeightBtn();
-        self.render();
-        if (window.Kiosk.catalog && window.Kiosk.catalog.renderCatalogContent) {
-          window.Kiosk.catalog.renderCatalogContent();
-        }
         if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
       });
     }
