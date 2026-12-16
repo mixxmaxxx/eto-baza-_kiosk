@@ -702,94 +702,132 @@
   justify-content: space-between;
 }
 
-/* Модалка подробного описания блюда в комбо */
+/* Лёгкая всплывающая мини-карточка описания блюда (не перекрывает всю страницу) */
 .combo-info-modal-backdrop {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.64);
-  backdrop-filter: blur(10px);
-  z-index: 950;
+  background: transparent;
+  z-index: 95;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: 28px;
+  padding: 28px 36px 206px;
 }
 
 .combo-info-modal-backdrop.hidden {
   display: none;
 }
 
+@keyframes comboPopoverPop {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .combo-info-modal {
   width: 100%;
-  max-width: 700px;
-  background: rgba(24, 26, 33, 0.94);
-  backdrop-filter: blur(26px);
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  max-width: 640px;
+  background: rgba(20, 22, 29, 0.90);
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  border: 1.5px solid rgba(235, 122, 103, 0.55);
   color: #FFFFFF;
-  border-radius: 34px;
-  padding: 30px;
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
+  border-radius: 30px;
+  padding: 22px 24px;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
+  animation: comboPopoverPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .combo-screen.theme-light .combo-info-modal {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: rgba(24, 24, 27, 0.12);
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(235, 122, 103, 0.65);
   color: #18181B;
+  box-shadow:
+    0 20px 44px rgba(15, 23, 42, 0.18),
+    0 0 0 1px #FFFFFF inset;
 }
 
 .combo-info-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 
 .combo-info-title {
   margin: 0;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 900;
+  line-height: 1.18;
 }
 
 .combo-info-close {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
   border: 1.5px solid var(--glass-tile-border);
   background: var(--glass-tile);
   color: var(--glass-text);
   border-radius: 14px;
-  padding: 8px 14px;
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 900;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.16s ease;
+}
+
+.combo-info-close:hover {
+  border-color: #EB7A67;
+  background: #EB7A67;
+  color: #FFFFFF;
 }
 
 .combo-info-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .combo-info-pill {
-  background: rgba(235, 122, 103, 0.20);
-  border: 1px solid rgba(235, 122, 103, 0.45);
+  background: rgba(235, 122, 103, 0.18);
+  border: 1px solid rgba(235, 122, 103, 0.42);
   color: #EB7A67;
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 99px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
 }
 
 .combo-info-desc {
   margin: 0;
-  font-size: 20px;
-  line-height: 1.45;
+  font-size: 18px;
+  line-height: 1.42;
   color: var(--glass-text);
+  opacity: 0.92;
 }
 
 .combo-info-actions {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  margin-top: 6px;
+  margin-top: 2px;
+}
+
+.combo-info-hint {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--glass-muted);
 }
