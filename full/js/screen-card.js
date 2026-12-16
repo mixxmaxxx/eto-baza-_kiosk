@@ -424,6 +424,8 @@ window.Kiosk.card = {
     var st = window.Kiosk.state;
     var mode = st.steamMode || 'hot';
     if (mode === 'off') return false;
+    // На светлом фоне в режиме Фото белый пар выглядит как туман — оставляем фото чистым
+    if (st.glassTheme === 'light' && st.mediaMode === 'photo') return false;
     if (mode === 'all') return true;
     return window.Kiosk.isHotDish ? window.Kiosk.isHotDish(prod) : true;
   },
@@ -507,6 +509,8 @@ window.Kiosk.card = {
 
     function showStaticOrSteam() {
       stage.classList.remove('mode-video');
+      var scEl = document.getElementById('screen-card');
+      if (scEl) scEl.classList.remove('mode-video-active');
       if (vidEl) {
         try { vidEl.pause(); } catch (e) {}
         vidEl.classList.add('hidden');
@@ -584,6 +588,8 @@ window.Kiosk.card = {
       var onVidReady = function() {
         stage.classList.remove('mode-jpg');
         stage.classList.add('mode-video');
+        var scEl2 = document.getElementById('screen-card');
+        if (scEl2) scEl2.classList.add('mode-video-active');
         vidEl.classList.remove('hidden');
         inner.classList.add('hidden');
         if (steamCanvas) steamCanvas.classList.add('hidden');
