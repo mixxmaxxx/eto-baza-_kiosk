@@ -52,6 +52,7 @@ window.Kiosk.catalog = {
           '</div>' +
           '<button class="filter-chip" id="cat-order-type-btn" style="background:#FFF1EE; color:#D65E4A; font-weight:800;">' + typeLabel + '</button>' +
           '<button class="filter-chip" id="cat-media-btn" title="Сравнить видеолупы и фото в каталоге" style="background:' + (mediaMode === 'photo' ? '#F3F4F6' : '#18181B') + '; color:' + (mediaMode === 'photo' ? '#18181B' : '#FFFFFF') + '; font-weight:800;">' + mediaLabel + '</button>' +
+          '<button class="filter-chip loyalty-top-pill" id="cat-loyalty-btn" title="Открыть программу лояльности, баллы и историю покупок">🎁 Бонусы</button>' +
           '<div class="search-box">' +
             '<span class="search-icon">🔍</span>' +
             '<input type="text" class="search-input" id="cat-search" placeholder="Найти шаурму, бургер, пиццу..." />' +
@@ -83,6 +84,17 @@ window.Kiosk.catalog = {
     var searchInput = document.getElementById('cat-search');
     var clearBtn = document.getElementById('cat-search-clear');
 
+    var catLoyaltyBtn = document.getElementById('cat-loyalty-btn');
+    if (catLoyaltyBtn) {
+      catLoyaltyBtn.addEventListener('click', function() {
+        if (window.Kiosk.cart && typeof window.Kiosk.cart.openLoyaltyCabinet === 'function') {
+          window.Kiosk.cart.openLoyaltyCabinet();
+        } else {
+          window.Kiosk.router.go('cart');
+        }
+      });
+    }
+
     var brandHome = document.getElementById('cat-brand-home');
     if (brandHome) {
       brandHome.addEventListener('click', function() {
@@ -91,6 +103,17 @@ window.Kiosk.catalog = {
     }
 
     var typeBtn = document.getElementById('cat-order-type-btn');
+    var loyBtn = document.getElementById('cat-loyalty-btn');
+    var loy = window.Kiosk.state && window.Kiosk.state.loyalty;
+    if (loyBtn) {
+      if (loy && loy.connected) {
+        loyBtn.innerHTML = '👑 ' + loy.balance + ' б. · ' + (loy.cashbackPercent || 7) + '%';
+        loyBtn.classList.add('connected');
+      } else {
+        loyBtn.innerHTML = '🎁 Бонусы iiko';
+        loyBtn.classList.remove('connected');
+      }
+    }
     if (typeBtn) {
       typeBtn.addEventListener('click', function() {
         var next = window.Kiosk.state.orderType === 'takeaway' ? 'dine-in' : 'takeaway';
@@ -333,7 +356,7 @@ window.Kiosk.catalog = {
           '<div class="prod-info">' +
             '<h3 class="prod-title">' + prod.name + '</h3>' +
             '<p class="prod-desc">' + prod.desc + '</p>' +
-            '<div class="prod-meta">' + defSize.weight + ' · ' + defSize.kcal + '</div>' +
+            '<div class="prod-meta">' + ((window.Kiosk && window.Kiosk.state && window.Kiosk.state.demoHideWeight) ? defSize.kcal : (defSize.weight + ' · ' + defSize.kcal)) + '</div>' +
             '<div class="prod-bottom">' +
               '<div class="prod-price-wrap">' +
                 priceBlockHtml +
@@ -473,6 +496,17 @@ window.Kiosk.catalog = {
     var sumEl = document.getElementById('bar-sum');
     var subEl = document.getElementById('bar-sub');
     var typeBtn = document.getElementById('cat-order-type-btn');
+    var loyBtn = document.getElementById('cat-loyalty-btn');
+    var loy = window.Kiosk.state && window.Kiosk.state.loyalty;
+    if (loyBtn) {
+      if (loy && loy.connected) {
+        loyBtn.innerHTML = '👑 ' + loy.balance + ' б. · ' + (loy.cashbackPercent || 7) + '%';
+        loyBtn.classList.add('connected');
+      } else {
+        loyBtn.innerHTML = '🎁 Бонусы iiko';
+        loyBtn.classList.remove('connected');
+      }
+    }
 
     if (cntEl) cntEl.textContent = count;
     if (sumEl) sumEl.textContent = sum + ' ₽';
