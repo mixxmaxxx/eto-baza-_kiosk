@@ -21,40 +21,18 @@ html, body {
   height: 100%; overflow: hidden;
 }
 .dev-topbar {
-  height: 46px; background: #111215; border-bottom: 1px solid #2A2C33;
+  height: 54px; background: #111215; border-bottom: 1px solid #2A2C33;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 10px; color: #E5E7EB; font-size: 12px; z-index: 100; position: relative; gap: 8px;
+  padding: 0 16px; color: #E5E7EB; font-size: 13px; z-index: 100; position: relative; gap: 10px;
 }
-.dev-brand { display: flex; align-items: center; gap: 6px; font-weight: 800; white-space: nowrap; flex-shrink: 0; font-size: 12px; }
-.dev-badge { background: var(--coral); color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 800; }
-@media (max-width: 1480px) {
-  .dev-brand-res { display: none; }
-}
-.dev-nav-wrap {
-  flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 4px; position: relative;
-}
-.dev-nav-arrow {
-  display: none; align-items: center; justify-content: center;
-  width: 24px; height: 28px; border-radius: 7px; flex-shrink: 0;
-  background: #23252C; border: 1px solid #3F4350; color: #F3F4F6;
-  font-size: 16px; font-weight: 900; line-height: 1; cursor: pointer; padding: 0;
-  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
-}
-.dev-nav-wrap.has-overflow .dev-nav-arrow { display: inline-flex; }
-.dev-nav-arrow:hover:not(:disabled) { background: var(--coral); border-color: var(--coral); color: #fff; }
-.dev-nav-arrow:disabled { opacity: 0.32; cursor: default; }
-
-.dev-nav {
-  display: flex; align-items: center; gap: 4px; overflow-x: auto; min-width: 0;
-  cursor: grab; user-select: none; -webkit-user-select: none;
-  scrollbar-width: none; padding: 2px 0;
-}
-.dev-nav.is-dragging { cursor: grabbing; }
+.dev-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; white-space: nowrap; }
+.dev-badge { background: var(--coral); color: #fff; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.dev-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
 .dev-nav::-webkit-scrollbar { display: none; }
 .dev-btn {
-  background: #23252C; color: #D1D5DB; border: 1px solid #343741; border-radius: 7px;
-  padding: 5px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
-  text-decoration: none; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s, color 0.15s, border-color 0.15s;
+  background: #23252C; color: #D1D5DB; border: 1px solid #343741; border-radius: 8px;
+  padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s;
 }
 .dev-btn:hover { background: #2E313B; color: #fff; }
 .dev-btn.active { background: var(--coral); border-color: var(--coral); color: #fff; }
@@ -62,8 +40,8 @@ html, body {
 .dev-btn.wiki-link { background: #1F2937; border-color: #4B5563; color: #93C5FD; }
 
 .workspace {
-  height: calc(100vh - 46px); display: flex; align-items: center; justify-content: center;
-  gap: 20px; padding: 12px 18px; overflow: hidden; position: relative;
+  height: calc(100vh - 54px); display: flex; align-items: center; justify-content: center;
+  gap: 20px; padding: 14px 20px; overflow: hidden; position: relative;
 }
 .kiosk-stage { height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
 .kiosk-scaler {

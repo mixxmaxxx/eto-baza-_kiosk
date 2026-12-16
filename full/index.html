@@ -4,40 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Киоск «это база — здесь еда» (Полная модульная версия)</title>
-  <link rel="stylesheet" href="css/base.css?v=50" />
-  <link rel="stylesheet" href="css/idle.css?v=50" />
-  <link rel="stylesheet" href="css/catalog.css?v=50" />
-  <link rel="stylesheet" href="css/card.css?v=50" />
-  <link rel="stylesheet" href="css/combo.css?v=50" />
-  <link rel="stylesheet" href="css/modals.css?v=50" />
-  <link rel="stylesheet" href="css/spec-hints.css?v=50" />
+  <link rel="stylesheet" href="css/base.css?v=47" />
+  <link rel="stylesheet" href="css/idle.css?v=47" />
+  <link rel="stylesheet" href="css/catalog.css?v=47" />
+  <link rel="stylesheet" href="css/card.css?v=47" />
+  <link rel="stylesheet" href="css/combo.css?v=47" />
+  <link rel="stylesheet" href="css/modals.css?v=47" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=47" />
 </head>
 <body>
   <!-- Верхняя панель переключения экранов -->
   <header class="dev-topbar">
     <div class="dev-brand">
-      <span>ЭТО БАЗА<span class="dev-brand-res"> · 1080×1920</span></span>
-      <span class="dev-badge">v50</span>
+      <span>ЭТО БАЗА · 1080×1920</span>
+      <span class="dev-badge">Полная сборка v47</span>
     </div>
-    <div class="dev-nav-wrap" id="dev-nav-wrap">
-      <button type="button" class="dev-nav-arrow" id="dev-nav-prev" title="Прокрутить меню влево">‹</button>
-      <nav class="dev-nav" id="dev-nav" title="Листайте колёсиком мыши или перетаскивайте влево-вправо">
-        <button class="dev-btn" data-nav="idle" title="1. Заставка и видео-баннеры">1. Заставка</button>
-        <button class="dev-btn" data-nav="catalog" title="2. Каталог блюд">2. Каталог</button>
-        <button class="dev-btn" data-nav="card" title="3. Карточка товара">3. Карточка</button>
-        <button class="dev-btn" id="btn-quick-cups" title="Открыть карточку кофе со стаканчиками 0.3 / 0.4 / 0.5 л">☕ Кофе</button>
-        <button class="dev-btn" data-nav="combo" title="4. Комбо-набор из iiko">4. Комбо</button>
-        <button class="dev-btn" data-nav="cart" title="5. Корзина и лояльность iikoCard">5. Корзина</button>
-        <button class="dev-btn" data-nav="queue" title="6. Оплата и экран очереди / QR">6. Оплата</button>
-        <button class="dev-btn active" id="btn-mode-live" style="background:#16A34A; border-color:#22C55E; color:#fff;" title="Боевой режим (скрыть панель настройки)">🚀 Боевой</button>
-        <button class="dev-btn" id="btn-toggle-studio" title="Открыть панель настройки">🎛 Настройка</button>
-        <button class="dev-btn" id="btn-toggle-hints" title="Описание ТЗ — интерактивные точки на экране">💡 ТЗ</button>
-        <button class="dev-btn" id="btn-xray" title="Рентген слоёв карточки">🔍 Рентген</button>
-        <a href="wiki.html" class="dev-btn wiki-link" title="Вики-справочник ТЗ для разработчиков">📚 Вики</a>
-        <a href="kiosk-card-blueprint.html" class="dev-btn wiki-link" title="Эталон карточки (Слои + Стекло + 3D)">✨ Эталон</a>
-      </nav>
-      <button type="button" class="dev-nav-arrow" id="dev-nav-next" title="Прокрутить меню вправо">›</button>
-    </div>
+    <nav class="dev-nav">
+      <button class="dev-btn" data-nav="idle">1. Заставка</button>
+      <button class="dev-btn" data-nav="catalog">2. Каталог</button>
+      <button class="dev-btn" data-nav="card">3. Карточка</button>
+      <button class="dev-btn" id="btn-quick-cups" title="Открыть карточку кофе со стаканчиками 0.3 / 0.4 / 0.5 л">☕ Стаканчики</button>
+            <button class="dev-btn" data-nav="combo">4. Комбо</button>
+      <button class="dev-btn" data-nav="cart">5. Корзина</button>
+      <button class="dev-btn" data-nav="queue">6. Оплата / QR</button>
+      <button class="dev-btn active" id="btn-mode-live" style="background:#16A34A; border-color:#22C55E; color:#fff;">🚀 Боевой режим</button>
+      <button class="dev-btn" id="btn-toggle-studio">🎛 Настройка</button>
+      <button class="dev-btn" id="btn-toggle-hints">💡 Описание ТЗ</button>
+      <button class="dev-btn" id="btn-xray">🔍 Рентген</button>
+      <a href="wiki.html" class="dev-btn wiki-link">📚 Вики ТЗ</a>
+      <a href="kiosk-card-blueprint.html" class="dev-btn wiki-link">✨ Эталон</a>
+    </nav>
   </header>
 
   <main class="workspace">
@@ -98,6 +94,8 @@
           <div><span>Стартовая высота шторки</span><strong id="val-sheet-top">600px</strong></div>
           <input type="range" id="range-sheet-top" min="240" max="840" value="600" />
         </div>
+        <button type="button" class="studio-toggle active" id="btn-toggle-demo-sizes" style="width:100%; margin-bottom:8px;" title="Демо-переключатель: скрыть выбор размеров на карточке товара, оставив модификаторы">📏 Размеры в карточке: ВКЛ (демо)</button>
+        <button type="button" class="studio-toggle active" id="btn-toggle-demo-weight" style="width:100%; margin-bottom:8px;" title="Демо-переключатель: скрыть отображение веса в карточке и каталоге">⚖️ Вес в карточке: ВКЛ (демо)</button>
         <button type="button" class="studio-toggle active" id="btn-toggle-demo-sizes" style="width:100%; margin-bottom:8px;" title="Демо-переключатель: скрыть выбор размеров на карточке товара, оставив модификаторы">📏 Размеры в карточке: ВКЛ (демо)</button>
         <button type="button" class="studio-toggle active" id="btn-toggle-demo-weight" style="width:100%; margin-bottom:8px;" title="Демо-переключатель: скрыть отображение веса в карточке и каталоге">⚖️ Вес в карточке: ВКЛ (демо)</button>
         <button class="dev-btn" id="btn-reset-layout" style="width:100%; justify-content:center;">↺ Сбросить всё по умолчанию</button>
@@ -189,28 +187,23 @@ background: rgba(16, 19, 26, 0.58);</div>
         </div>
         <button class="dev-btn" id="btn-upload-video" style="width:100%;">🎬 Загрузить свой .mp4 в полоску</button>
         <input type="file" id="input-video-file" accept="video/mp4,video/webm" class="hidden" />
-        <div style="font-size:11px; color:#9CA3AF; font-weight:700; margin-top:4px;">Заставка (1-й экран 1080×1920)</div>
-        <button type="button" class="dev-btn" id="btn-upload-idle-video" style="width:100%;">🎬 Видео на всю ширину на заставку</button>
-        <input type="file" id="input-idle-video-file" accept="video/mp4,video/webm" class="hidden" />
-        <button type="button" class="dev-btn" id="btn-upload-idle-img" style="width:100%;">🖼 Картинку-баннер на заставку</button>
-        <input type="file" id="input-idle-img-file" accept="image/*" class="hidden" />
       </div>
     </aside>
   </main>
 
   <!-- Данные и модули -->
-  <script src="data/assets-inline.js?v=50"></script>
-  <script src="data/promos.js?v=50"></script>
-  <script src="data/menu.js?v=50"></script>
-  <script src="js/state.js?v=50"></script>
-  <script src="js/router.js?v=50"></script>
-  <script src="js/screen-idle.js?v=50"></script>
-  <script src="js/screen-catalog.js?v=50"></script>
-  <script src="js/screen-card.js?v=50"></script>
-  <script src="js/screen-combo.js?v=50"></script>
-  <script src="js/screen-cart.js?v=50"></script>
-  <script src="js/screen-queue.js?v=50"></script>
-  <script src="js/spec-hints.js?v=50"></script>
-  <script src="js/app.js?v=50"></script>
+  <script src="data/assets-inline.js?v=47"></script>
+  <script src="data/promos.js?v=47"></script>
+  <script src="data/menu.js?v=47"></script>
+  <script src="js/state.js?v=47"></script>
+  <script src="js/router.js?v=47"></script>
+  <script src="js/screen-idle.js?v=47"></script>
+  <script src="js/screen-catalog.js?v=47"></script>
+  <script src="js/screen-card.js?v=47"></script>
+  <script src="js/screen-combo.js?v=47"></script>
+  <script src="js/screen-cart.js?v=47"></script>
+  <script src="js/screen-queue.js?v=47"></script>
+  <script src="js/spec-hints.js?v=47"></script>
+  <script src="js/app.js?v=47"></script>
 </body>
 </html>
