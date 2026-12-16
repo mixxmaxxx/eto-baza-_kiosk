@@ -406,12 +406,13 @@ window.Kiosk.card = {
 
     var customVids = st.customCardVideos || {};
     var hasVidForProd = !!((customVids[prod.id] && customVids[prod.id].url) || (prod.featured && customVids['*'] && customVids['*'].url) || prod.video);
+    this.syncMediaModeButtons();
     var isVideoActive = hasVidForProd && (st.mediaMode !== 'photo');
     var mediaBtn = document.getElementById('card-media-btn');
     if (mediaBtn) {
       mediaBtn.classList.toggle('hidden', !hasVidForProd);
       mediaBtn.classList.toggle('media-video-on', isVideoActive);
-      mediaBtn.textContent = isVideoActive ? '🎬 Видео' : '🖼 Фото';
+      mediaBtn.textContent = isVideoActive ? '🎬 Видео' : '🎬 Вернуть видео';
     }
 
     var isEditing = (typeof st.editingCartIndex === 'number' && st.editingCartIndex >= 0 && st.cart && st.cart[st.editingCartIndex]);
@@ -1608,33 +1609,47 @@ window.Kiosk.card = {
     var self = this;
     var st = window.Kiosk.state;
 
+    var vidTopBtn = document.getElementById('mode-video-top-btn');
     var pngBtn = document.getElementById('mode-png-btn');
     var jpgBtn = document.getElementById('mode-jpg-btn');
+
+    var switchToVideoMode = function() {
+      st.mediaMode = 'video';
+      var curProd = window.Kiosk.getProduct(st.currentItemId);
+      var customVids = st.customCardVideos || {};
+      var hasVid = !!(curProd && ((customVids[curProd.id] && customVids[curProd.id].url) || (curProd.featured && customVids['*'] && customVids['*'].url) || curProd.video));
+      if (!hasVid) {
+        self.open('shaurma-mushroom');
+        if (window.Kiosk.showToast) window.Kiosk.showToast('🎬 Включено видео — открыта Грибная Шаурма');
+      }
+      self.syncMediaModeButtons();
+      if (window.Kiosk.catalog) {
+        window.Kiosk.catalog.syncMediaBtn();
+        window.Kiosk.catalog.renderCatalogContent();
+      }
+      if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+      self.render();
+    };
+
+    if (vidTopBtn) {
+      vidTopBtn.addEventListener('click', switchToVideoMode);
+    }
+
     if (pngBtn && jpgBtn) {
-      pngBtn.classList.toggle('active', st.photoMode === 'png');
-      jpgBtn.classList.toggle('active', st.photoMode === 'jpg');
       pngBtn.addEventListener('click', function() {
         st.photoMode = 'png';
-        if (st.mediaMode !== 'photo') {
-          st.mediaMode = 'photo';
-          self.syncMediaModeButtons();
-          if (window.Kiosk.catalog) window.Kiosk.catalog.syncMediaBtn();
-        }
-        pngBtn.classList.add('active');
-        jpgBtn.classList.remove('active');
+        st.mediaMode = 'photo';
+        self.syncMediaModeButtons();
+        if (window.Kiosk.catalog) window.Kiosk.catalog.syncMediaBtn();
         if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
         self.render();
         if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
       });
       jpgBtn.addEventListener('click', function() {
         st.photoMode = 'jpg';
-        if (st.mediaMode !== 'photo') {
-          st.mediaMode = 'photo';
-          self.syncMediaModeButtons();
-          if (window.Kiosk.catalog) window.Kiosk.catalog.syncMediaBtn();
-        }
-        jpgBtn.classList.add('active');
-        pngBtn.classList.remove('active');
+        st.mediaMode = 'photo';
+        self.syncMediaModeButtons();
+        if (window.Kiosk.catalog) window.Kiosk.catalog.syncMediaBtn();
         if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
         self.render();
         if (window.Kiosk.catalog) window.Kiosk.catalog.renderCatalogContent();
@@ -1646,6 +1661,10 @@ window.Kiosk.card = {
       mediaModeBtns[mm].classList.toggle('active', mediaModeBtns[mm].getAttribute('data-media-mode') === (st.mediaMode || 'video'));
       mediaModeBtns[mm].addEventListener('click', function() {
         var val = this.getAttribute('data-media-mode');
+        if (val === 'video') {
+          switchToVideoMode();
+          return;
+        }
         st.mediaMode = val;
         self.syncMediaModeButtons();
         if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
@@ -2071,11 +2090,19 @@ window.Kiosk.card = {
   },
 
   syncMediaModeButtons: function() {
-    var mode = (window.Kiosk.state && window.Kiosk.state.mediaMode) || 'video';
+    var st = window.Kiosk.state || {};
+    var mode = st.mediaMode || 'video';
+    var pMode = st.photoMode || 'png';
     var btns = document.querySelectorAll('[data-media-mode]');
     for (var i = 0; i < btns.length; i++) {
       btns[i].classList.toggle('active', btns[i].getAttribute('data-media-mode') === mode);
     }
+    var vidTopBtn = document.getElementById('mode-video-top-btn');
+    var pngBtn = document.getElementById('mode-png-btn');
+    var jpgBtn = document.getElementById('mode-jpg-btn');
+    if (vidTopBtn) vidTopBtn.classList.toggle('active', mode === 'video');
+    if (pngBtn) pngBtn.classList.toggle('active', mode === 'photo' && pMode === 'png');
+    if (jpgBtn) jpgBtn.classList.toggle('active', mode === 'photo' && pMode === 'jpg');
   },
 
   setXray: function(on) {

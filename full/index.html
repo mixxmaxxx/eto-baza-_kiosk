@@ -4,20 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Киоск «это база — здесь еда» (Полная модульная версия)</title>
-  <link rel="stylesheet" href="css/base.css?v=54" />
-  <link rel="stylesheet" href="css/idle.css?v=54" />
-  <link rel="stylesheet" href="css/catalog.css?v=54" />
-  <link rel="stylesheet" href="css/card.css?v=54" />
-  <link rel="stylesheet" href="css/combo.css?v=54" />
-  <link rel="stylesheet" href="css/modals.css?v=54" />
-  <link rel="stylesheet" href="css/spec-hints.css?v=54" />
+  <link rel="stylesheet" href="css/base.css?v=55" />
+  <link rel="stylesheet" href="css/idle.css?v=55" />
+  <link rel="stylesheet" href="css/catalog.css?v=55" />
+  <link rel="stylesheet" href="css/card.css?v=55" />
+  <link rel="stylesheet" href="css/combo.css?v=55" />
+  <link rel="stylesheet" href="css/modals.css?v=55" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=55" />
 </head>
 <body>
   <!-- Верхняя панель переключения экранов -->
   <header class="dev-topbar">
     <div class="dev-brand">
       <span>ЭТО БАЗА<span class="dev-brand-res"> · 1080×1920</span></span>
-      <span class="dev-badge">v54</span>
+      <span class="dev-badge">v55</span>
     </div>
     <div class="dev-nav-wrap" id="dev-nav-wrap">
       <button type="button" class="dev-nav-arrow" id="dev-nav-prev" title="Прокрутить меню влево">‹</button>
@@ -77,10 +77,11 @@
       </div>
 
       <div class="studio-sec">
-        <div class="studio-label">2. Тип фотографий</div>
+        <div class="studio-label">2. Подача: Видео / PNG / JPG</div>
         <div class="studio-toggle-row">
-          <button class="studio-toggle active" id="mode-png-btn">PNG (альфа)</button>
-          <button class="studio-toggle" id="mode-jpg-btn">JPG (с фоном)</button>
+          <button type="button" class="studio-toggle active" id="mode-video-top-btn" title="Вернуть зацикленное видео блюда в карточку">🎬 Видео</button>
+          <button type="button" class="studio-toggle" id="mode-png-btn" title="Статичное фото PNG без фона + живой пар">PNG (альфа)</button>
+          <button type="button" class="studio-toggle" id="mode-jpg-btn" title="Полноширинное фото JPG с фоном">JPG (фон)</button>
         </div>
       </div>
 
@@ -214,19 +215,19 @@ background: rgba(16, 19, 26, 0.58);</div>
   </main>
 
   <!-- Данные и модули -->
-  <script src="data/assets-inline.js?v=54"></script>
-  <script src="data/promos.js?v=54"></script>
-  <script src="data/menu.js?v=54"></script>
+  <script src="data/assets-inline.js?v=55"></script>
+  <script src="data/promos.js?v=55"></script>
+  <script src="data/menu.js?v=55"></script>
   <script src="data/my-custom-assets.js"></script>
-  <script src="js/state.js?v=54"></script>
-  <script src="js/router.js?v=54"></script>
-  <script src="js/screen-idle.js?v=54"></script>
-  <script src="js/screen-catalog.js?v=54"></script>
-  <script src="js/screen-card.js?v=54"></script>
-  <script src="js/screen-combo.js?v=54"></script>
-  <script src="js/screen-cart.js?v=54"></script>
-  <script src="js/screen-queue.js?v=54"></script>
-  <script src="js/spec-hints.js?v=54"></script>
-  <script src="js/app.js?v=54"></script>
+  <script src="js/state.js?v=55"></script>
+  <script src="js/router.js?v=55"></script>
+  <script src="js/screen-idle.js?v=55"></script>
+  <script src="js/screen-catalog.js?v=55"></script>
+  <script src="js/screen-card.js?v=55"></script>
+  <script src="js/screen-combo.js?v=55"></script>
+  <script src="js/screen-cart.js?v=55"></script>
+  <script src="js/screen-queue.js?v=55"></script>
+  <script src="js/spec-hints.js?v=55"></script>
+  <script src="js/app.js?v=55"></script>
 </body>
 </html>
