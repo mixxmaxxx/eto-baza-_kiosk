@@ -78,9 +78,29 @@ window.Kiosk.router = {
       }
     }
 
+    if (screenName === 'card' && window.Kiosk.card) {
+      if (opts.itemId) {
+        if (opts.itemId !== 'coffee-cappuccino') {
+          st.lastDishItemId = opts.itemId;
+        } else if (st.currentItemId && st.currentItemId !== 'coffee-cappuccino') {
+          st.lastDishItemId = st.currentItemId;
+        }
+        window.Kiosk.card.open(opts.itemId);
+      } else {
+        window.Kiosk.card.render();
+      }
+    }
+
+    var isCupsCard = (screenName === 'card' && st.currentItemId === 'coffee-cappuccino');
     var navBtns = document.querySelectorAll('.dev-btn[data-nav]');
     for (var j = 0; j < navBtns.length; j++) {
-      navBtns[j].classList.toggle('active', navBtns[j].getAttribute('data-nav') === screenName);
+      var navAttr = navBtns[j].getAttribute('data-nav');
+      var isAct = (navAttr === screenName) && !(navAttr === 'card' && isCupsCard);
+      navBtns[j].classList.toggle('active', isAct);
+    }
+    var cupsBtn = document.getElementById('btn-quick-cups');
+    if (cupsBtn) {
+      cupsBtn.classList.toggle('active', isCupsCard);
     }
 
     // Ставим видео на паузу на неактивных экранах, чтобы не нагружать киоск
@@ -100,8 +120,7 @@ window.Kiosk.router = {
     }
 
     if (screenName === 'card' && window.Kiosk.card) {
-      if (opts.itemId) window.Kiosk.card.open(opts.itemId);
-      else window.Kiosk.card.render();
+      // card already opened/rendered above
     } else if (screenName === 'catalog' && window.Kiosk.catalog) {
       window.Kiosk.catalog.updateCartBar();
     } else if (screenName === 'combo' && window.Kiosk.combo) {

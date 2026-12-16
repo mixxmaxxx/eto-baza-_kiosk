@@ -270,6 +270,9 @@ window.Kiosk.card = {
     var prod = window.Kiosk.getProduct(itemId);
     st.editingCartIndex = null;
     st.currentItemId = prod.id;
+    if (prod.id !== 'coffee-cappuccino') {
+      st.lastDishItemId = prod.id;
+    }
     st.currentSizeKey = prod.defaultSize || prod.sizes[0].key;
     st.selectedMods = {};
     st.selectedModsOrder = [];

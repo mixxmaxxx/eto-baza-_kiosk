@@ -136,7 +136,16 @@
     var navBtns = document.querySelectorAll('.dev-btn[data-nav]');
     for (var i = 0; i < navBtns.length; i++) {
       navBtns[i].addEventListener('click', function() {
-        window.Kiosk.router.go(this.getAttribute('data-nav'));
+        var targetNav = this.getAttribute('data-nav');
+        var st = window.Kiosk.state || {};
+        if (targetNav === 'card') {
+          var backDishId = (st.currentItemId && st.currentItemId !== 'coffee-cappuccino')
+            ? st.currentItemId
+            : (st.lastDishItemId || 'shaurma-mushroom');
+          window.Kiosk.router.go('card', { itemId: backDishId });
+          return;
+        }
+        window.Kiosk.router.go(targetNav);
       });
     }
 
@@ -176,6 +185,10 @@
     var quickCupsBtn = document.getElementById('btn-quick-cups');
     if (quickCupsBtn) {
       quickCupsBtn.addEventListener('click', function() {
+        var st = window.Kiosk.state || {};
+        if (st.currentItemId && st.currentItemId !== 'coffee-cappuccino') {
+          st.lastDishItemId = st.currentItemId;
+        }
         if (window.Kiosk.router) window.Kiosk.router.go('card', { itemId: 'coffee-cappuccino' });
       });
     }
