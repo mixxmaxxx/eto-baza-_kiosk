@@ -11,16 +11,63 @@ window.Kiosk.combo = {
   _photoFramed: false,
   _qty: 1,
 
+  ensureScreenElement: function() {
+    var root = document.getElementById('screen-combo');
+    if (root) return root;
+    var scaler = document.getElementById('kiosk-scaler') || document.querySelector('.kiosk-scaler');
+    if (!scaler) return null;
+    root = document.createElement('section');
+    root.id = 'screen-combo';
+    root.className = 'screen combo-screen';
+    scaler.appendChild(root);
+    return root;
+  },
+
+  getDefaultSlots: function() {
+    return [
+      {
+        id: 'main',
+        title: '1. Основное блюдо',
+        catalogCategories: ['shaurma', 'burgers', 'hits'],
+        options: [
+          { id: 'c-sh-classic', productId: 'shaurma-classic', sizeKey: 'XL', name: 'Шаурма Классик XL', meta: '470 г', icon: '🌯', extra: 0 },
+          { id: 'c-sh-mush', productId: 'shaurma-mushroom', sizeKey: 'XL', name: 'Грибная Шаурма XL', meta: '490 г', icon: '🍄', extra: 49 },
+          { id: 'c-bg-smash', productId: 'burger-smash-mush', sizeKey: 'M', name: 'Smash Бургер Грибной', meta: '340 г', icon: '🍔', extra: 69 }
+        ]
+      },
+      {
+        id: 'snack',
+        title: '2. Закуска',
+        catalogCategories: ['snacks', 'rolls'],
+        options: [
+          { id: 'c-fries', productId: 'snacks-fries', sizeKey: 'M', name: 'Картофель Фри M', meta: '150 г', icon: '🍟', extra: 0 },
+          { id: 'c-nuggets', productId: 'snacks-nuggets', sizeKey: '6', name: 'Наггетсы 6 шт', meta: '130 г', icon: '🍗', extra: 39 },
+          { id: 'c-cheese-sticks', productId: 'snacks-cheese', sizeKey: '5', name: 'Сырные палочки 5 шт', meta: '145 г', icon: '🧀', extra: 59 }
+        ]
+      },
+      {
+        id: 'drink',
+        title: '3. Напиток 0.4 л',
+        catalogCategories: ['bubble', 'coffee'],
+        options: [
+          { id: 'c-cola', productId: 'coffee-cappuccino', sizeKey: '0.4', name: 'Капучино 0.4 л', meta: '400 мл', icon: '☕', extra: 0 },
+          { id: 'c-latte', productId: 'coffee-latte', sizeKey: '0.4', name: 'Латте на зерне 0.4', meta: '400 мл', icon: '🥛', extra: 39 },
+          { id: 'c-bubble', productId: 'bubble-mango', sizeKey: '0.4', name: 'Bubble Juice Манго', meta: '400 мл', icon: '🧋', extra: 69 }
+        ]
+      }
+    ];
+  },
+
   getCatalogMatch: function(opt) {
-    if (!opt || !opt.productId || !window.KioskData || !window.KioskData.PRODUCTS) return null;
+    if (!opt || !opt.productId || !window.KioskData || !Array.isArray(window.KioskData.PRODUCTS)) return null;
     var list = window.KioskData.PRODUCTS;
     for (var i = 0; i < list.length; i++) {
-      if (list[i].id === opt.productId) {
+      if (list[i] && list[i].id === opt.productId) {
         var prod = list[i];
         var sz = null;
-        if (prod.sizes && prod.sizes.length) {
+        if (Array.isArray(prod.sizes) && prod.sizes.length) {
           for (var s = 0; s < prod.sizes.length; s++) {
-            if (opt.sizeKey && prod.sizes[s].key === opt.sizeKey) {
+            if (opt.sizeKey && prod.sizes[s] && prod.sizes[s].key === opt.sizeKey) {
               sz = prod.sizes[s];
               break;
             }
@@ -51,25 +98,30 @@ window.Kiosk.combo = {
   },
 
   getSlots: function() {
-    var baseSlots = (window.KioskData && window.KioskData.COMBO_SLOTS && window.KioskData.COMBO_SLOTS.length)
+    var rawSlots = (window.KioskData && Array.isArray(window.KioskData.COMBO_SLOTS) && window.KioskData.COMBO_SLOTS.length)
       ? window.KioskData.COMBO_SLOTS
-      : null;
-    if (baseSlots) {
-      var self = this;
-      return baseSlots.map(function(slot) {
-        if (!self._slotExpanded || !self._slotExpanded[slot.id] || !slot.catalogCategories || !window.KioskData.PRODUCTS) {
-          return slot;
-        }
+      : this.getDefaultSlots();
+
+    var self = this;
+    return rawSlots.map(function(slot, idx) {
+      var safeSlot = {
+        id: slot.id || ('slot-' + idx),
+        title: slot.title || ('Слот ' + (idx + 1)),
+        catalogCategories: Array.isArray(slot.catalogCategories) ? slot.catalogCategories : null,
+        options: Array.isArray(slot.options) ? slot.options.slice() : []
+      };
+      if (self._slotExpanded && self._slotExpanded[safeSlot.id] && safeSlot.catalogCategories && window.KioskData && Array.isArray(window.KioskData.PRODUCTS)) {
         var existingProdIds = {};
-        slot.options.forEach(function(o) { if (o.productId) existingProdIds[o.productId] = true; });
-        var extraOpts = [];
+        safeSlot.options.forEach(function(o) { if (o && o.productId) existingProdIds[o.productId] = true; });
         window.KioskData.PRODUCTS.forEach(function(p) {
-          if (p.isCombo || existingProdIds[p.id]) return;
-          if (slot.catalogCategories.indexOf(p.category) === -1) return;
-          var sz = p.sizes && p.sizes.length ? (p.sizes.find(function(s) { return s.key === p.defaultSize; }) || p.sizes[0]) : null;
+          if (!p || p.isCombo || existingProdIds[p.id]) return;
+          if (safeSlot.catalogCategories.indexOf(p.category) === -1) return;
+          var sz = Array.isArray(p.sizes) && p.sizes.length
+            ? (p.sizes.find(function(s) { return s.key === p.defaultSize; }) || p.sizes[0])
+            : null;
           var extraPrice = sz && sz.price > 300 ? Math.min(89, Math.round((sz.price - 299) * 0.7)) : (sz && sz.price > 170 ? 39 : 0);
-          extraOpts.push({
-            id: 'cat-' + slot.id + '-' + p.id,
+          safeSlot.options.push({
+            id: 'cat-' + safeSlot.id + '-' + p.id,
             productId: p.id,
             sizeKey: sz ? sz.key : null,
             name: p.name + (sz ? (' ' + sz.key) : ''),
@@ -77,44 +129,9 @@ window.Kiosk.combo = {
             extra: Math.max(0, extraPrice)
           });
         });
-        return {
-          id: slot.id,
-          title: slot.title,
-          catalogCategories: slot.catalogCategories,
-          hasMoreCatalog: extraOpts.length > 0,
-          options: slot.options.concat(extraOpts)
-        };
-      });
-    }
-    return [
-      {
-        id: 'main',
-        title: 'Основное блюдо',
-        options: [
-          { id: 'c-sh-classic', productId: 'shaurma-classic', sizeKey: 'XL', name: 'Шаурма Классик XL', icon: '🌯', extra: 0 },
-          { id: 'c-sh-mush', productId: 'shaurma-mushroom', sizeKey: 'XL', name: 'Грибная Шаурма XL', icon: '🍄', extra: 49 },
-          { id: 'c-bg-smash', productId: 'burger-smash-mush', sizeKey: 'M', name: 'Smash Бургер Грибной', icon: '🍔', extra: 69 }
-        ]
-      },
-      {
-        id: 'snack',
-        title: 'Закуска',
-        options: [
-          { id: 'c-fries', productId: 'snacks-fries', sizeKey: 'M', name: 'Картофель Фри M', icon: '🍟', extra: 0 },
-          { id: 'c-nuggets', productId: 'snacks-nuggets', sizeKey: '6', name: 'Наггетсы 6 шт', icon: '🍗', extra: 39 },
-          { id: 'c-cheese-sticks', productId: 'snacks-cheese', sizeKey: '5', name: 'Сырные палочки 5 шт', icon: '🧀', extra: 59 }
-        ]
-      },
-      {
-        id: 'drink',
-        title: 'Напиток 0.4 л',
-        options: [
-          { id: 'c-cola', productId: 'coffee-cappuccino', sizeKey: '0.4', name: 'Капучино 0.4 л', icon: '☕', extra: 0 },
-          { id: 'c-latte', productId: 'coffee-latte', sizeKey: '0.4', name: 'Латте на зерне 0.4', icon: '🥛', extra: 39 },
-          { id: 'c-bubble', productId: 'bubble-mango', sizeKey: '0.4', name: 'Bubble Juice Манго', icon: '🧋', extra: 69 }
-        ]
       }
-    ];
+      return safeSlot;
+    });
   },
 
   getSlotQuickTweaks: function(slotId) {
@@ -138,14 +155,14 @@ window.Kiosk.combo = {
   },
 
   init: function() {
-    var root = document.getElementById('screen-combo');
+    var root = this.ensureScreenElement();
     if (!root) return;
     this.resetSelection();
     this.render();
   },
 
   openForEdit: function(cartIndex, cartItem) {
-    var st = window.Kiosk.state;
+    var st = window.Kiosk.state || {};
     st.editingCartIndex = cartIndex;
     this.resetSelection();
     if (cartItem && cartItem.comboSelected) {
@@ -186,7 +203,10 @@ window.Kiosk.combo = {
           break;
         }
       }
-      if (!opt && slot.options.length) opt = slot.options[0];
+      if (!opt && slot.options.length) {
+        opt = slot.options[0];
+        this._selected[slot.id] = opt.id;
+      }
       if (opt) chosen.push({ slot: slot, option: opt });
     }
     return chosen;
@@ -272,7 +292,7 @@ window.Kiosk.combo = {
 
   render: function() {
     var self = this;
-    var root = document.getElementById('screen-combo');
+    var root = this.ensureScreenElement();
     if (!root) return;
 
     root.classList.add('combo-screen');
@@ -563,7 +583,7 @@ window.Kiosk.combo = {
           }
         }
 
-        var st = window.Kiosk.state;
+        var st = window.Kiosk.state || {};
         st.cart = st.cart || [];
         var isEditing = (typeof st.editingCartIndex === 'number' && st.editingCartIndex >= 0 && st.cart[st.editingCartIndex]);
         var comboItem = {

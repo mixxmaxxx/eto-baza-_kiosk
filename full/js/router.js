@@ -102,6 +102,7 @@ window.Kiosk.router = {
     } else if (screenName === 'catalog' && window.Kiosk.catalog) {
       window.Kiosk.catalog.updateCartBar();
     } else if (screenName === 'combo' && window.Kiosk.combo) {
+      if (typeof window.Kiosk.combo.ensureScreenElement === 'function') window.Kiosk.combo.ensureScreenElement();
       window.Kiosk.combo.render();
     } else if (screenName === 'cart' && window.Kiosk.cart) {
       window.Kiosk.cart.render();
