@@ -4,6 +4,8 @@ window.Kiosk.combo = {
   _basePrice: 499,
   _oldPrice: 660,
   _selected: {},
+  _lastSnappedSlot: null,
+  _modalItem: null,
   _qty: 1,
 
   ensureScreenElement: function() {
@@ -18,6 +20,10 @@ window.Kiosk.combo = {
     return root;
   },
 
+  escapeAttr: function(str) {
+    return String(str || '').split('&').join('&amp;').split('"').join('&quot;').split('<').join('&lt;').split('>').join('&gt;');
+  },
+
   getSlots: function() {
     if (window.KioskData && Array.isArray(window.KioskData.COMBO_SLOTS) && window.KioskData.COMBO_SLOTS.length) {
       return window.KioskData.COMBO_SLOTS;
@@ -27,30 +33,64 @@ window.Kiosk.combo = {
         id: 'main',
         title: '1. Основное блюдо',
         options: [
-          { id: 'c-sh-classic', name: 'Шаурма Классик XL', icon: '🌯', extra: 0 },
-          { id: 'c-sh-mush', name: 'Грибная Шаурма XL', icon: '🍄', extra: 49 },
-          { id: 'c-bg-smash', name: 'Smash Бургер Грибной', icon: '🍔', extra: 69 }
+          { id: 'c-sh-classic', productId: 'shaurma-classic', sizeKey: 'XL', name: 'Шаурма Классик XL', icon: '🌯', extra: 0 },
+          { id: 'c-sh-mush', productId: 'shaurma-mushroom', sizeKey: 'XL', name: 'Грибная Шаурма XL', icon: '🍄', extra: 49 },
+          { id: 'c-bg-smash', productId: 'burger-smash-mush', sizeKey: 'M', name: 'Smash Бургер Грибной', icon: '🍔', extra: 69 }
         ]
       },
       {
         id: 'snack',
         title: '2. Закуска',
         options: [
-          { id: 'c-fries', name: 'Картофель Фри M', icon: '🍟', extra: 0 },
-          { id: 'c-nuggets', name: 'Наггетсы 6 шт', icon: '🍗', extra: 39 },
-          { id: 'c-cheese-sticks', name: 'Сырные палочки 5 шт', icon: '🧀', extra: 59 }
+          { id: 'c-fries', productId: 'snacks-fries', sizeKey: 'M', name: 'Картофель Фри M', icon: '🍟', extra: 0 },
+          { id: 'c-nuggets', productId: 'snacks-nuggets', sizeKey: '6', name: 'Наггетсы 6 шт', icon: '🍗', extra: 39 },
+          { id: 'c-cheese-sticks', productId: 'snacks-cheese', sizeKey: '5', name: 'Сырные палочки 5 шт', icon: '🧀', extra: 59 }
         ]
       },
       {
         id: 'drink',
         title: '3. Напиток 0.4 л',
         options: [
-          { id: 'c-cola', name: 'Капучино 0.4 л', icon: '☕', extra: 0 },
-          { id: 'c-latte', name: 'Латте на зерне 0.4', icon: '🥛', extra: 39 },
-          { id: 'c-bubble', name: 'Bubble Juice Манго', icon: '🧋', extra: 69 }
+          { id: 'c-cola', productId: 'coffee-cappuccino', sizeKey: '0.4', name: 'Капучино 0.4 л', icon: '☕', extra: 0 },
+          { id: 'c-latte', productId: 'coffee-latte', sizeKey: '0.4', name: 'Латте на зерне 0.4', icon: '🥛', extra: 39 },
+          { id: 'c-bubble', productId: 'bubble-mango', sizeKey: '0.4', name: 'Bubble Juice Манго', icon: '🧋', extra: 69 }
         ]
       }
     ];
+  },
+
+  findCatalogInfo: function(opt) {
+    if (!opt || !window.KioskData || !Array.isArray(window.KioskData.PRODUCTS)) return null;
+    var products = window.KioskData.PRODUCTS;
+    if (opt.productId) {
+      for (var i = 0; i < products.length; i++) {
+        var prod = products[i];
+        if (prod && prod.id === opt.productId) {
+          var sz = null;
+          if (Array.isArray(prod.sizes) && prod.sizes.length) {
+            for (var s = 0; s < prod.sizes.length; s++) {
+              if (opt.sizeKey && prod.sizes[s].key === opt.sizeKey) {
+                sz = prod.sizes[s];
+                break;
+              }
+            }
+            if (!sz) sz = prod.sizes[0];
+          }
+          return { prod: prod, size: sz };
+        }
+      }
+    }
+    var low = (opt.name || '').toLowerCase();
+    for (var k = 0; k < products.length; k++) {
+      var p2 = products[k];
+      if (!p2 || !p2.name) continue;
+      var pLow = p2.name.toLowerCase();
+      if (low.indexOf(pLow) !== -1 || pLow.indexOf(low.split(' ')[0]) !== -1) {
+        var sz2 = (Array.isArray(p2.sizes) && p2.sizes.length) ? p2.sizes[0] : null;
+        return { prod: p2, size: sz2 };
+      }
+    }
+    return null;
   },
 
   init: function() {
@@ -74,6 +114,8 @@ window.Kiosk.combo = {
   resetSelection: function() {
     var slots = this.getSlots();
     this._selected = {};
+    this._lastSnappedSlot = null;
+    this._modalItem = null;
     this._qty = 1;
     for (var i = 0; i < slots.length; i++) {
       if (slots[i].options && slots[i].options.length) {
@@ -113,6 +155,87 @@ window.Kiosk.combo = {
     return this._basePrice + extra;
   },
 
+  openInfoModal: function(slotId, optId) {
+    var slots = this.getSlots();
+    for (var i = 0; i < slots.length; i++) {
+      if (slots[i].id === slotId) {
+        for (var j = 0; j < slots[i].options.length; j++) {
+          if (slots[i].options[j].id === optId) {
+            this._modalItem = { slot: slots[i], option: slots[i].options[j] };
+            this.renderModal();
+            return;
+          }
+        }
+      }
+    }
+  },
+
+  closeInfoModal: function() {
+    this._modalItem = null;
+    var bd = document.getElementById('combo-info-backdrop');
+    if (bd) bd.classList.add('hidden');
+  },
+
+  renderModal: function() {
+    var bd = document.getElementById('combo-info-backdrop');
+    if (!bd) return;
+    if (!this._modalItem) {
+      bd.classList.add('hidden');
+      return;
+    }
+    var opt = this._modalItem.option;
+    var slotId = this._modalItem.slot.id;
+    var info = this.findCatalogInfo(opt);
+    var prod = info && info.prod;
+    var sz = info && info.size;
+
+    var title = (prod && prod.name) ? prod.name : opt.name;
+    var desc = (prod && prod.desc)
+      ? prod.desc
+      : 'Блюдо из каталога «Это база», доступное в составе комбо-набора.';
+    var pills = [];
+    if (sz && sz.weight) pills.push('Вес: ' + sz.weight);
+    if (sz && sz.kcal) pills.push(sz.kcal);
+    pills.push(opt.extra > 0 ? ('Доплата в комбо: +' + opt.extra + ' ₽') : 'Входит в базовую цену комбо');
+
+    bd.innerHTML =
+      '<div class="combo-info-modal">' +
+        '<div class="combo-info-head">' +
+          '<h3 class="combo-info-title">' + (opt.icon || '🍽') + ' ' + title + '</h3>' +
+          '<button type="button" class="combo-info-close" id="combo-info-close-btn">✕</button>' +
+        '</div>' +
+        '<div class="combo-info-pills">' +
+          pills.map(function(p) { return '<span class="combo-info-pill">' + p + '</span>'; }).join('') +
+        '</div>' +
+        '<p class="combo-info-desc">' + desc + '</p>' +
+        '<div class="combo-info-actions">' +
+          '<button type="button" class="add-to-cart-btn" id="combo-info-select-btn" style="max-width:300px; padding:14px 20px; font-size:19px;">' +
+            '<span>Выбрать в слот</span>' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+
+    bd.classList.remove('hidden');
+
+    var self = this;
+    var closeBtn = document.getElementById('combo-info-close-btn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function() { self.closeInfoModal(); });
+    }
+    bd.addEventListener('click', function(ev) {
+      if (ev.target === bd) self.closeInfoModal();
+    });
+    var selectBtn = document.getElementById('combo-info-select-btn');
+    if (selectBtn) {
+      selectBtn.addEventListener('click', function() {
+        self._selected[slotId] = opt.id;
+        self._lastSnappedSlot = slotId;
+        self._modalItem = null;
+        self.render();
+      });
+    }
+  },
+
   render: function() {
     var self = this;
     var root = this.ensureScreenElement();
@@ -120,11 +243,26 @@ window.Kiosk.combo = {
 
     root.classList.add('combo-screen');
     var slots = this.getSlots();
+    var chosen = this.getSelectedOptions();
     var st = window.Kiosk.state || {};
     var isEditing = (typeof st.editingCartIndex === 'number' && st.editingCartIndex >= 0 && st.cart && st.cart[st.editingCartIndex]);
     var unitPrice = this.calcUnitPrice();
     var totalPrice = unitPrice * this._qty;
     var extraSum = unitPrice - this._basePrice;
+
+    var trayHtml = chosen.map(function(entry, idx) {
+      var cleanSlot = entry.slot.title.replace(/^\d+\.\s*/, '');
+      var popCls = self._lastSnappedSlot === entry.slot.id ? ' popped' : '';
+      return (
+        '<div class="combo-tray-slot' + popCls + '" data-jump-slot="combo-slot-' + entry.slot.id + '">' +
+          '<div class="combo-tray-ico">' + (entry.option.icon || '🍽') + '</div>' +
+          '<div class="combo-tray-meta">' +
+            '<div class="combo-tray-step">Слот ' + (idx + 1) + ' · ' + cleanSlot + '</div>' +
+            '<div class="combo-tray-val">' + entry.option.name + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
 
     var slotsHtml = slots.map(function(slot, idx) {
       var cleanTitle = slot.title.replace(/^\d+\.\s*/, '');
@@ -132,8 +270,14 @@ window.Kiosk.combo = {
       var optsHtml = slot.options.map(function(opt) {
         var isSel = opt.id === chosenId;
         var extraText = opt.extra > 0 ? ('+' + opt.extra + ' ₽') : 'Входит в комбо';
+        var info = self.findCatalogInfo(opt);
+        var hoverTitle = (info && info.prod && info.prod.desc)
+          ? (opt.name + ' — ' + info.prod.desc + (info.size && info.size.weight ? (' (' + info.size.weight + ')') : ''))
+          : opt.name;
+
         return (
-          '<div class="combo-opt' + (isSel ? ' selected' : '') + '" data-slot="' + slot.id + '" data-opt="' + opt.id + '">' +
+          '<div class="combo-opt' + (isSel ? ' selected' : '') + '" data-slot="' + slot.id + '" data-opt="' + opt.id + '" title="' + self.escapeAttr(hoverTitle) + '">' +
+            '<button type="button" class="combo-opt-info-btn" data-info-slot="' + slot.id + '" data-info-opt="' + opt.id + '" aria-label="Подробнее о блюде">i</button>' +
             '<div class="combo-opt-ico">' + (opt.icon || '🍽') + '</div>' +
             '<div class="combo-opt-name">' + opt.name + '</div>' +
             '<div class="combo-opt-extra' + (opt.extra > 0 ? ' paid' : '') + '">' + extraText + '</div>' +
@@ -142,7 +286,7 @@ window.Kiosk.combo = {
       }).join('');
 
       return (
-        '<div class="combo-slot">' +
+        '<div class="combo-slot" id="combo-slot-' + slot.id + '">' +
           '<div class="combo-slot-head">' +
             '<div class="combo-slot-title">' +
               '<span class="combo-slot-num">' + (idx + 1) + '</span>' +
@@ -160,10 +304,12 @@ window.Kiosk.combo = {
         '<div>' +
           '<span class="combo-save-pill">ВЫГОДА −25% · ВМЕСТО ' + this._oldPrice + ' ₽</span>' +
           '<h1>Комбо «Это База»</h1>' +
-          '<p>Выберите позиции в каждом слоте как модификаторы — цена пересчитается сразу</p>' +
+          '<p>Набор из iiko: выберите позиции в слотах, наведите или нажмите «i» для описания</p>' +
         '</div>' +
         '<button class="card-back-btn" id="combo-back-btn" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.2);">' + (isEditing ? '← В корзину' : '← В меню') + '</button>' +
       '</div>' +
+
+      '<div class="combo-top-tray">' + trayHtml + '</div>' +
 
       '<div class="combo-body scroll-y">' +
         slotsHtml +
@@ -191,8 +337,11 @@ window.Kiosk.combo = {
             '<span>' + totalPrice + ' ₽</span>' +
           '</button>' +
         '</div>' +
-      '</div>';
+      '</div>' +
 
+      '<div class="combo-info-modal-backdrop hidden" id="combo-info-backdrop"></div>';
+
+    this._lastSnappedSlot = null;
     this.bindEvents(root);
   },
 
@@ -213,12 +362,31 @@ window.Kiosk.combo = {
       });
     }
 
+    var jumpEls = root.querySelectorAll('[data-jump-slot]');
+    for (var j = 0; j < jumpEls.length; j++) {
+      jumpEls[j].addEventListener('click', function() {
+        var el = document.getElementById(this.getAttribute('data-jump-slot'));
+        if (el && el.scrollIntoView) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    var infoBtns = root.querySelectorAll('[data-info-opt]');
+    for (var ib = 0; ib < infoBtns.length; ib++) {
+      infoBtns[ib].addEventListener('click', function(ev) {
+        ev.stopPropagation();
+        self.openInfoModal(this.getAttribute('data-info-slot'), this.getAttribute('data-info-opt'));
+      });
+    }
+
     var optEls = root.querySelectorAll('.combo-opt');
     for (var i = 0; i < optEls.length; i++) {
       optEls[i].addEventListener('click', function() {
         var slotId = this.getAttribute('data-slot');
         var optId = this.getAttribute('data-opt');
         self._selected[slotId] = optId;
+        self._lastSnappedSlot = slotId;
         self.render();
       });
     }
