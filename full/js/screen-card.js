@@ -376,6 +376,10 @@ window.Kiosk.card = {
     var prod = window.Kiosk.getProduct(st.currentItemId);
     var size = this.getCurrentSize(prod);
 
+    var comboScreenEl = document.getElementById('screen-combo');
+    if (comboScreenEl) {
+      comboScreenEl.classList.toggle('theme-light', isLight);
+    }
     var screenEl = document.getElementById('screen-card');
     if (screenEl) {
       screenEl.classList.toggle('theme-light', st.glassTheme === 'light');
