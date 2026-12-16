@@ -75,7 +75,72 @@ window.Kiosk.state = {
   // Корзина, Айко и оплата
   cart: [],
   editingCartIndex: null,
-  loyalty: { connected: false, phone: '', name: 'Гость', balance: 240, useBonuses: false },
+  loyalty: {
+    connected: false,
+    phone: '',
+    name: 'Влад',
+    tier: 'Свой человек',
+    cashbackPercent: 7,
+    totalSpent: 4400,
+    nextTierTarget: 5000,
+    nextTierName: 'Легенда 10%',
+    coffeeStamps: 4,
+    coffeeStampsGoal: 5,
+    balance: 240,
+    useBonuses: false,
+    doubleCashbackCombo: false,
+    history: [
+      {
+        id: 'chk-418',
+        date: '14 дек, 13:42',
+        checkNum: '#418',
+        itemsSummary: 'Комбо «Это База», Капучино 0.4 л',
+        reorderItems: [
+          { productId: 'shaurma-mushroom', sizeKey: 'XL', qty: 1 },
+          { productId: 'coffee-cappuccino', sizeKey: '0.4', qty: 1 }
+        ],
+        total: 668,
+        earned: 47,
+        spent: 0
+      },
+      {
+        id: 'chk-392',
+        date: '09 дек, 19:15',
+        checkNum: '#392',
+        itemsSummary: 'Грибная Шаурма XXL, Картофель Фри M',
+        reorderItems: [
+          { productId: 'shaurma-mushroom', sizeKey: 'XXL', qty: 1 },
+          { productId: 'snacks-fries', sizeKey: 'M', qty: 1 }
+        ],
+        total: 558,
+        earned: 31,
+        spent: 120
+      },
+      {
+        id: 'chk-361',
+        date: '02 дек, 14:08',
+        checkNum: '#361',
+        itemsSummary: 'Smash Бургер Грибной, Bubble Juice Манго 0.4',
+        reorderItems: [
+          { productId: 'burger-smash-mush', sizeKey: 'M', qty: 1 },
+          { productId: 'bubble-mango', sizeKey: '0.4', qty: 1 }
+        ],
+        total: 638,
+        earned: 45,
+        spent: 0
+      },
+      {
+        id: 'chk-welcome',
+        date: '25 ноя, 12:00',
+        checkNum: 'Бонус',
+        itemsSummary: 'Приветственные баллы за регистрацию в iikoCard',
+        reorderItems: [],
+        total: 0,
+        earned: 50,
+        spent: 0
+      }
+    ]
+  },
   promoCode: '',
   lastOrderTotal: 0
 };

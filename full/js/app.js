@@ -27,7 +27,103 @@
     fitKioskToViewport();
   };
 
+  function initHorizontalMouseScroll() {
+    var horizSelectors = '.dev-nav, .filters-row, .mod-tabs, .combo-slot-pills-row, .combo-tray-carousel, .selected-chips-line';
+
+    // 1. Прокрутка горизонтальных лент обычным колёсиком мыши (vertical wheel -> horizontal scroll)
+    document.addEventListener('wheel', function(e) {
+      var target = e.target && e.target.closest ? e.target.closest(horizSelectors) : null;
+      if (!target) return;
+      if (target.scrollWidth > target.clientWidth + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        target.scrollLeft += e.deltaY;
+        e.preventDefault();
+        if (target.id === 'dev-nav') updateDevNavArrows();
+      }
+    }, { passive: false });
+
+    // 2. Перетаскивание мышкой влево-вправо ("хватай и тяни туда-сюда")
+    var dragEl = null;
+    var dragStartX = 0;
+    var dragStartScroll = 0;
+    var dragMoved = false;
+
+    document.addEventListener('mousedown', function(e) {
+      if (e.button !== 0) return;
+      var target = e.target && e.target.closest ? e.target.closest(horizSelectors) : null;
+      if (!target || target.scrollWidth <= target.clientWidth + 2) return;
+      dragEl = target;
+      dragStartX = e.clientX;
+      dragStartScroll = target.scrollLeft;
+      dragMoved = false;
+      dragEl.classList.add('is-dragging');
+    });
+
+    window.addEventListener('mousemove', function(e) {
+      if (!dragEl) return;
+      var dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 4) dragMoved = true;
+      if (dragMoved) {
+        dragEl.scrollLeft = dragStartScroll - dx;
+        if (dragEl.id === 'dev-nav') updateDevNavArrows();
+      }
+    });
+
+    window.addEventListener('mouseup', function() {
+      if (!dragEl) return;
+      dragEl.classList.remove('is-dragging');
+      if (dragMoved) {
+        var suppressClick = function(ev) {
+          ev.stopPropagation();
+          ev.preventDefault();
+        };
+        document.addEventListener('click', suppressClick, true);
+        setTimeout(function() {
+          document.removeEventListener('click', suppressClick, true);
+        }, 40);
+      }
+      dragEl = null;
+    });
+
+    // 3. Стрелки ‹ / › у верхней панели навигации при узком окне или маленьком мониторе
+    function updateDevNavArrows() {
+      var wrap = document.getElementById('dev-nav-wrap');
+      var nav = document.getElementById('dev-nav');
+      var prev = document.getElementById('dev-nav-prev');
+      var next = document.getElementById('dev-nav-next');
+      if (!wrap || !nav) return;
+
+      var hasOverflow = nav.scrollWidth > nav.clientWidth + 2;
+      wrap.classList.toggle('has-overflow', hasOverflow);
+      if (prev) prev.disabled = nav.scrollLeft <= 2;
+      if (next) next.disabled = (nav.scrollLeft + nav.clientWidth) >= (nav.scrollWidth - 2);
+    }
+
+    var navEl = document.getElementById('dev-nav');
+    var prevBtn = document.getElementById('dev-nav-prev');
+    var nextBtn = document.getElementById('dev-nav-next');
+    if (navEl) {
+      navEl.addEventListener('scroll', updateDevNavArrows, { passive: true });
+    }
+    if (prevBtn && navEl) {
+      prevBtn.addEventListener('click', function() {
+        navEl.scrollBy({ left: -240, behavior: 'smooth' });
+        setTimeout(updateDevNavArrows, 280);
+      });
+    }
+    if (nextBtn && navEl) {
+      nextBtn.addEventListener('click', function() {
+        navEl.scrollBy({ left: 240, behavior: 'smooth' });
+        setTimeout(updateDevNavArrows, 280);
+      });
+    }
+
+    window.addEventListener('resize', updateDevNavArrows);
+    setTimeout(updateDevNavArrows, 60);
+    setTimeout(updateDevNavArrows, 300);
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
+    initHorizontalMouseScroll();
     if (window.Kiosk.idle) window.Kiosk.idle.init();
     if (window.Kiosk.catalog) window.Kiosk.catalog.init();
     if (window.Kiosk.card) window.Kiosk.card.init();
@@ -83,6 +179,39 @@
         if (window.Kiosk.router) window.Kiosk.router.go('card', { itemId: 'coffee-cappuccino' });
       });
     }
+    var idleVidBtn = document.getElementById('btn-upload-idle-video');
+    var idleVidInput = document.getElementById('input-idle-video-file');
+    if (idleVidBtn && idleVidInput) {
+      idleVidBtn.addEventListener('click', function() { idleVidInput.click(); });
+      idleVidInput.addEventListener('change', function() {
+        var f = idleVidInput.files && idleVidInput.files[0];
+        if (!f) return;
+        var url = URL.createObjectURL(f);
+        if (window.Kiosk.idle && window.Kiosk.idle.addCustomVideoSlide) {
+          window.Kiosk.idle.addCustomVideoSlide(url, f.name);
+        }
+        window.Kiosk.router.go('idle');
+        if (window.Kiosk.showToast) window.Kiosk.showToast('🎬 Видео добавлено на 1-й экран');
+      });
+    }
+
+    var idleImgBtn = document.getElementById('btn-upload-idle-img');
+    var idleImgInput = document.getElementById('input-idle-img-file');
+    if (idleImgBtn && idleImgInput) {
+      idleImgBtn.addEventListener('click', function() { idleImgInput.click(); });
+      idleImgInput.addEventListener('change', function() {
+        var f = idleImgInput.files && idleImgInput.files[0];
+        if (!f) return;
+        var url = URL.createObjectURL(f);
+        var cleanName = f.name.replace(/\.[^.]+$/, '');
+        if (window.Kiosk.idle && window.Kiosk.idle.addCustomImageSlide) {
+          window.Kiosk.idle.addCustomImageSlide(url, cleanName);
+        }
+        window.Kiosk.router.go('idle');
+        if (window.Kiosk.showToast) window.Kiosk.showToast('🖼 Баннер добавлен на 1-й экран');
+      });
+    }
+
     window.Kiosk.router.readUrlParams();
   });
 })();

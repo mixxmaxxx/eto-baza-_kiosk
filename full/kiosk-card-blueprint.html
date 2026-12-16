@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Эталон карточки товара · Киоск «это база» (1080×1920)</title>
-  <link rel="stylesheet" href="css/base.css?v=46" />
-  <link rel="stylesheet" href="css/card.css?v=46" />
-  <link rel="stylesheet" href="css/modals.css?v=46" />
-  <link rel="stylesheet" href="css/spec-hints.css?v=46" />
+  <link rel="stylesheet" href="css/base.css?v=50" />
+  <link rel="stylesheet" href="css/card.css?v=50" />
+  <link rel="stylesheet" href="css/modals.css?v=50" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=50" />
   <style>
     .blueprint-3d .kiosk-scaler {
       transform-style: preserve-3d;
@@ -35,20 +35,24 @@
 <body>
   <header class="dev-topbar">
     <div class="dev-brand">
-      <span>ЭТАЛОН КАРТОЧКИ · 1080×1920</span>
+      <span>ЭТАЛОН<span class="dev-brand-res"> · 1080×1920</span></span>
       <span class="dev-badge">Слои + Стекло</span>
     </div>
-    <nav class="dev-nav">
-      <a href="wiki.html" class="dev-btn wiki-link">← Вики ТЗ</a>
-      <a href="index.html" class="dev-btn">Открыть киоск</a>
-      <button class="dev-btn active" id="bp-preset-shaurma">🌯 Шаурма (L/XL/XXL)</button>
-      <button class="dev-btn" id="bp-preset-drink">☕ Стаканчики (0.3/0.4/0.5)</button>
-      <button class="dev-btn" id="btn-toggle-hints">💡 Описание ТЗ</button>
-      <button class="dev-btn" id="btn-xray">🔍 Рентген слоёв</button>
-      <button class="dev-btn" id="bp-btn-3d">🧊 3D-разрез</button>
-      <button class="dev-btn" id="btn-preset-20mods">📜 20 допов (лендинг)</button>
-      <button class="dev-btn" id="btn-preset-6mods">⚡ 6 допов</button>
-    </nav>
+    <div class="dev-nav-wrap" id="dev-nav-wrap">
+      <button type="button" class="dev-nav-arrow" id="dev-nav-prev" title="Прокрутить влево">‹</button>
+      <nav class="dev-nav" id="dev-nav">
+        <a href="wiki.html" class="dev-btn wiki-link">← Вики</a>
+        <a href="index.html" class="dev-btn">Киоск</a>
+        <button class="dev-btn active" id="bp-preset-shaurma">🌯 Шаурма</button>
+        <button class="dev-btn" id="bp-preset-drink">☕ Стаканчики</button>
+        <button class="dev-btn" id="btn-toggle-hints">💡 ТЗ</button>
+        <button class="dev-btn" id="btn-xray">🔍 Рентген</button>
+        <button class="dev-btn" id="bp-btn-3d">🧊 3D</button>
+        <button class="dev-btn" id="btn-preset-20mods">📜 20 допов</button>
+        <button class="dev-btn" id="btn-preset-6mods">⚡ 6 допов</button>
+      </nav>
+      <button type="button" class="dev-nav-arrow" id="dev-nav-next" title="Прокрутить вправо">›</button>
+    </div>
   </header>
 
   <main class="workspace" id="bp-workspace">
@@ -153,12 +157,12 @@ background: rgba(16, 19, 26, 0.58);</div>
         </aside>
   </main>
 
-  <script src="data/assets-inline.js?v=46"></script>
-  <script src="data/promos.js?v=46"></script>
-  <script src="data/menu.js?v=46"></script>
-  <script src="js/state.js?v=46"></script>
-  <script src="js/screen-card.js?v=46"></script>
-  <script src="js/spec-hints.js?v=46"></script>
+  <script src="data/assets-inline.js?v=50"></script>
+  <script src="data/promos.js?v=50"></script>
+  <script src="data/menu.js?v=50"></script>
+  <script src="js/state.js?v=50"></script>
+  <script src="js/screen-card.js?v=50"></script>
+  <script src="js/spec-hints.js?v=50"></script>
   <script>
     (function() {
       window.Kiosk.router = {
@@ -211,6 +215,54 @@ background: rgba(16, 19, 26, 0.58);</div>
 
         fit();
         window.addEventListener('resize', fit);
+
+        var navEl = document.getElementById('dev-nav');
+        var wrap = document.getElementById('dev-nav-wrap');
+        var prevBtn = document.getElementById('dev-nav-prev');
+        var nextBtn = document.getElementById('dev-nav-next');
+        function updArrows() {
+          if (!wrap || !navEl) return;
+          var ov = navEl.scrollWidth > navEl.clientWidth + 2;
+          wrap.classList.toggle('has-overflow', ov);
+          if (prevBtn) prevBtn.disabled = navEl.scrollLeft <= 2;
+          if (nextBtn) nextBtn.disabled = (navEl.scrollLeft + navEl.clientWidth) >= (navEl.scrollWidth - 2);
+        }
+        if (navEl) {
+          navEl.addEventListener('wheel', function(e) {
+            if (navEl.scrollWidth > navEl.clientWidth + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+              navEl.scrollLeft += e.deltaY;
+              e.preventDefault();
+              updArrows();
+            }
+          }, { passive: false });
+          var dDown = false, dX = 0, dScroll = 0, dMoved = false;
+          navEl.addEventListener('mousedown', function(e) {
+            if (e.button !== 0 || navEl.scrollWidth <= navEl.clientWidth + 2) return;
+            dDown = true; dX = e.clientX; dScroll = navEl.scrollLeft; dMoved = false;
+            navEl.classList.add('is-dragging');
+          });
+          window.addEventListener('mousemove', function(e) {
+            if (!dDown) return;
+            var dx = e.clientX - dX;
+            if (Math.abs(dx) > 4) dMoved = true;
+            if (dMoved) { navEl.scrollLeft = dScroll - dx; updArrows(); }
+          });
+          window.addEventListener('mouseup', function() {
+            if (!dDown) return;
+            dDown = false;
+            navEl.classList.remove('is-dragging');
+            if (dMoved) {
+              var stop = function(ev) { ev.stopPropagation(); ev.preventDefault(); };
+              document.addEventListener('click', stop, true);
+              setTimeout(function() { document.removeEventListener('click', stop, true); }, 40);
+            }
+          });
+          navEl.addEventListener('scroll', updArrows, { passive: true });
+        }
+        if (prevBtn && navEl) prevBtn.addEventListener('click', function() { navEl.scrollBy({ left: -220, behavior: 'smooth' }); setTimeout(updArrows, 260); });
+        if (nextBtn && navEl) nextBtn.addEventListener('click', function() { navEl.scrollBy({ left: 220, behavior: 'smooth' }); setTimeout(updArrows, 260); });
+        window.addEventListener('resize', updArrows);
+        setTimeout(updArrows, 60);
       });
     })();
   </script>

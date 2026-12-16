@@ -7,45 +7,85 @@ window.Kiosk.idle = {
   _seasonTheme: 'newyear', // 'newyear' | 'frost' | 'autumn' | 'off'
   _meltTimer: null,
   _dragStartX: null,
+  _customSlides: [],
 
   getSlides: function() {
-    if (window.KioskData && window.KioskData.IDLE_SLIDES && window.KioskData.IDLE_SLIDES.length) {
-      return window.KioskData.IDLE_SLIDES;
+    var baseSlides = (window.KioskData && window.KioskData.IDLE_SLIDES && window.KioskData.IDLE_SLIDES.length)
+      ? window.KioskData.IDLE_SLIDES
+      : [
+          {
+            type: 'video',
+            video: 'assets/video/idle-promo-1.mp4',
+            poster: 'assets/img/shaurma-mushroom-bg.jpg',
+            durationMs: 10000,
+            ctaText: 'Перейти в каталог'
+          },
+          {
+            type: 'product',
+            bg: 'radial-gradient(circle at 75% 25%, #3B1C19 0%, #141416 68%)',
+            tag: 'НОВИНКА СЕЗОНА',
+            title: 'Грибная Шаурма XXL',
+            sub: 'Жареные шампиньоны, нежный сливочно-грибной соус и курица гриль в хрустящем лаваше',
+            price: '399 ₽',
+            oldPrice: '459 ₽',
+            svgType: 'shaurma',
+            targetScreen: 'card',
+            targetItemId: 'shaurma-mushroom'
+          },
+          {
+            type: 'product',
+            bg: 'radial-gradient(circle at 70% 35%, #122E21 0%, #141416 68%)',
+            tag: 'ВЫГОДА ДО −25%',
+            title: 'Собери Комбо «Это База»',
+            sub: 'Шаурма или Smash-бургер + хрустящий картофель фри + любимый напиток 0.4 л',
+            price: '499 ₽',
+            oldPrice: '660 ₽',
+            svgType: 'combo',
+            targetScreen: 'combo'
+          }
+        ];
+    return this._customSlides.concat(baseSlides);
+  },
+
+  addCustomVideoSlide: function(videoUrl, fileName) {
+    this._customSlides.unshift({
+      type: 'video',
+      video: videoUrl,
+      durationMs: 10000,
+      ctaText: 'Перейти в каталог',
+      customName: fileName || 'Видео'
+    });
+    var root = document.getElementById('screen-idle');
+    if (root) {
+      this.buildDOM(root);
+      this.drawFrostCrystals();
+      this.applySeasonTheme(this._seasonTheme);
+      this.bindEvents(root);
+      this.goToSlide(0);
+      this.startAutoPlay();
     }
-    return [
-      {
-        bg: 'radial-gradient(circle at 75% 25%, #3B1C19 0%, #141416 68%)',
-        tag: 'НОВИНКА СЕЗОНА',
-        title: 'Грибная Шаурма XXL',
-        sub: 'Жареные шампиньоны, нежный сливочно-грибной соус и курица гриль в хрустящем лаваше',
-        price: '399 ₽',
-        oldPrice: '459 ₽',
-        svgType: 'shaurma',
-        targetScreen: 'card',
-        targetItemId: 'shaurma-mushroom'
-      },
-      {
-        bg: 'radial-gradient(circle at 25% 30%, #3A2512 0%, #141416 68%)',
-        tag: 'СВИНИНА В ИГРЕ',
-        title: 'Сочная свинина на гриле',
-        sub: 'Свиная шея на углях, дымный соус BBQ, маринованный лук и свежие томаты',
-        price: '369 ₽',
-        oldPrice: '419 ₽',
-        svgType: 'shaurma',
-        targetScreen: 'card',
-        targetItemId: 'shaurma-pork'
-      },
-      {
-        bg: 'radial-gradient(circle at 70% 35%, #122E21 0%, #141416 68%)',
-        tag: 'ВЫГОДА ДО −25%',
-        title: 'Собери Комбо «Это База»',
-        sub: 'Шаурма или Smash-бургер + хрустящий картофель фри + любимый напиток 0.4 л',
-        price: '499 ₽',
-        oldPrice: '660 ₽',
-        svgType: 'combo',
-        targetScreen: 'combo'
-      }
-    ];
+  },
+
+  addCustomImageSlide: function(imgUrl, titleText) {
+    this._customSlides.unshift({
+      type: 'product',
+      bg: 'radial-gradient(circle at 50% 30%, #2A1F2D 0%, #141416 72%)',
+      tag: 'АКЦИЯ ДНЯ',
+      title: titleText || 'Спецпредложение «Это База»',
+      sub: 'Свежие блюда с гриля, фирменные соусы и выгодные наборы — выберите в меню',
+      price: '399 ₽',
+      img: imgUrl,
+      targetScreen: 'catalog'
+    });
+    var root = document.getElementById('screen-idle');
+    if (root) {
+      this.buildDOM(root);
+      this.drawFrostCrystals();
+      this.applySeasonTheme(this._seasonTheme);
+      this.bindEvents(root);
+      this.goToSlide(0);
+      this.startAutoPlay();
+    }
   },
 
   init: function() {
@@ -64,12 +104,10 @@ window.Kiosk.idle = {
   },
 
   buildNewYearSVG: function() {
-    // Генерируем мерцающие огоньки и мини-игрушки по всему периметру (верх, низ, левый и правый края)
     var lights = [];
     var colors = ['#FDE047', '#EB7A67', '#38BDF8', '#4ADE80', '#FB923C', '#F472B6'];
     var classes = ['ny-light-1', 'ny-light-2', 'ny-light-3', 'ny-light-4'];
 
-    // Верхняя и нижняя гирлянды (отступ 16–30px от кромки)
     for (var x = 55; x <= 1025; x += 64) {
       var ci = Math.floor(x / 64);
       var waveTop = 18 + Math.sin(x * 0.015) * 10;
@@ -78,7 +116,6 @@ window.Kiosk.idle = {
       lights.push('<circle class="' + classes[(ci + 2) % 4] + '" cx="' + x + '" cy="' + waveBot.toFixed(1) + '" r="6" fill="' + colors[(ci + 3) % colors.length] + '" filter="url(#nyGlow)"/>');
     }
 
-    // Левая и правая гирлянды по боковым кромкам (отступ 16–28px)
     for (var y = 110; y <= 1810; y += 85) {
       var yi = Math.floor(y / 85);
       var waveL = 18 + Math.sin(y * 0.012) * 8;
@@ -87,19 +124,15 @@ window.Kiosk.idle = {
       lights.push('<circle class="' + classes[(yi + 3) % 4] + '" cx="' + waveR.toFixed(1) + '" cy="' + y + '" r="5.5" fill="' + colors[(yi + 4) % colors.length] + '" filter="url(#nyGlow)"/>');
     }
 
-    // Небольшие мерцающие шары и звёзды по бокам и в углах (не перекрывают контент)
     var sideOrnaments =
-      '<!-- Боковые шарики и звёздочки слева -->' +
       '<g class="ny-orn-glow"><circle cx="24" cy="360" r="14" fill="#EB7A67"/><circle cx="20" cy="356" r="4" fill="rgba(255,255,255,0.45)"/></g>' +
       '<g class="ny-orn-glow-b"><polygon points="24,690 28,701 40,702 31,710 34,722 24,715 14,722 17,710 8,702 20,701" fill="#FDE047"/></g>' +
       '<g class="ny-orn-glow"><circle cx="24" cy="1080" r="13" fill="#38BDF8"/><circle cx="20" cy="1076" r="3.5" fill="rgba(255,255,255,0.45)"/></g>' +
       '<g class="ny-orn-glow-b"><circle cx="24" cy="1460" r="14" fill="#F59E0B"/><circle cx="20" cy="1456" r="4" fill="rgba(255,255,255,0.45)"/></g>' +
-      '<!-- Боковые шарики и звёздочки справа -->' +
       '<g class="ny-orn-glow-b"><circle cx="1056" cy="410" r="14" fill="#16A34A"/><circle cx="1052" cy="406" r="4" fill="rgba(255,255,255,0.45)"/></g>' +
       '<g class="ny-orn-glow"><polygon points="1056,770 1060,781 1072,782 1063,790 1066,802 1056,795 1046,802 1049,790 1040,782 1052,781" fill="#FDE047"/></g>' +
       '<g class="ny-orn-glow-b"><circle cx="1056" cy="1160" r="13" fill="#EB7A67"/><circle cx="1052" cy="1156" r="3.5" fill="rgba(255,255,255,0.45)"/></g>' +
       '<g class="ny-orn-glow"><circle cx="1056" cy="1510" r="14" fill="#38BDF8"/><circle cx="1052" cy="1506" r="4" fill="rgba(255,255,255,0.45)"/></g>' +
-      '<!-- Нижние угловые веточки и игрушки -->' +
       '<g opacity="0.82">' +
         '<path d="M-8 1920 Q45 1885 110 1898 Q62 1865 10 1848 Z" fill="#14532D"/>' +
         '<path d="M1088 1920 Q1035 1885 970 1898 Q1018 1865 1070 1848 Z" fill="#14532D"/>' +
@@ -117,19 +150,13 @@ window.Kiosk.idle = {
             '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>' +
           '</filter>' +
         '</defs>' +
-
-        '<!-- Тонкий провод гирлянды по всему периметру -->' +
         '<rect x="18" y="18" width="1044" height="1884" rx="34" fill="none" stroke="rgba(253,224,71,0.22)" stroke-width="2"/>' +
-
-        '<!-- Хвойные веточки в верхних углах -->' +
         '<g opacity="0.78">' +
           '<path d="M-10 0 Q55 32 125 22 Q70 55 15 72 Z" fill="#14532D"/>' +
           '<path d="M-10 18 Q42 54 96 64 Q44 86 0 112 Z" fill="#166534"/>' +
           '<path d="M1090 0 Q1025 32 955 22 Q1010 55 1065 72 Z" fill="#14532D"/>' +
           '<path d="M1090 18 Q1038 54 984 64 Q1036 86 1080 112 Z" fill="#166534"/>' +
         '</g>' +
-
-        '<!-- Покачивающиеся верхние игрушки -->' +
         '<g class="ny-toy-a ny-orn-glow">' +
           '<line x1="138" y1="0" x2="138" y2="86" stroke="rgba(253,224,71,0.65)" stroke-width="2"/>' +
           '<rect x="132" y="82" width="12" height="8" rx="2.5" fill="#F59E0B"/>' +
@@ -153,7 +180,6 @@ window.Kiosk.idle = {
           '<circle cx="948" cy="106" r="22" fill="#16A34A"/>' +
           '<circle cx="941" cy="98" r="6" fill="rgba(255,255,255,0.38)"/>' +
         '</g>' +
-
         lights.join('') +
         sideOrnaments +
       '</svg>'
@@ -188,24 +214,51 @@ window.Kiosk.idle = {
       : function() { return ''; };
 
     var slidesHtml = slides.map(function(s, i) {
+      var isVideo = (s.type === 'video' || !!s.video);
+      if (isVideo) {
+        return (
+          '<div class="idle-slide idle-slide-video' + (i === 0 ? ' active' : '') + '" data-slide="' + i + '" data-slide-type="video">' +
+            '<video class="idle-bg-video" src="' + s.video + '"' + (s.poster ? (' poster="' + s.poster + '"') : '') + ' muted loop playsinline preload="auto"></video>' +
+            '<div class="idle-video-scrim-top"></div>' +
+            '<div class="idle-video-scrim-bottom"></div>' +
+            '<div class="idle-top-bar">' +
+              '<div class="idle-brand-pill">это <span>база</span> <small>ул. Ленина, 72</small></div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
+      var sSrc = (s.img && s.img.indexOf('shaurma-mushroom-alpha.png') !== -1 && im['shaurma-mushroom-alpha'])
+        ? im['shaurma-mushroom-alpha']
+        : (function(src) {
+            if (!src) return '';
+            var m = src.match(/cup-cappuccino-(03|04|05)\.png/);
+            return (m && im['cup-cappuccino-' + m[1]]) ? im['cup-cappuccino-' + m[1]] : src;
+          })(s.img);
+
+      var artInner = sSrc
+        ? ('<img class="idle-real-img" src="' + sSrc + '" alt="' + (s.title || '') + '" onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="width:100%;height:100%;">' + svgFn(s.svgType || 'shaurma', '') + '</div>')
+        : svgFn(s.svgType || 'shaurma', '');
+
       return (
-        '<div class="idle-slide' + (i === 0 ? ' active' : '') + '" data-slide="' + i + '" style="background:' + s.bg + '">' +
+        '<div class="idle-slide' + (i === 0 ? ' active' : '') + '" data-slide="' + i + '" data-slide-type="product" style="background:' + (s.bg || '#141416') + '">' +
           '<div class="idle-top-bar">' +
             '<div class="idle-brand-pill">это <span>база</span> <small>ул. Ленина, 72</small></div>' +
           '</div>' +
           '<div class="idle-hero-content">' +
-            '<div class="idle-hero-tag">' + s.tag + '</div>' +
-            '<h1 class="idle-hero-title">' + s.title + '</h1>' +
-            '<p class="idle-hero-sub">' + s.sub + '</p>' +
+            '<div class="idle-hero-tag">' + (s.tag || 'АКЦИЯ') + '</div>' +
+            '<h1 class="idle-hero-title">' + (s.title || '') + '</h1>' +
+            '<p class="idle-hero-sub">' + (s.sub || '') + '</p>' +
             '<div class="idle-price-row">' +
               '<div class="idle-hero-price">' +
-                '<strong>' + s.price + '</strong>' +
+                '<strong>' + (s.price || '') + '</strong>' +
                 (s.oldPrice ? '<s>' + s.oldPrice + '</s>' : '') +
               '</div>' +
               '<button class="idle-open-dish-btn" data-open-idx="' + i + '">Подробнее →</button>' +
             '</div>' +
           '</div>' +
-          '<div class="idle-art-wrap">' + (function(){ var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {}; var sSrc = (s.img && s.img.indexOf('shaurma-mushroom-alpha.png') !== -1 && im['shaurma-mushroom-alpha']) ? im['shaurma-mushroom-alpha'] : (function(src){ var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {}; if (!src) return ''; var m = src.match(/cup-cappuccino-(03|04|05)\.png/); return (m && im['cup-cappuccino-' + m[1]]) ? im['cup-cappuccino-' + m[1]] : src; })(s.img); return sSrc ? ('<img class="idle-real-img" src="' + sSrc + '" alt="' + s.title + '" onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="width:100%;height:100%;">' + svgFn(s.svgType || 'shaurma', '') + '</div>') : svgFn(s.svgType || 'shaurma', ''); })() + '</div>' +
+          '<div class="idle-art-wrap">' + artInner + '</div>' +
         '</div>'
       );
     }).join('');
@@ -228,11 +281,10 @@ window.Kiosk.idle = {
           '<button class="idle-type-btn" data-order-type="takeaway">🛍 С собой</button>' +
         '</div>' +
         '<button class="idle-3d-btn" id="idle-start-btn">' +
-          '<span>Сделать заказ</span><span>→</span>' +
+          '<span id="idle-start-label">Сделать заказ</span><span>→</span>' +
         '</button>' +
       '</div>' +
 
-      '<!-- Переключатель сезонных тем -->' +
       '<div class="season-switcher" id="season-switcher">' +
         '<button class="season-pill" data-season="newyear">🎄 Игрушки</button>' +
         '<button class="season-pill" data-season="frost">❄️ Иней</button>' +
@@ -240,7 +292,6 @@ window.Kiosk.idle = {
         '<button class="season-pill" data-season="off">Выкл</button>' +
       '</div>' +
 
-      '<!-- Слой 1: Аккуратный «дышащий» иней по краям -->' +
       '<div class="season-overlay hidden-theme" id="season-layer-frost">' +
         '<div class="frost-inner">' +
           '<div class="frost-vignette"></div>' +
@@ -248,18 +299,15 @@ window.Kiosk.idle = {
         '</div>' +
       '</div>' +
 
-      '<!-- Слой 2: Новогодние игрушки и гирлянда -->' +
       '<div class="season-overlay hidden-theme" id="season-layer-newyear">' +
         this.buildNewYearSVG() +
       '</div>' +
 
-      '<!-- Слой 3: Осенние листья по углам -->' +
       '<div class="season-overlay hidden-theme" id="season-layer-autumn">' +
         this.buildAutumnSVG() +
       '</div>';
   },
 
-  // Аккуратный тонкий иней строго по самой кромке экрана (не закрывает контент)
   drawFrostCrystals: function() {
     var canvas = document.getElementById('frost-canvas');
     if (!canvas) return;
@@ -286,17 +334,14 @@ window.Kiosk.idle = {
       drawBranch(x2, y2, len * 0.64, angle + 0.52, depth - 1, alpha * 0.78);
     }
 
-    // Тонкая кайма по верхнему и нижнему краю (18–32 px)
     for (var x = 24; x < W; x += 72) {
       drawBranch(x, 0, 20 + (x % 14), Math.PI / 2 + ((x % 5) - 2) * 0.14, 3, 0.44);
       drawBranch(x, H, 18 + (x % 12), -Math.PI / 2 + ((x % 5) - 2) * 0.14, 3, 0.38);
     }
-    // Тонкая кайма по левому и правому краю
     for (var y = 60; y < H; y += 96) {
       drawBranch(0, y, 18 + (y % 14), ((y % 5) - 2) * 0.15, 3, 0.40);
       drawBranch(W, y, 18 + (y % 14), Math.PI + ((y % 5) - 2) * 0.15, 3, 0.40);
     }
-    // Аккуратные морозные уголки (до ~52 px)
     drawBranch(0, 0, 52, Math.PI / 4, 4, 0.58);
     drawBranch(W, 0, 52, (3 * Math.PI) / 4, 4, 0.58);
     drawBranch(0, H, 46, -Math.PI / 4, 4, 0.52);
@@ -336,6 +381,23 @@ window.Kiosk.idle = {
     }, 4000);
   },
 
+  syncVideosPlayback: function() {
+    var slideEls = document.querySelectorAll('#idle-slides .idle-slide');
+    var onIdle = !window.Kiosk.state || window.Kiosk.state.screen === 'idle';
+    for (var i = 0; i < slideEls.length; i++) {
+      var vid = slideEls[i].querySelector('.idle-bg-video');
+      if (!vid) continue;
+      if (onIdle && i === this._idx) {
+        try {
+          vid.currentTime = 0;
+          vid.play().catch(function() {});
+        } catch (e) {}
+      } else {
+        try { vid.pause(); } catch (e) {}
+      }
+    }
+  },
+
   goToSlide: function(index) {
     var slides = this.getSlides();
     this._idx = (index + slides.length) % slides.length;
@@ -352,6 +414,15 @@ window.Kiosk.idle = {
       var fill = document.getElementById('idle-fill-' + j);
       if (fill) fill.style.width = '0%';
     }
+
+    var curSlide = slides[this._idx] || {};
+    var ctaLabelEl = document.getElementById('idle-start-label');
+    if (ctaLabelEl) {
+      var isVid = (curSlide.type === 'video' || !!curSlide.video);
+      ctaLabelEl.textContent = curSlide.ctaText || (isVid ? 'Перейти в каталог' : 'Сделать заказ');
+    }
+
+    this.syncVideosPlayback();
   },
 
   startAutoPlay: function() {
@@ -359,7 +430,12 @@ window.Kiosk.idle = {
     clearInterval(this._timer);
     this._timer = setInterval(function() {
       if (window.Kiosk.state.screen !== 'idle') return;
-      self._progress += 3.33;
+      var slides = self.getSlides();
+      var cur = slides[self._idx] || {};
+      var isVid = (cur.type === 'video' || !!cur.video);
+      var durMs = cur.durationMs || (isVid ? 10000 : 6000);
+      var stepPct = (200 / durMs) * 100;
+      self._progress += stepPct;
       var fill = document.getElementById('idle-fill-' + self._idx);
       if (fill) fill.style.width = Math.min(100, self._progress) + '%';
       if (self._progress >= 100) {
@@ -372,7 +448,6 @@ window.Kiosk.idle = {
     var self = this;
     var slides = this.getSlides();
 
-    // Касание экрана мягко приглушает сезонный эффект на 4 сек (кроме клика по самому переключателю тем)
     ['pointerdown', 'touchstart'].forEach(function(evName) {
       root.addEventListener(evName, function(e) {
         if (e.target && e.target.closest && e.target.closest('#season-switcher')) return;
@@ -380,7 +455,6 @@ window.Kiosk.idle = {
       }, { passive: true });
     });
 
-    // Переключатель тем (Игрушки / Иней / Осень / Выкл)
     var pills = root.querySelectorAll('#season-switcher .season-pill');
     for (var p = 0; p < pills.length; p++) {
       pills[p].addEventListener('click', function(e) {
@@ -389,16 +463,19 @@ window.Kiosk.idle = {
       });
     }
 
-    document.getElementById('idle-prev').addEventListener('click', function() {
+    document.getElementById('idle-prev').addEventListener('click', function(e) {
+      e.stopPropagation();
       self.goToSlide(self._idx - 1);
     });
-    document.getElementById('idle-next').addEventListener('click', function() {
+    document.getElementById('idle-next').addEventListener('click', function(e) {
+      e.stopPropagation();
       self.goToSlide(self._idx + 1);
     });
 
     var dotEls = document.querySelectorAll('#idle-dots .idle-dot');
     for (var i = 0; i < dotEls.length; i++) {
-      dotEls[i].addEventListener('click', function() {
+      dotEls[i].addEventListener('click', function(e) {
+        e.stopPropagation();
         self.goToSlide(parseInt(this.getAttribute('data-dot'), 10));
       });
     }
@@ -413,6 +490,12 @@ window.Kiosk.idle = {
       self._dragStartX = null;
       if (Math.abs(diff) > 55) {
         self.goToSlide(diff < 0 ? self._idx + 1 : self._idx - 1);
+        return;
+      }
+      // Короткий тап по полноэкранному рекламному видео сразу переводит в каталог
+      var cur = slides[self._idx] || {};
+      if (cur.type === 'video' || cur.video) {
+        window.Kiosk.router.go('catalog');
       }
     });
 

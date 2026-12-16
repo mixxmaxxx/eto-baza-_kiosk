@@ -2,6 +2,14 @@ window.KioskData = window.KioskData || {};
 
 window.KioskData.IDLE_SLIDES = [
   {
+    type: 'video',
+    video: 'assets/video/idle-promo-1.mp4',
+    poster: 'assets/img/shaurma-mushroom-bg.jpg',
+    durationMs: 10000,
+    ctaText: 'Перейти в каталог'
+  },
+  {
+    type: 'product',
     bg: 'radial-gradient(circle at 75% 25%, #3B1C19 0%, #141416 68%)',
     tag: 'НОВИНКА СЕЗОНА',
     title: 'Грибная Шаурма XXL',
@@ -14,6 +22,7 @@ window.KioskData.IDLE_SLIDES = [
     targetItemId: 'shaurma-mushroom'
   },
   {
+    type: 'product',
     bg: 'radial-gradient(circle at 25% 30%, #3A2512 0%, #141416 68%)',
     tag: 'СВИНИНА В ИГРЕ',
     title: 'Сочная свинина на гриле',
@@ -21,10 +30,12 @@ window.KioskData.IDLE_SLIDES = [
     price: '369 ₽',
     oldPrice: '419 ₽',
     svgType: 'shaurma',
+    img: 'assets/img/shaurma-pork-alpha.png',
     targetScreen: 'card',
     targetItemId: 'shaurma-pork'
   },
   {
+    type: 'product',
     bg: 'radial-gradient(circle at 70% 35%, #122E21 0%, #141416 68%)',
     tag: 'ВЫГОДА ДО −25%',
     title: 'Собери Комбо «Это База»',
