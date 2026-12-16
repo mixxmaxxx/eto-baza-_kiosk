@@ -84,6 +84,9 @@ window.Kiosk.router = {
     }
 
     // Ставим видео на паузу на неактивных экранах, чтобы не нагружать киоск
+    if (window.Kiosk.idle && typeof window.Kiosk.idle.syncVideosPlayback === 'function') {
+      window.Kiosk.idle.syncVideosPlayback();
+    }
     var cardVid = document.getElementById('card-photo-video');
     if (cardVid && screenName !== 'card') {
       try { cardVid.pause(); } catch (e) {}
