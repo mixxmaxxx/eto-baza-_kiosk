@@ -1791,6 +1791,13 @@ window.Kiosk.card = {
       });
     }
 
+    var exportMediaBtn = document.getElementById('btn-export-custom-media');
+    if (exportMediaBtn && !exportMediaBtn._bound) {
+      exportMediaBtn._bound = true;
+      exportMediaBtn.addEventListener('click', function() {
+        if (window.Kiosk.exportCustomMediaFile) window.Kiosk.exportCustomMediaFile();
+      });
+    }
     var btnResetLayout = document.getElementById('btn-reset-layout');
     if (btnResetLayout) {
       btnResetLayout.addEventListener('click', function() {
