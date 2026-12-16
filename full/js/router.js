@@ -1,5 +1,63 @@
 window.Kiosk = window.Kiosk || {};
 
+window.Kiosk.animateFlyToCart = function(sourceEl, opts) {
+  opts = opts || {};
+  var scaler = document.getElementById('kiosk-scaler');
+  if (!scaler) return;
+
+  var startX = window.innerWidth * 0.5;
+  var startY = window.innerHeight * 0.45;
+  if (sourceEl && sourceEl.getBoundingClientRect) {
+    var sr = sourceEl.getBoundingClientRect();
+    if (sr.width > 0 && sr.height > 0) {
+      startX = sr.left + sr.width / 2;
+      startY = sr.top + sr.height / 2;
+    }
+  }
+
+  var targetEl =
+    document.getElementById('card-upsell-cart-btn') ||
+    document.getElementById('cat-cart-bar') ||
+    document.querySelector('.dev-btn[data-nav="cart"]') ||
+    scaler;
+
+  var tr = targetEl.getBoundingClientRect();
+  var endX = tr.width > 0 ? (tr.left + tr.width * 0.25) : (window.innerWidth * 0.5);
+  var endY = tr.height > 0 ? (tr.top + tr.height * 0.5) : (window.innerHeight * 0.88);
+
+  var badge = document.createElement('div');
+  badge.className = 'fly-cart-badge';
+  badge.style.left = startX + 'px';
+  badge.style.top = startY + 'px';
+
+  if (opts.imgSrc) {
+    badge.innerHTML = '<img src="' + opts.imgSrc + '" alt="" onerror="this.parentElement.textContent=\'' + (opts.icon || '🛍') + '\';" />';
+  } else {
+    badge.textContent = opts.icon || '🛍';
+  }
+  document.body.appendChild(badge);
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      badge.style.left = endX + 'px';
+      badge.style.top = endY + 'px';
+      badge.style.transform = 'translate(-50%, -50%) scale(0.32) rotate(14deg)';
+      badge.style.opacity = '0.2';
+    });
+  });
+
+  setTimeout(function() {
+    if (badge.parentNode) badge.parentNode.removeChild(badge);
+    var dockTarget = document.getElementById('cat-cart-bar') || document.getElementById('card-upsell-cart-btn');
+    if (dockTarget) {
+      dockTarget.classList.remove('cart-dock-bounce');
+      void dockTarget.offsetWidth;
+      dockTarget.classList.add('cart-dock-bounce');
+    }
+  }, 610);
+};
+
+
 window.Kiosk.router = {
   go: function(screenName, opts) {
     opts = opts || {};
@@ -11,7 +69,14 @@ window.Kiosk.router = {
       screens[i].classList.remove('active');
     }
     var target = document.getElementById('screen-' + screenName);
-    if (target) target.classList.add('active');
+    if (target) {
+      target.classList.remove('screen-enter-cart');
+      target.classList.add('active');
+      if (screenName === 'cart') {
+        void target.offsetWidth;
+        target.classList.add('screen-enter-cart');
+      }
+    }
 
     var navBtns = document.querySelectorAll('.dev-btn[data-nav]');
     for (var j = 0; j < navBtns.length; j++) {

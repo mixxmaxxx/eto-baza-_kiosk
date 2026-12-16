@@ -49,28 +49,31 @@ window.KioskData.COMBO_SLOTS = [
   {
     id: 'main',
     title: '1. Основное блюдо',
+    catalogCategories: ['shaurma', 'burgers', 'hits'],
     options: [
-      { id: 'c-sh-classic', name: 'Шаурма Классик XL', icon: '🌯', extra: 0 },
-      { id: 'c-sh-mush', name: 'Грибная Шаурма XL', icon: '🍄', extra: 49 },
-      { id: 'c-bg-smash', name: 'Smash Бургер Грибной', icon: '🍔', extra: 69 }
+      { id: 'c-sh-classic', productId: 'shaurma-classic', sizeKey: 'XL', name: 'Шаурма Классик XL', icon: '🌯', extra: 0 },
+      { id: 'c-sh-mush', productId: 'shaurma-mushroom', sizeKey: 'XL', name: 'Грибная Шаурма XL', icon: '🍄', extra: 49 },
+      { id: 'c-bg-smash', productId: 'burger-smash-mush', sizeKey: 'M', name: 'Smash Бургер Грибной', icon: '🍔', extra: 69 }
     ]
   },
   {
     id: 'snack',
     title: '2. Закуска',
+    catalogCategories: ['snacks', 'rolls'],
     options: [
-      { id: 'c-fries', name: 'Картофель Фри M', icon: '🍟', extra: 0 },
-      { id: 'c-nuggets', name: 'Наггетсы 6 шт', icon: '🍗', extra: 39 },
-      { id: 'c-cheese-sticks', name: 'Сырные палочки 5 шт', icon: '🧀', extra: 59 }
+      { id: 'c-fries', productId: 'snacks-fries', sizeKey: 'M', name: 'Картофель Фри M', icon: '🍟', extra: 0 },
+      { id: 'c-nuggets', productId: 'snacks-nuggets', sizeKey: '6', name: 'Наггетсы 6 шт', icon: '🍗', extra: 39 },
+      { id: 'c-cheese-sticks', productId: 'snacks-cheese', sizeKey: '5', name: 'Сырные палочки 5 шт', icon: '🧀', extra: 59 }
     ]
   },
   {
     id: 'drink',
     title: '3. Напиток 0.4 л',
+    catalogCategories: ['bubble', 'coffee'],
     options: [
-      { id: 'c-cola', name: 'Кола / Лимонад 0.4', icon: '🥤', extra: 0 },
-      { id: 'c-latte', name: 'Латте на зерне 0.4', icon: '☕', extra: 49 },
-      { id: 'c-bubble', name: 'Bubble Juice Манго', icon: '🧋', extra: 79 }
+      { id: 'c-cola', productId: 'coffee-cappuccino', sizeKey: '0.4', name: 'Капучино 0.4 л', icon: '☕', extra: 0 },
+      { id: 'c-latte', productId: 'coffee-latte', sizeKey: '0.4', name: 'Латте на зерне 0.4', icon: '🥛', extra: 39 },
+      { id: 'c-bubble', productId: 'bubble-mango', sizeKey: '0.4', name: 'Bubble Juice Манго', icon: '🧋', extra: 69 }
     ]
   }
 ];

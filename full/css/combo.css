@@ -1,9 +1,11 @@
 .combo-screen {
   background: #F4F5F7;
-  display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+}
+.combo-screen.active {
+  display: flex;
 }
 
 .combo-header {
@@ -336,4 +338,197 @@
   gap: 20px;
   flex-shrink: 0;
   box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.06);
+}
+
+
+/* Карточка детального просмотра выбранного / наведённого блюда прямо в режиме Комбо */
+.combo-inspect-card {
+  margin: 14px 34px 0;
+  background: #FFFFFF;
+  border-radius: 26px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+  border: 1.5px solid rgba(235, 122, 103, 0.28);
+  flex-shrink: 0;
+}
+
+.combo-inspect-visual {
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+  background: #F4F5F7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52px;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.combo-inspect-visual.photo-mode-bg {
+  background: #E5E7EB;
+  box-shadow: inset 0 0 0 2px rgba(235, 122, 103, 0.25);
+}
+
+.combo-inspect-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.combo-inspect-visual.photo-mode-bg img {
+  object-fit: cover;
+}
+
+.combo-inspect-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.combo-inspect-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.combo-inspect-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.combo-inspect-specs {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--coral-dark);
+  background: var(--coral-soft);
+  padding: 4px 12px;
+  border-radius: 99px;
+  flex-shrink: 0;
+}
+
+.combo-inspect-desc {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.combo-opt-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  overflow: hidden;
+  position: relative;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.combo-opt-thumb.photo-mode-bg {
+  background: #E5E7EB;
+}
+
+.combo-opt-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.combo-opt-thumb.photo-mode-bg img {
+  object-fit: cover;
+}
+
+.combo-opt-info-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.combo-opt-info-btn:hover {
+  border-color: var(--coral);
+  color: var(--coral-dark);
+}
+
+.combo-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.combo-photo-toggle {
+  height: 54px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+
+/* Анимация сборки комбо: подпрыгивание ячейки подноса и смена слота */
+@keyframes comboTrayPop {
+  0% { transform: scale(0.88); border-color: #EB7A67; background: rgba(235, 122, 103, 0.28); }
+  55% { transform: scale(1.05); border-color: #4ADE80; background: rgba(34, 197, 94, 0.22); }
+  100% { transform: scale(1); }
+}
+
+.combo-tray-item.tray-pop {
+  animation: comboTrayPop 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes comboSavingFlash {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12); background: rgba(34, 197, 94, 0.34); }
+  100% { transform: scale(1); }
+}
+
+.combo-showcase-saving.saving-pop {
+  animation: comboSavingFlash 0.42s ease;
+}
+
+.combo-more-catalog-btn {
+  border: 1.5px dashed rgba(235, 122, 103, 0.65);
+  background: var(--coral-soft);
+  color: var(--coral-dark);
+  border-radius: 14px;
+  padding: 6px 14px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.combo-more-catalog-btn:hover {
+  background: #FADCD6;
+  border-style: solid;
 }

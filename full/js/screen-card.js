@@ -1126,6 +1126,9 @@ window.Kiosk.card = {
             mods: [],
             removed: []
           });
+          if (window.Kiosk.animateFlyToCart) {
+            window.Kiosk.animateFlyToCart(tile, { icon: u.icon || '🍟' });
+          }
         }
         if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
         self.renderAddUpsellOverlay();
@@ -1292,6 +1295,13 @@ window.Kiosk.card = {
       }
 
       st.cart.push(builtCartItem);
+
+      if (window.Kiosk.animateFlyToCart) {
+        var heroSrc = document.getElementById('card-photo-stage') || document.getElementById('card-add-btn');
+        var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
+        var flyImg = (size.img && size.img.indexOf('shaurma-mushroom-alpha.png') !== -1 && im['shaurma-mushroom-alpha']) ? im['shaurma-mushroom-alpha'] : '';
+        window.Kiosk.animateFlyToCart(heroSrc, { imgSrc: flyImg, icon: '🌯' });
+      }
 
       if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
 

@@ -60,3 +60,79 @@ html, body {
   box-shadow: 0 0 0 12px rgba(59, 130, 246, 0.35) !important;
   transition: all 0.3s ease;
 }
+
+
+/* Анимация перелёта блюда в корзину и перехода на экран корзины */
+.fly-cart-badge {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  background: rgba(24, 26, 32, 0.92);
+  border: 2.5px solid #EB7A67;
+  box-shadow: 0 18px 36px rgba(235, 122, 103, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46px;
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(1);
+  transition:
+    left 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.62s cubic-bezier(0.55, -0.25, 0.75, 0.9),
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.62s ease;
+}
+
+.fly-cart-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@keyframes cartDockBounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.045); box-shadow: 0 22px 48px rgba(235, 122, 103, 0.48); }
+  70% { transform: scale(0.985); }
+  100% { transform: scale(1); }
+}
+
+.cart-dock-bounce {
+  animation: cartDockBounce 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cartScreenEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(38px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.screen.screen-enter-cart {
+  animation: cartScreenEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cartItemSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.cart-screen.screen-enter-cart .cart-item {
+  animation: cartItemSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.cart-screen.screen-enter-cart .cart-item:nth-child(1) { animation-delay: 0.04s; }
+.cart-screen.screen-enter-cart .cart-item:nth-child(2) { animation-delay: 0.09s; }
+.cart-screen.screen-enter-cart .cart-item:nth-child(3) { animation-delay: 0.14s; }
+.cart-screen.screen-enter-cart .cart-item:nth-child(4) { animation-delay: 0.19s; }

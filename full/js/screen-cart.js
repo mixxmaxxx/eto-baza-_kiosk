@@ -369,6 +369,7 @@ window.Kiosk.cart = {
         var idx = parseInt(this.getAttribute('data-cdec'), 10);
         if (cart[idx].qty > 1) cart[idx].qty--;
         else cart.splice(idx, 1);
+        if (window.Kiosk.animateFlyToCart) window.Kiosk.animateFlyToCart(this, { icon: found.icon || '🍟' });
         if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
         self.render();
       });
@@ -378,6 +379,7 @@ window.Kiosk.cart = {
       incBtns[j].addEventListener('click', function() {
         var idx = parseInt(this.getAttribute('data-cinc'), 10);
         if (cart[idx].qty < 20) cart[idx].qty++;
+        if (window.Kiosk.animateFlyToCart) window.Kiosk.animateFlyToCart(this, { icon: found.icon || '🍟' });
         if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
         self.render();
       });
@@ -387,6 +389,7 @@ window.Kiosk.cart = {
       delBtns[d].addEventListener('click', function() {
         var idx = parseInt(this.getAttribute('data-cdel'), 10);
         cart.splice(idx, 1);
+        if (window.Kiosk.animateFlyToCart) window.Kiosk.animateFlyToCart(this, { icon: found.icon || '🍟' });
         if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
         self.render();
       });
