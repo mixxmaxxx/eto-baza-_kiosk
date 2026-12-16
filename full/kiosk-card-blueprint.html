@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Эталон карточки товара · Киоск «это база» (1080×1920)</title>
-  <link rel="stylesheet" href="css/base.css?v=25" />
-  <link rel="stylesheet" href="css/card.css?v=25" />
-  <link rel="stylesheet" href="css/modals.css?v=25" />
-  <link rel="stylesheet" href="css/spec-hints.css?v=25" />
+  <link rel="stylesheet" href="css/base.css?v=30" />
+  <link rel="stylesheet" href="css/card.css?v=30" />
+  <link rel="stylesheet" href="css/modals.css?v=30" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=30" />
   <style>
     .blueprint-3d .kiosk-scaler {
       transform-style: preserve-3d;
@@ -153,12 +153,12 @@ background: rgba(16, 19, 26, 0.58);</div>
         </aside>
   </main>
 
-  <script src="data/assets-inline.js?v=25"></script>
-  <script src="data/promos.js?v=25"></script>
-  <script src="data/menu.js?v=25"></script>
-  <script src="js/state.js?v=25"></script>
-  <script src="js/screen-card.js?v=25"></script>
-  <script src="js/spec-hints.js?v=25"></script>
+  <script src="data/assets-inline.js?v=30"></script>
+  <script src="data/promos.js?v=30"></script>
+  <script src="data/menu.js?v=30"></script>
+  <script src="js/state.js?v=30"></script>
+  <script src="js/screen-card.js?v=30"></script>
+  <script src="js/spec-hints.js?v=30"></script>
   <script>
     (function() {
       window.Kiosk.router = {
@@ -171,6 +171,7 @@ background: rgba(16, 19, 26, 0.58);</div>
       function fit() {
         var stage = document.getElementById('kiosk-stage');
         var scaler = document.getElementById('kiosk-scaler');
+        if (!stage || !scaler) return;
         var availH = stage.clientHeight - 8;
         var availW = window.innerWidth - 400;
         var scale = Math.min(availH / 1920, availW / 1080, 0.54);
@@ -186,23 +187,27 @@ background: rgba(16, 19, 26, 0.58);</div>
 
         var btnSh = document.getElementById('bp-preset-shaurma');
         var btnDr = document.getElementById('bp-preset-drink');
-        btnSh.addEventListener('click', function() {
-          btnSh.classList.add('active'); btnDr.classList.remove('active');
-          window.Kiosk.state.screen = 'card';
-        window.Kiosk.card.open('shaurma-mushroom');
-        if (window.Kiosk.hints) window.Kiosk.hints.init();
-        });
-        btnDr.addEventListener('click', function() {
-          btnDr.classList.add('active'); btnSh.classList.remove('active');
-          window.Kiosk.card.open('coffee-latte');
-        });
+        if (btnSh && btnDr) {
+          btnSh.addEventListener('click', function() {
+            btnSh.classList.add('active');
+            btnDr.classList.remove('active');
+            window.Kiosk.card.open('shaurma-mushroom');
+          });
+          btnDr.addEventListener('click', function() {
+            btnDr.classList.add('active');
+            btnSh.classList.remove('active');
+            window.Kiosk.card.open('coffee-latte');
+          });
+        }
 
         var btn3d = document.getElementById('bp-btn-3d');
-        btn3d.addEventListener('click', function() {
-          var ws = document.getElementById('bp-workspace');
-          var on = ws.classList.toggle('blueprint-3d');
-          btn3d.classList.toggle('active', on);
-        });
+        if (btn3d) {
+          btn3d.addEventListener('click', function() {
+            var ws = document.getElementById('bp-workspace');
+            var on = ws.classList.toggle('blueprint-3d');
+            btn3d.classList.toggle('active', on);
+          });
+        }
 
         fit();
         window.addEventListener('resize', fit);

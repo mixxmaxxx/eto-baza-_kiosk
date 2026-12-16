@@ -205,7 +205,7 @@ window.Kiosk.idle = {
               '<button class="idle-open-dish-btn" data-open-idx="' + i + '">Подробнее →</button>' +
             '</div>' +
           '</div>' +
-          '<div class="idle-art-wrap">' + (function(){ var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {}; var sSrc = (s.img && s.img.indexOf('shaurma-mushroom-alpha.png') !== -1 && im['shaurma-mushroom-alpha']) ? im['shaurma-mushroom-alpha'] : s.img; return sSrc ? ('<img class="idle-real-img" src="' + sSrc + '" alt="' + s.title + '" onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="width:100%;height:100%;">' + svgFn(s.svgType || 'shaurma', '') + '</div>') : svgFn(s.svgType || 'shaurma', ''); })() + '</div>' +
+          '<div class="idle-art-wrap">' + (function(){ var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {}; var sSrc = (s.img && s.img.indexOf('shaurma-mushroom-alpha.png') !== -1 && im['shaurma-mushroom-alpha']) ? im['shaurma-mushroom-alpha'] : (function(src){ var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {}; if (!src) return ''; var m = src.match(/cup-cappuccino-(03|04|05)\.png/); return (m && im['cup-cappuccino-' + m[1]]) ? im['cup-cappuccino-' + m[1]] : src; })(s.img); return sSrc ? ('<img class="idle-real-img" src="' + sSrc + '" alt="' + s.title + '" onerror="this.classList.add(\'hidden\'); if(this.nextElementSibling) this.nextElementSibling.classList.remove(\'hidden\');" /><div class="hidden" style="width:100%;height:100%;">' + svgFn(s.svgType || 'shaurma', '') + '</div>') : svgFn(s.svgType || 'shaurma', ''); })() + '</div>' +
         '</div>'
       );
     }).join('');

@@ -279,6 +279,7 @@ window.Kiosk.catalog = {
         var inlineMap = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
         var rawBuiltIn = useBgMode ? defSize.imgBg : defSize.img;
         if (!useBgMode && rawBuiltIn && rawBuiltIn.indexOf('shaurma-mushroom-alpha.png') !== -1 && inlineMap['shaurma-mushroom-alpha']) rawBuiltIn = inlineMap['shaurma-mushroom-alpha'];
+        else if (!useBgMode && rawBuiltIn) rawBuiltIn = (function(src){ var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {}; if (!src) return ''; var m = src.match(/cup-cappuccino-(03|04|05)\.png/); return (m && im['cup-cappuccino-' + m[1]]) ? im['cup-cappuccino-' + m[1]] : src; })(rawBuiltIn);
         var builtInSrc = customSrc || rawBuiltIn;
         var fitStyle = useBgMode ? ' style="width:100%;height:100%;object-fit:cover;"' : '';
         var fallbackSvg = window.KioskData.getFallbackSVG(prod.svgType, '');

@@ -401,21 +401,22 @@ window.KioskData.PRODUCTS = [
   // 11. КОФЕ И ЧАЙ
   {
     id: 'coffee-latte', category: 'coffee', name: 'Латте на зерне',
-    desc: '100% арабика и нежная молочная пенка',
+    desc: '100% арабика и нежная молочная пенка с латте-артом',
     tags: ['nopork'], badges: [], modGroupKey: 'drinks', removable: ['Сахар'],
     sizes: [
-      { key: '0.3', label: '0.3 л', weight: '300 мл', kcal: '140 ккал', price: 179, scale: 0.85 },
-      { key: '0.4', label: '0.4 л', weight: '400 мл', kcal: '190 ккал', price: 219, scale: 1.00 },
-      { key: '0.5', label: '0.5 л', weight: '500 мл', kcal: '240 ккал', price: 249, scale: 1.15 }
+      { key: '0.3', label: '0.3 л', weight: '300 мл', kcal: '140 ккал', price: 179, scale: 0.85, img: 'assets/img/cup-cappuccino-03.png', sizeImg: 'assets/img/cup-cappuccino-03.png' },
+      { key: '0.4', label: '0.4 л', weight: '400 мл', kcal: '190 ккал', price: 219, scale: 1.00, img: 'assets/img/cup-cappuccino-04.png', sizeImg: 'assets/img/cup-cappuccino-04.png' },
+      { key: '0.5', label: '0.5 л', weight: '500 мл', kcal: '240 ккал', price: 249, scale: 1.15, img: 'assets/img/cup-cappuccino-05.png', sizeImg: 'assets/img/cup-cappuccino-05.png' }
     ], defaultSize: '0.4', svgType: 'drink'
   },
   {
     id: 'coffee-cappuccino', category: 'coffee', name: 'Капучино',
-    desc: 'Насыщенный эспрессо с плотной бархатной молочной пеной',
+    desc: 'Насыщенный эспрессо с плотной бархатной молочной пеной и латте-артом',
     tags: ['hit', 'nopork'], badges: [], modGroupKey: 'drinks', removable: ['Сахар'],
     sizes: [
-      { key: '0.3', label: '0.3 л', weight: '300 мл', kcal: '130 ккал', price: 169, scale: 0.85 },
-      { key: '0.4', label: '0.4 л', weight: '400 мл', kcal: '180 ккал', price: 209, scale: 1.00 }
+      { key: '0.3', label: '0.3 л', weight: '300 мл', kcal: '130 ккал', price: 169, scale: 0.85, img: 'assets/img/cup-cappuccino-03.png', sizeImg: 'assets/img/cup-cappuccino-03.png' },
+      { key: '0.4', label: '0.4 л', weight: '400 мл', kcal: '180 ккал', price: 209, scale: 1.00, img: 'assets/img/cup-cappuccino-04.png', sizeImg: 'assets/img/cup-cappuccino-04.png' },
+      { key: '0.5', label: '0.5 л', weight: '500 мл', kcal: '230 ккал', price: 239, scale: 1.15, img: 'assets/img/cup-cappuccino-05.png', sizeImg: 'assets/img/cup-cappuccino-05.png' }
     ], defaultSize: '0.3', svgType: 'drink'
   },
 

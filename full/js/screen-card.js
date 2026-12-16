@@ -558,7 +558,7 @@ window.Kiosk.card = {
         var useBg = (st.photoMode === 'jpg') && !!size.imgBg;
         var inlineMap = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
         var rawSrc = useBg ? size.imgBg : size.img;
-        var activeSrc = (!useBg && rawSrc && rawSrc.indexOf('shaurma-mushroom-alpha.png') !== -1 && inlineMap['shaurma-mushroom-alpha']) ? inlineMap['shaurma-mushroom-alpha'] : rawSrc;
+        var activeSrc = (!useBg && rawSrc && rawSrc.indexOf('shaurma-mushroom-alpha.png') !== -1 && inlineMap['shaurma-mushroom-alpha']) ? inlineMap['shaurma-mushroom-alpha'] : (function(src){ var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {}; if (!src) return ''; var m = src.match(/cup-cappuccino-(03|04|05)\.png/); return (m && im['cup-cappuccino-' + m[1]]) ? im['cup-cappuccino-' + m[1]] : src; })(rawSrc);
         var fScaleDef = (useBg ? 1.0 : scaleVal) * userScale;
         inner.style.transform = 'translateY(' + userY + 'px) scale(' + fScaleDef.toFixed(3) + ')';
         badge.textContent = (useBg
@@ -642,7 +642,7 @@ window.Kiosk.card = {
       btn.className = 'size-visual-card' + (sz.key === st.currentSizeKey ? ' active' : '');
       var sScale = Math.max(0.78, Math.min(1.18, sz.scale || 1));
       var inlineMap = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
-      var inlineSizeSrc = (sz.sizeImg && sz.sizeImg.indexOf('shaurma-mushroom-alpha.png') !== -1) ? (inlineMap['shaurma-mushroom-alpha'] || sz.sizeImg) : (sz.sizeImg || '');
+      var inlineSizeSrc = (sz.sizeImg && sz.sizeImg.indexOf('shaurma-mushroom-alpha.png') !== -1) ? (inlineMap['shaurma-mushroom-alpha'] || sz.sizeImg) : (function(src){ var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {}; if (!src) return ''; var m = src.match(/cup-cappuccino-(03|04|05)\.png/); return (m && im['cup-cappuccino-' + m[1]]) ? im['cup-cappuccino-' + m[1]] : src; })(sz.sizeImg || '');
       var alphaSrc = (customForItem[sz.key] && customForItem[sz.key].dataUrl) || inlineSizeSrc;
       var fallbackSvg = self.getSizeArtSVG(prod.svgType, sz.scale);
       var artHtml = alphaSrc
