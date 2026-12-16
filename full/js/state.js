@@ -18,6 +18,7 @@ window.Kiosk.DEFAULT_PREFS = {
   autoFitSheet: true,
   upsellOnAdd: true,
   demoHideSizes: false,
+  demoHideWeight: false,
   dealAnimMode: 'pulse',
   steamMode: 'hot',
   bannerPos: 'top'
@@ -61,6 +62,7 @@ window.Kiosk.state = {
   autoFitSheet: true,
   upsellOnAdd: true,
   demoHideSizes: false,
+  demoHideWeight: false,
   dealAnimMode: 'pulse',
   steamMode: 'hot',
   studioOpen: false,

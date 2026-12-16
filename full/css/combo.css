@@ -1,5 +1,5 @@
 .combo-screen {
-  background: var(--bg);
+  background: linear-gradient(180deg, #16181F 0%, #202430 26%, var(--bg) 52%);
   flex-direction: column;
   height: 100%;
   overflow: hidden;
@@ -8,7 +8,9 @@
   display: flex;
 }
 .combo-header {
-  background: var(--dark);
+  background: rgba(20, 20, 22, 0.82);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
   color: #fff;
   padding: 32px 36px 26px;
   display: flex;
@@ -16,6 +18,7 @@
   justify-content: space-between;
   gap: 20px;
   flex-shrink: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 .combo-header h1 {
   margin: 8px 0 6px;
@@ -36,39 +39,57 @@
   font-size: 16px;
   font-weight: 800;
 }
+
+/* Поднос сверху с живой анимацией прилёта/выбора блюда */
 .combo-top-tray {
   margin: 18px 36px 0;
-  background: #1B1D24;
+  background: linear-gradient(145deg, rgba(32, 36, 48, 0.86), rgba(18, 20, 26, 0.92));
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   color: #fff;
-  border-radius: 26px;
-  padding: 16px 20px;
+  border-radius: 28px;
+  padding: 16px 20px 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   flex-shrink: 0;
+  position: relative;
 }
 .combo-tray-slot {
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
   padding: 10px 14px;
   display: flex;
   align-items: center;
   gap: 10px;
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.combo-tray-slot:hover {
+  background: rgba(255, 255, 255, 0.16);
 }
 .combo-tray-slot.popped {
-  animation: comboSlotSnap 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: comboTrayLand 0.48s cubic-bezier(0.22, 1, 0.36, 1);
   border-color: var(--coral);
+  background: rgba(235, 122, 103, 0.24);
 }
-@keyframes comboSlotSnap {
-  0% { transform: scale(0.92); }
-  55% { transform: scale(1.04); }
-  100% { transform: scale(1); }
+@keyframes comboTrayLand {
+  0% { transform: scale(0.86) translateY(-8px); }
+  55% { transform: scale(1.06) translateY(2px); }
+  100% { transform: scale(1) translateY(0); }
 }
 .combo-tray-ico {
-  font-size: 30px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
   flex-shrink: 0;
 }
 .combo-tray-meta {
@@ -78,7 +99,7 @@
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #9CA3AF;
+  color: #CBD5E1;
   font-weight: 700;
 }
 .combo-tray-val {
@@ -88,6 +109,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
 .combo-body {
   flex: 1;
   padding: 20px 36px 36px;
@@ -96,11 +118,16 @@
   gap: 22px;
   min-height: 0;
 }
+
+/* Стеклянные блоки слотов и полупрозрачные карточки позиций как модификаторы */
 .combo-slot {
-  background: #fff;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 30px;
   padding: 22px 26px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
 }
 .combo-slot-head {
   display: flex;
@@ -119,7 +146,7 @@
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  background: var(--coral-soft);
+  background: rgba(235, 122, 103, 0.18);
   color: var(--coral-dark);
   display: flex;
   align-items: center;
@@ -134,26 +161,30 @@
 }
 .combo-opt {
   position: relative;
-  border: 2px solid var(--line);
-  border-radius: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 24px;
   padding: 18px 14px 16px;
-  background: #F9FAFB;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 8px;
-  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 }
 .combo-opt:hover {
   transform: translateY(-2px);
-  border-color: rgba(235,122,103,0.55);
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(235, 122, 103, 0.6);
 }
 .combo-opt.selected {
   border-color: var(--coral);
-  background: var(--coral-soft);
-  box-shadow: 0 8px 20px rgba(235,122,103,0.18);
+  background: rgba(255, 241, 238, 0.88);
+  box-shadow: 0 10px 24px rgba(235, 122, 103, 0.22);
   transform: scale(1.02);
 }
 .combo-opt-info-btn {
@@ -163,8 +194,8 @@
   width: 32px;
   height: 32px;
   border-radius: 99px;
-  border: 1.5px solid var(--line);
-  background: #fff;
+  border: 1.5px solid rgba(24, 24, 27, 0.14);
+  background: rgba(255, 255, 255, 0.85);
   color: var(--ink);
   font-size: 15px;
   font-weight: 900;
@@ -178,8 +209,12 @@
   color: var(--coral-dark);
 }
 .combo-opt-ico {
-  font-size: 46px;
-  height: 56px;
+  width: 66px;
+  height: 66px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.75), rgba(235, 122, 103, 0.14));
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  font-size: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -197,10 +232,36 @@
 .combo-opt-extra.paid {
   color: var(--coral-dark);
 }
+
+/* Летящая миниатюра блюда на верхний поднос при выборе в слоте */
+.combo-tray-fly-chip {
+  position: fixed;
+  z-index: 980;
+  pointer-events: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: rgba(24, 26, 32, 0.92);
+  border: 2px solid var(--coral);
+  color: #fff;
+  font-size: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -50%) scale(1);
+  transition:
+    left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s ease;
+}
+
 .combo-info-modal-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(8px);
   z-index: 950;
   display: flex;
   align-items: center;
@@ -213,10 +274,11 @@
 .combo-info-modal {
   width: 100%;
   max-width: 680px;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(24px);
   border-radius: 32px;
   padding: 28px;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -268,8 +330,10 @@
   margin-top: 6px;
 }
 .combo-footer {
-  background: #fff;
-  border-top: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-top: 1px solid rgba(255, 255, 255, 0.75);
   padding: 24px 36px 32px;
   display: flex;
   align-items: center;

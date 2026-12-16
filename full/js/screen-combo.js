@@ -93,6 +93,36 @@ window.Kiosk.combo = {
     return null;
   },
 
+  animateOptionToTray: function(srcEl, slotId, iconText) {
+    try {
+      var traySlot = document.querySelector('.combo-tray-slot[data-jump-slot="combo-slot-' + slotId + '"]');
+      if (!srcEl || !traySlot || !srcEl.getBoundingClientRect || !traySlot.getBoundingClientRect) return;
+      var sr = srcEl.getBoundingClientRect();
+      var tr = traySlot.getBoundingClientRect();
+      if (!sr.width || !tr.width) return;
+
+      var chip = document.createElement('div');
+      chip.className = 'combo-tray-fly-chip';
+      chip.textContent = iconText || '🍽';
+      chip.style.left = (sr.left + sr.width / 2) + 'px';
+      chip.style.top = (sr.top + sr.height / 2) + 'px';
+      document.body.appendChild(chip);
+
+      requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+          chip.style.left = (tr.left + tr.width / 2) + 'px';
+          chip.style.top = (tr.top + tr.height / 2) + 'px';
+          chip.style.transform = 'translate(-50%, -50%) scale(0.45)';
+          chip.style.opacity = '0.15';
+        });
+      });
+
+      setTimeout(function() {
+        if (chip.parentNode) chip.parentNode.removeChild(chip);
+      }, 450);
+    } catch (e) {}
+  },
+
   init: function() {
     var root = this.ensureScreenElement();
     if (!root) return;
@@ -385,6 +415,9 @@ window.Kiosk.combo = {
       optEls[i].addEventListener('click', function() {
         var slotId = this.getAttribute('data-slot');
         var optId = this.getAttribute('data-opt');
+        var icoEl = this.querySelector('.combo-opt-ico');
+        var icoText = icoEl ? icoEl.textContent : '🍽';
+        self.animateOptionToTray(this, slotId, icoText);
         self._selected[slotId] = optId;
         self._lastSnappedSlot = slotId;
         self.render();
