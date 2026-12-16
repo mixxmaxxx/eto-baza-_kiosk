@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вики-справочник ТЗ · Киоск «это база»</title>
+  <link rel="stylesheet" href="css/wiki.css?v=37" />
+</head>
+<body>
+  <aside class="wiki-sidebar">
+    <div class="wiki-brand">
+      <h1>это <span>база</span> · Вики ТЗ</h1>
+      <p>Интерактивная документация для разработчиков киоска 1080×1920</p>
+      <a href="index.html" class="wiki-open-kiosk">Открыть полный киоск →</a>
+      <a href="kiosk-card-blueprint.html" class="wiki-open-kiosk" style="margin-top:8px; background:#2563EB;">✨ Эталон карточки (Слои + Стекло)</a>
+    </div>
+    <div class="wiki-search-wrap">
+      <input type="text" class="wiki-search" id="wiki-search" placeholder="Поиск по ТЗ (иней, Айко, блюр)..." />
+    </div>
+    <div class="wiki-tags" id="wiki-tags"></div>
+    <nav class="wiki-list" id="wiki-list"></nav>
+  </aside>
+
+  <main class="wiki-main" id="wiki-main"></main>
+
+  <script src="data/wiki-articles.js?v=37"></script>
+  <script>
+    (function() {
+      var articles = window.WikiArticles || [];
+      var activeTag = 'Все';
+      var search = '';
+      var urlParams = new URLSearchParams(window.location.search);
+      var reqArticle = urlParams.get('article');
+      var foundReq = reqArticle ? articles.find(function(a) { return a.id === reqArticle; }) : null;
+      var activeId = foundReq ? foundReq.id : (articles.length ? articles[0].id : null);
+
+      var tags = ['Все'];
+      articles.forEach(function(a) {
+        if (tags.indexOf(a.tag) === -1) tags.push(a.tag);
+      });
+
+      function renderTags() {
+        var wrap = document.getElementById('wiki-tags');
+        wrap.innerHTML = '';
+        tags.forEach(function(t) {
+          var btn = document.createElement('button');
+          btn.className = 'wiki-tag-btn' + (t === activeTag ? ' active' : '');
+          btn.textContent = t;
+          btn.addEventListener('click', function() {
+            activeTag = t;
+            renderTags();
+            renderList();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderList() {
+        var wrap = document.getElementById('wiki-list');
+        wrap.innerHTML = '';
+        var filtered = articles.filter(function(a) {
+          if (activeTag !== 'Все' && a.tag !== activeTag) return false;
+          if (search) {
+            var hay = (a.title + ' ' + a.lead + ' ' + a.tag).toLowerCase();
+            if (hay.indexOf(search) === -1) return false;
+          }
+          return true;
+        });
+
+        filtered.forEach(function(a) {
+          var btn = document.createElement('button');
+          btn.className = 'wiki-nav-item' + (a.id === activeId ? ' active' : '');
+          btn.textContent = a.title;
+          btn.addEventListener('click', function() {
+            activeId = a.id;
+            renderList();
+            renderArticle();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderArticle() {
+        var main = document.getElementById('wiki-main');
+        var art = articles.find(function(a) { return a.id === activeId; }) || articles[0];
+        if (!art) {
+          main.innerHTML = '<p>Статьи не найдены.</p>';
+          return;
+        }
+
+        var secHtml = (art.sections || []).map(function(s) {
+          var listHtml = s.list ? ('<ul>' + s.list.map(function(li) { return '<li>' + li + '</li>'; }).join('') + '</ul>') : '';
+          var codeHtml = s.code ? ('<pre>' + s.code.replace(/</g, '&lt;') + '</pre>') : '';
+          return '<div class="article-card"><h3>' + s.h + '</h3>' + listHtml + codeHtml + '</div>';
+        }).join('');
+
+        main.innerHTML =
+          '<span class="article-tag">' + art.tag + '</span>' +
+          '<h2 class="article-title">' + art.title + '</h2>' +
+          '<p class="article-lead">' + art.lead + '</p>' +
+          '<div class="article-cta-bar">' +
+            '<span style="font-size:14px; font-weight:700; color:#4B5563;">Интерактивный просмотр в живом прототипе:</span>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:10px;">' +
+              (art.hintsUrl ? ('<a class="article-cta-btn" style="background:#2563EB;" href="' + art.hintsUrl + '">📍 Показать точки ТЗ на экране →</a>') : '') +
+              '<a class="article-cta-btn primary" href="' + art.kioskUrl + '">' + art.kioskBtn + '</a>' +
+            '</div>' +
+          '</div>' +
+          secHtml;
+      }
+
+      document.getElementById('wiki-search').addEventListener('input', function() {
+        search = this.value.trim().toLowerCase();
+        renderList();
+      });
+
+      renderTags();
+      renderList();
+      renderArticle();
+    })();
+  </script>
+</body>
+</html>
