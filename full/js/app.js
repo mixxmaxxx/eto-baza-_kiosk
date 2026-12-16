@@ -83,6 +83,39 @@
         if (window.Kiosk.router) window.Kiosk.router.go('card', { itemId: 'coffee-cappuccino' });
       });
     }
+    var idleVidBtn = document.getElementById('btn-upload-idle-video');
+    var idleVidInput = document.getElementById('input-idle-video-file');
+    if (idleVidBtn && idleVidInput) {
+      idleVidBtn.addEventListener('click', function() { idleVidInput.click(); });
+      idleVidInput.addEventListener('change', function() {
+        var f = idleVidInput.files && idleVidInput.files[0];
+        if (!f) return;
+        var url = URL.createObjectURL(f);
+        if (window.Kiosk.idle && window.Kiosk.idle.addCustomVideoSlide) {
+          window.Kiosk.idle.addCustomVideoSlide(url, f.name);
+        }
+        window.Kiosk.router.go('idle');
+        if (window.Kiosk.showToast) window.Kiosk.showToast('🎬 Видео добавлено на 1-й экран');
+      });
+    }
+
+    var idleImgBtn = document.getElementById('btn-upload-idle-img');
+    var idleImgInput = document.getElementById('input-idle-img-file');
+    if (idleImgBtn && idleImgInput) {
+      idleImgBtn.addEventListener('click', function() { idleImgInput.click(); });
+      idleImgInput.addEventListener('change', function() {
+        var f = idleImgInput.files && idleImgInput.files[0];
+        if (!f) return;
+        var url = URL.createObjectURL(f);
+        var cleanName = f.name.replace(/\.[^.]+$/, '');
+        if (window.Kiosk.idle && window.Kiosk.idle.addCustomImageSlide) {
+          window.Kiosk.idle.addCustomImageSlide(url, cleanName);
+        }
+        window.Kiosk.router.go('idle');
+        if (window.Kiosk.showToast) window.Kiosk.showToast('🖼 Баннер добавлен на 1-й экран');
+      });
+    }
+
     window.Kiosk.router.readUrlParams();
   });
 })();
