@@ -4,25 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Киоск «это база — здесь еда» (Полная модульная версия)</title>
-  <link rel="stylesheet" href="css/base.css?v=31" />
-  <link rel="stylesheet" href="css/idle.css?v=31" />
-  <link rel="stylesheet" href="css/catalog.css?v=31" />
-  <link rel="stylesheet" href="css/card.css?v=31" />
-  <link rel="stylesheet" href="css/combo.css?v=31" />
-  <link rel="stylesheet" href="css/modals.css?v=31" />
-  <link rel="stylesheet" href="css/spec-hints.css?v=31" />
+  <link rel="stylesheet" href="css/base.css?v=32" />
+  <link rel="stylesheet" href="css/idle.css?v=32" />
+  <link rel="stylesheet" href="css/catalog.css?v=32" />
+  <link rel="stylesheet" href="css/card.css?v=32" />
+  <link rel="stylesheet" href="css/combo.css?v=32" />
+  <link rel="stylesheet" href="css/modals.css?v=32" />
+  <link rel="stylesheet" href="css/spec-hints.css?v=32" />
 </head>
 <body>
   <!-- Верхняя панель переключения экранов -->
   <header class="dev-topbar">
     <div class="dev-brand">
       <span>ЭТО БАЗА · 1080×1920</span>
-      <span class="dev-badge">Полная сборка v31</span>
+      <span class="dev-badge">Полная сборка v32</span>
     </div>
     <nav class="dev-nav">
       <button class="dev-btn" data-nav="idle">1. Заставка</button>
       <button class="dev-btn" data-nav="catalog">2. Каталог</button>
       <button class="dev-btn" data-nav="card">3. Карточка</button>
+      <button class="dev-btn" id="btn-quick-cups" title="Открыть карточку кофе со стаканчиками 0.3 / 0.4 / 0.5 л">☕ Стаканчики</button>
+      <button class="dev-btn" id="btn-quick-cups" title="Открыть карточку кофе со стаканчиками 0.3 / 0.4 / 0.5 л">☕ Стаканчики</button>
       <button class="dev-btn" data-nav="combo">4. Комбо</button>
       <button class="dev-btn" data-nav="cart">5. Корзина</button>
       <button class="dev-btn" data-nav="queue">6. Оплата / QR</button>
@@ -187,18 +189,18 @@ background: rgba(16, 19, 26, 0.58);</div>
   </main>
 
   <!-- Данные и модули -->
-  <script src="data/assets-inline.js?v=31"></script>
-  <script src="data/promos.js?v=31"></script>
-  <script src="data/menu.js?v=31"></script>
-  <script src="js/state.js?v=31"></script>
-  <script src="js/router.js?v=31"></script>
-  <script src="js/screen-idle.js?v=31"></script>
-  <script src="js/screen-catalog.js?v=31"></script>
-  <script src="js/screen-card.js?v=31"></script>
-  <script src="js/screen-combo.js?v=31"></script>
-  <script src="js/screen-cart.js?v=31"></script>
-  <script src="js/screen-queue.js?v=31"></script>
-  <script src="js/spec-hints.js?v=31"></script>
-  <script src="js/app.js?v=31"></script>
+  <script src="data/assets-inline.js?v=32"></script>
+  <script src="data/promos.js?v=32"></script>
+  <script src="data/menu.js?v=32"></script>
+  <script src="js/state.js?v=32"></script>
+  <script src="js/router.js?v=32"></script>
+  <script src="js/screen-idle.js?v=32"></script>
+  <script src="js/screen-catalog.js?v=32"></script>
+  <script src="js/screen-card.js?v=32"></script>
+  <script src="js/screen-combo.js?v=32"></script>
+  <script src="js/screen-cart.js?v=32"></script>
+  <script src="js/screen-queue.js?v=32"></script>
+  <script src="js/spec-hints.js?v=32"></script>
+  <script src="js/app.js?v=32"></script>
 </body>
 </html>

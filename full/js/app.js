@@ -77,6 +77,12 @@
     window.Kiosk.setStudioOpen(openStudioOnLoad);
 
     window.addEventListener('resize', fitKioskToViewport);
+    var quickCupsBtn = document.getElementById('btn-quick-cups');
+    if (quickCupsBtn) {
+      quickCupsBtn.addEventListener('click', function() {
+        if (window.Kiosk.router) window.Kiosk.router.go('card', { itemId: 'coffee-cappuccino' });
+      });
+    }
     window.Kiosk.router.readUrlParams();
   });
 })();

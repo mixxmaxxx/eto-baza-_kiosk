@@ -412,7 +412,7 @@ window.KioskData.PRODUCTS = [
   {
     id: 'coffee-cappuccino', category: 'coffee', name: 'Капучино',
     desc: 'Насыщенный эспрессо с плотной бархатной молочной пеной и латте-артом',
-    tags: ['hit', 'nopork'], badges: [], modGroupKey: 'drinks', removable: ['Сахар'],
+    tags: ['hit', 'nopork'], badges: [{ text: 'ХИТ', type: 'hit' }], modGroupKey: 'drinks', removable: ['Сахар'],
     sizes: [
       { key: '0.3', label: '0.3 л', weight: '300 мл', kcal: '130 ккал', price: 169, scale: 0.85, img: 'assets/img/cup-cappuccino-03.png', sizeImg: 'assets/img/cup-cappuccino-03.png' },
       { key: '0.4', label: '0.4 л', weight: '400 мл', kcal: '180 ккал', price: 209, scale: 1.00, img: 'assets/img/cup-cappuccino-04.png', sizeImg: 'assets/img/cup-cappuccino-04.png' },
