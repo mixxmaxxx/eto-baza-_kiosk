@@ -8,6 +8,22 @@ window.Kiosk.combo = {
   _modalItem: null,
   _qty: 1,
 
+  getOptionIconSrc: function(opt) {
+    if (!opt || !opt.img) return '';
+    var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
+    var baseName = opt.img.split('/').pop().replace(/\.png$/i, '');
+    return im['combo-icon:' + baseName] || opt.img;
+  },
+
+  renderIconVisual: function(opt, clsName) {
+    var src = this.getOptionIconSrc(opt);
+    var fb = (opt && opt.icon) || '🍽';
+    if (!src) {
+      return '<div class="' + clsName + '">' + fb + '</div>';
+    }
+    return '<div class="' + clsName + '"><img src="' + src + '" alt="' + (opt.name || '') + '" style="width:100%;height:100%;object-fit:contain;pointer-events:none;" onerror="this.style.display=\'none\';this.parentNode.textContent=\'' + fb + '\';" /></div>';
+  },
+
   ensureScreenElement: function() {
     var root = document.getElementById('screen-combo');
     if (root) return root;
@@ -103,7 +119,11 @@ window.Kiosk.combo = {
 
       var chip = document.createElement('div');
       chip.className = 'combo-tray-fly-chip';
-      chip.textContent = iconText || '🍽';
+      if (iconText && iconText.indexOf('data:image/') === 0 || (iconText && iconText.indexOf('/') !== -1)) {
+        chip.innerHTML = '<img src="' + iconText + '" alt="" style="width:100%;height:100%;object-fit:contain;" />';
+      } else {
+        chip.textContent = iconText || '🍽';
+      }
       chip.style.left = (sr.left + sr.width / 2) + 'px';
       chip.style.top = (sr.top + sr.height / 2) + 'px';
       document.body.appendChild(chip);
@@ -231,7 +251,7 @@ window.Kiosk.combo = {
     bd.innerHTML =
       '<div class="combo-info-modal">' +
         '<div class="combo-info-head">' +
-          '<h3 class="combo-info-title">' + (opt.icon || '🍽') + ' ' + title + '</h3>' +
+          (function(){ var s = self.getOptionIconSrc(opt); return '<h3 class="combo-info-title" style="display:flex;align-items:center;gap:12px;">' + (s ? ('<img src="' + s + '" alt="" style="width:48px;height:48px;object-fit:contain;" />') : ('<span>' + (opt.icon || '🍽') + '</span>')) + '<span>' + title + '</span></h3>'; })() +
           '<button type="button" class="combo-info-close" id="combo-info-close-btn">✕</button>' +
         '</div>' +
         '<div class="combo-info-pills">' +
@@ -285,7 +305,7 @@ window.Kiosk.combo = {
       var popCls = self._lastSnappedSlot === entry.slot.id ? ' popped' : '';
       return (
         '<div class="combo-tray-slot' + popCls + '" data-jump-slot="combo-slot-' + entry.slot.id + '">' +
-          '<div class="combo-tray-ico">' + (entry.option.icon || '🍽') + '</div>' +
+          self.renderIconVisual(entry.option, 'combo-tray-ico') +
           '<div class="combo-tray-meta">' +
             '<div class="combo-tray-step">Слот ' + (idx + 1) + ' · ' + cleanSlot + '</div>' +
             '<div class="combo-tray-val">' + entry.option.name + '</div>' +
@@ -308,7 +328,7 @@ window.Kiosk.combo = {
         return (
           '<div class="combo-opt' + (isSel ? ' selected' : '') + '" data-slot="' + slot.id + '" data-opt="' + opt.id + '" title="' + self.escapeAttr(hoverTitle) + '">' +
             '<button type="button" class="combo-opt-info-btn" data-info-slot="' + slot.id + '" data-info-opt="' + opt.id + '" aria-label="Подробнее о блюде">i</button>' +
-            '<div class="combo-opt-ico">' + (opt.icon || '🍽') + '</div>' +
+            self.renderIconVisual(opt, 'combo-opt-ico') +
             '<div class="combo-opt-name">' + opt.name + '</div>' +
             '<div class="combo-opt-extra' + (opt.extra > 0 ? ' paid' : '') + '">' + extraText + '</div>' +
           '</div>'
@@ -415,8 +435,16 @@ window.Kiosk.combo = {
       optEls[i].addEventListener('click', function() {
         var slotId = this.getAttribute('data-slot');
         var optId = this.getAttribute('data-opt');
-        var icoEl = this.querySelector('.combo-opt-ico');
-        var icoText = icoEl ? icoEl.textContent : '🍽';
+        var optObj = null;
+        var allSlots = self.getSlots();
+        for (var s = 0; s < allSlots.length; s++) {
+          if (allSlots[s].id === slotId) {
+            for (var k = 0; k < allSlots[s].options.length; k++) {
+              if (allSlots[s].options[k].id === optId) { optObj = allSlots[s].options[k]; break; }
+            }
+          }
+        }
+        var icoText = (optObj && self.getOptionIconSrc(optObj)) || (optObj && optObj.icon) || '🍽';
         self.animateOptionToTray(this, slotId, icoText);
         self._selected[slotId] = optId;
         self._lastSnappedSlot = slotId;
