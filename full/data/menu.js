@@ -258,7 +258,7 @@ window.KioskData.PRODUCTS = [
   {
     id: 'combo-baza', category: 'combo', name: 'Комбо «Это База»', isCombo: true,
     desc: 'Шаурма или Smash-бургер + Картофель фри + Напиток 0.4 л со скидкой 25%',
-    tags: ['deal', 'hit', 'nopork'], badges: [{ text: 'КОНСТРУКТОР', type: 'deal' }],
+    tags: ['deal', 'hit', 'nopork'], badges: [{ text: 'КОНСТРУКТОР', type: 'deal' }, { text: '−25%', type: 'hit' }],
     sizes: [{ key: 'STD', label: 'Набор', weight: '780 г', kcal: '1050 ккал', price: 499, oldPrice: 660, scale: 1.0 }],
     defaultSize: 'STD', svgType: 'combo'
   },

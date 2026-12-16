@@ -244,6 +244,7 @@ window.Kiosk.catalog = {
 
     window.KioskData.CATEGORIES.forEach(function(cat) {
       var items = window.KioskData.PRODUCTS.filter(function(p) {
+        if (cat.id === 'hits' && p.isCombo && !q && flt === 'all') return true;
         if (p.category !== cat.id) return false;
         if (flt !== 'all' && (!p.tags || p.tags.indexOf(flt) === -1)) return false;
         if (q && (p.name.toLowerCase().indexOf(q) === -1 && p.desc.toLowerCase().indexOf(q) === -1)) return false;
@@ -343,7 +344,13 @@ window.Kiosk.catalog = {
 
         card.addEventListener('click', function() {
           if (prod.isCombo) {
+            if (window.Kiosk.combo && typeof window.Kiosk.combo.ensureScreenElement === 'function') {
+              window.Kiosk.combo.ensureScreenElement();
+            }
             window.Kiosk.router.go('combo');
+            if (window.Kiosk.combo && typeof window.Kiosk.combo.render === 'function') {
+              setTimeout(function() { window.Kiosk.combo.render(); }, 30);
+            }
           } else {
             window.Kiosk.router.go('card', { itemId: prod.id });
           }
