@@ -157,7 +157,7 @@ window.Kiosk.card = {
     var base = typeof st.baseSheetTop === 'number' ? st.baseSheetTop : 600;
     if (!st.autoFitSheet) return base;
 
-    var hasSizes = prod.sizes && prod.sizes.length > 1;
+    var hasSizes = !st.demoHideSizes && prod.sizes && prod.sizes.length > 1;
     var hasMods = !!prod.modGroupKey;
     if (!hasSizes && !hasMods) return Math.max(base, 755);
     if (!hasSizes && hasMods) return Math.max(base, 670);
@@ -628,7 +628,7 @@ window.Kiosk.card = {
     var wrap = document.getElementById('card-size-switcher');
     wrap.innerHTML = '';
 
-    if (prod.sizes.length <= 1) {
+    if (st.demoHideSizes || prod.sizes.length <= 1) {
       wrap.classList.add('hidden');
       return;
     }
@@ -1617,6 +1617,25 @@ window.Kiosk.card = {
       });
     }
 
+    var demoSizesBtn = document.getElementById('btn-toggle-demo-sizes');
+    if (demoSizesBtn && !demoSizesBtn._bound) {
+      demoSizesBtn._bound = true;
+      var syncDemoSizesBtn = function() {
+        var hiddenNow = !!window.Kiosk.state.demoHideSizes;
+        demoSizesBtn.classList.toggle('active', !hiddenNow);
+        demoSizesBtn.textContent = hiddenNow
+          ? '📏 Размеры в карточке: ВЫКЛ (демо · без размеров)'
+          : '📏 Размеры в карточке: ВКЛ (демо)';
+      };
+      syncDemoSizesBtn();
+      demoSizesBtn.addEventListener('click', function() {
+        window.Kiosk.state.demoHideSizes = !window.Kiosk.state.demoHideSizes;
+        syncDemoSizesBtn();
+        self.recalcAutoSheetTop();
+        self.render();
+        if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+      });
+    }
     var autoFitBtn = document.getElementById('btn-toggle-autofit');
     if (autoFitBtn) {
       autoFitBtn.classList.toggle('active', !!st.autoFitSheet);
