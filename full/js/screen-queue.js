@@ -199,42 +199,14 @@ window.Kiosk.queue = {
         self.render();
 
         setTimeout(function() {
-          // Фиксируем покупку в истории лояльности и очищаем корзину после успешной оплаты
+          // Очищаем корзину после успешной оплаты
           if (window.Kiosk.state) {
-            var stDone = window.Kiosk.state;
-            var loyDone = stDone.loyalty;
-            var paidCart = (stDone.cart || []).slice();
-            var qNum = self.generateQueueNumber();
-            if (loyDone && loyDone.connected && paidCart.length) {
-              var totObj = (window.Kiosk.cart && window.Kiosk.cart.calcTotals)
-                ? window.Kiosk.cart.calcTotals()
-                : { finalTotal: stDone.lastOrderTotal || 0, bonusDiscount: 0, cashback: 0 };
-              loyDone.balance = Math.max(0, (loyDone.balance || 0) - (totObj.bonusDiscount || 0) + (totObj.cashback || 0));
-              loyDone.totalSpent = (loyDone.totalSpent || 0) + (totObj.finalTotal || 0);
-              loyDone.useBonuses = false;
-              var namesList = paidCart.map(function(it) { return it.name + (it.qty > 1 ? (' ×' + it.qty) : ''); });
-              var reorderRefs = paidCart.filter(function(it) { return !!it.productId; }).map(function(it) {
-                return { productId: it.productId, sizeKey: it.sizeKey || null, qty: it.qty || 1 };
-              });
-              loyDone.history = loyDone.history || [];
-              loyDone.history.unshift({
-                id: 'chk-' + Date.now(),
-                date: 'Сегодня',
-                checkNum: '#' + qNum,
-                itemsSummary: namesList.join(', '),
-                reorderItems: reorderRefs,
-                total: totObj.finalTotal || 0,
-                earned: totObj.cashback || 0,
-                spent: totObj.bonusDiscount || 0
-              });
-            } else if (loyDone) {
-              loyDone.useBonuses = false;
-            }
-            stDone.cart = [];
-            stDone.promoCode = '';
+            window.Kiosk.state.cart = [];
+            window.Kiosk.state.promoCode = '';
+            if (window.Kiosk.state.loyalty) window.Kiosk.state.loyalty.useBonuses = false;
           }
           if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
-          self.openTracker(typeof qNum !== 'undefined' ? qNum : self.generateQueueNumber());
+          self.openTracker(self.generateQueueNumber());
         }, 1200);
       });
     }
