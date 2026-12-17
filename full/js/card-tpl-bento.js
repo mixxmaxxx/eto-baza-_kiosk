@@ -38,7 +38,7 @@ window.Kiosk.cardBento = {
         '</div>' +
         '<div class="bento-top-right">' +
           '<button type="button" class="bento-pill media-video-on" id="bento-media-btn">🎬 Видео</button>' +
-          '<div class="bento-pill" id="bento-kcal-pill" style="cursor:default;">490 г · 680 ккал</div>' +
+          '<button type="button" class="bento-pill" id="bento-kcal-pill">490 г · КБЖУ ▾</button>' +
         '</div>' +
       '</div>' +
 
@@ -62,6 +62,7 @@ window.Kiosk.cardBento = {
       '</div>' +
 
       '<div class="bento-size-row" id="bento-size-row"></div>' +
+      '<div id="bento-kbzhu-slot" style="flex-shrink:0;"></div>' +
 
       '<div class="bento-scroll scroll-y" id="bento-scroll">' +
         '<div id="bento-rem-section"></div>' +
@@ -309,7 +310,22 @@ window.Kiosk.cardBento = {
 
     var kcalPill = document.getElementById('bento-kcal-pill');
     if (kcalPill) {
-      kcalPill.textContent = st.demoHideWeight ? size.kcal : (size.weight + ' · ' + size.kcal);
+      if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.formatTopPillText) {
+        kcalPill.textContent = window.Kiosk.kbzhu.formatTopPillText(prod, size, 'bento');
+      } else {
+        kcalPill.textContent = st.demoHideWeight ? 'КБЖУ ▾' : (size.weight + ' · КБЖУ ▾');
+      }
+      kcalPill.title = 'Нажмите, чтобы открыть таблицу КБЖУ (100 г / на всё блюдо)';
+    }
+    var bKbzhuSlot = document.getElementById('bento-kbzhu-slot');
+    if (bKbzhuSlot && window.Kiosk.kbzhu && window.Kiosk.kbzhu.renderInlineStripHtml) {
+      bKbzhuSlot.innerHTML = window.Kiosk.kbzhu.renderInlineStripHtml(prod, size, 'bento');
+      var bStripBtn = bKbzhuSlot.querySelector('#bento-kbzhu-strip');
+      if (bStripBtn) {
+        bStripBtn.addEventListener('click', function() {
+          window.Kiosk.kbzhu.togglePopover();
+        });
+      }
     }
 
     this.renderHeroMedia(prod, size);
@@ -554,6 +570,15 @@ window.Kiosk.cardBento = {
     for (var i = 0; i < segBtns.length; i++) {
       segBtns[i].addEventListener('click', function() {
         cardApi.setCardLayout(this.getAttribute('data-tpl-switch'));
+      });
+    }
+
+    var bKcalBtn = container.querySelector('#bento-kcal-pill');
+    if (bKcalBtn) {
+      bKcalBtn.addEventListener('click', function() {
+        if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.togglePopover) {
+          window.Kiosk.kbzhu.togglePopover();
+        }
       });
     }
 

@@ -112,6 +112,9 @@ window.Kiosk.router = {
       try { cardVid.pause(); } catch (e) {}
     }
     if (screenName !== 'card') {
+      if (window.Kiosk.kbzhu && typeof window.Kiosk.kbzhu.close === 'function') {
+        window.Kiosk.kbzhu.close();
+      }
       if (window.Kiosk.cardSplit && typeof window.Kiosk.cardSplit.pauseVideo === 'function') {
         window.Kiosk.cardSplit.pauseVideo();
       }

@@ -104,6 +104,7 @@ window.Kiosk.cardSplit = {
             '<h1 class="split-title" id="split-title">Грибная Шаурма</h1>' +
             '<p class="split-desc" id="split-desc"></p>' +
             '<div class="split-price-row" id="split-price-row"></div>' +
+            '<div id="split-kbzhu-slot"></div>' +
           '</div>' +
           '<div class="split-size-tower" id="split-size-tower"></div>' +
           '<div class="split-no-size-card hidden" id="split-no-size-card"></div>' +
@@ -441,7 +442,12 @@ window.Kiosk.cardSplit = {
 
     var kcalPill = document.getElementById('split-kcal-pill');
     if (kcalPill) {
-      kcalPill.textContent = st.demoHideWeight ? size.kcal : (size.weight + ' · ' + size.kcal);
+      if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.formatTopPillText) {
+        kcalPill.textContent = window.Kiosk.kbzhu.formatTopPillText(prod, size, 'split');
+      } else {
+        kcalPill.textContent = 'КБЖУ ▾';
+      }
+      kcalPill.title = 'Нажмите, чтобы открыть таблицу КБЖУ (100 г / на всё блюдо)';
     }
 
     this.renderPodiumMedia(prod, size);
@@ -472,6 +478,17 @@ window.Kiosk.cardSplit = {
         '<span class="split-price-now">' + size.price + ' ₽</span>' +
         (size.oldPrice ? ('<span class="split-price-old">' + size.oldPrice + ' ₽</span>') : '') +
         (disc > 0 ? ('<span class="split-disc-pill">−' + disc + '%</span>') : '');
+    }
+
+    var kbzhuSlot = document.getElementById('split-kbzhu-slot');
+    if (kbzhuSlot && window.Kiosk.kbzhu && window.Kiosk.kbzhu.renderInlineStripHtml) {
+      kbzhuSlot.innerHTML = window.Kiosk.kbzhu.renderInlineStripHtml(prod, size, 'split');
+      var stripBtn = kbzhuSlot.querySelector('#split-kbzhu-strip');
+      if (stripBtn) {
+        stripBtn.addEventListener('click', function() {
+          window.Kiosk.kbzhu.togglePopover();
+        });
+      }
     }
 
     var sizeTower = document.getElementById('split-size-tower');
@@ -925,6 +942,15 @@ window.Kiosk.cardSplit = {
     for (var i = 0; i < segBtns.length; i++) {
       segBtns[i].addEventListener('click', function() {
         cardApi.setCardLayout(this.getAttribute('data-tpl-switch'));
+      });
+    }
+
+    var kcalBtn = container.querySelector('#split-kcal-pill');
+    if (kcalBtn) {
+      kcalBtn.addEventListener('click', function() {
+        if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.togglePopover) {
+          window.Kiosk.kbzhu.togglePopover();
+        }
       });
     }
 

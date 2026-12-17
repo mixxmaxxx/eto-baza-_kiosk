@@ -32,6 +32,7 @@ window.Kiosk.card = {
     if (typeof st.upsellOnAdd !== 'boolean') st.upsellOnAdd = true;
     if (!st.steamMode) st.steamMode = 'hot';
     if (!st.cardLayout) st.cardLayout = 'glass';
+    if (!st.kbzhuMode) st.kbzhuMode = 'dish';
 
     this.buildDOM(root);
     this.bindEvents();
@@ -304,6 +305,7 @@ window.Kiosk.card = {
     this._addUpsellExpanded = false;
     this._addUpsellCat = 'Все';
     this._addUpsellAdded = {};
+    if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.close) window.Kiosk.kbzhu.close();
 
     var scrollBody = document.getElementById('sheet-scroll-body');
     if (scrollBody) scrollBody.scrollTop = 0;
@@ -337,6 +339,7 @@ window.Kiosk.card = {
     this._addUpsellExpanded = false;
     this._addUpsellCat = 'Все';
     this._addUpsellAdded = {};
+    if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.close) window.Kiosk.kbzhu.close();
 
     var scrollBody = document.getElementById('sheet-scroll-body');
     if (scrollBody) scrollBody.scrollTop = 0;
@@ -507,6 +510,7 @@ window.Kiosk.card = {
       if (window.Kiosk.cardBento && typeof window.Kiosk.cardBento.pauseVideo === 'function') window.Kiosk.cardBento.pauseVideo();
       this.syncMediaModeButtons();
       window.Kiosk.cardSplit.render(prod, size);
+      if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.refreshIfOpen) window.Kiosk.kbzhu.refreshIfOpen();
       this.renderAddUpsellOverlay();
       this.renderStudioUploads(prod);
       return;
@@ -519,6 +523,7 @@ window.Kiosk.card = {
       if (window.Kiosk.cardSplit && typeof window.Kiosk.cardSplit.pauseVideo === 'function') window.Kiosk.cardSplit.pauseVideo();
       this.syncMediaModeButtons();
       window.Kiosk.cardBento.render(prod, size);
+      if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.refreshIfOpen) window.Kiosk.kbzhu.refreshIfOpen();
       this.renderAddUpsellOverlay();
       this.renderStudioUploads(prod);
       return;
@@ -556,9 +561,14 @@ window.Kiosk.card = {
       ? ('<span class="deal-price-box"><span>' + size.price + ' ₽</span> <s style="font-size:22px;color:#9CA3AF;font-weight:700;">' + size.oldPrice + ' ₽</s>' + (cDisc > 0 ? ('<span class="deal-flash-tag">−' + cDisc + '%</span>') : '') + '</span>')
       : (size.price + ' ₽');
     var kcalPillEl = document.getElementById('card-kcal-pill');
-      if (kcalPillEl) {
+    if (kcalPillEl) {
+      if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.formatTopPillText) {
+        kcalPillEl.textContent = window.Kiosk.kbzhu.formatTopPillText(prod, size, 'glass');
+      } else {
         kcalPillEl.textContent = st.demoHideWeight ? size.kcal : (size.weight + ' · ' + size.kcal);
       }
+      kcalPillEl.title = 'Нажмите, чтобы открыть КБЖУ (100 г / на всё блюдо)';
+    }
 
     this.renderPhoto(prod, size);
     this.renderSizes(prod);
@@ -566,6 +576,7 @@ window.Kiosk.card = {
     this.renderRemovable(prod);
     this.renderModifiers(prod);
     this.renderDock(prod, size);
+    if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.refreshIfOpen) window.Kiosk.kbzhu.refreshIfOpen();
     this.renderAddUpsellOverlay();
     this.renderStudioUploads(prod);
   },
@@ -1171,6 +1182,7 @@ window.Kiosk.card = {
     this.renderSelectedModsBar(prod);
     this.renderModifiers(prod);
     this.renderDock(prod, this.getCurrentSize(prod));
+    if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.refreshIfOpen) window.Kiosk.kbzhu.refreshIfOpen();
   },
 
   renderDock: function(prod, size) {
@@ -1414,6 +1426,15 @@ window.Kiosk.card = {
     var self = this;
     var st = window.Kiosk.state;
 
+    var kcalPillBind = document.getElementById('card-kcal-pill');
+    if (kcalPillBind) {
+      kcalPillBind.addEventListener('click', function() {
+        if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.togglePopover) {
+          window.Kiosk.kbzhu.togglePopover();
+        }
+      });
+    }
+
     document.getElementById('card-back-btn').addEventListener('click', function() {
       if (typeof st.editingCartIndex === 'number' && st.editingCartIndex >= 0) {
         st.editingCartIndex = null;
@@ -1450,6 +1471,7 @@ window.Kiosk.card = {
       if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
       self.applyGlassParams();
       self.render();
+      if (window.Kiosk.kbzhu && window.Kiosk.kbzhu.refreshIfOpen) window.Kiosk.kbzhu.refreshIfOpen();
     });
 
     var collapsePhotoBtn = document.getElementById('sheet-collapse-photo-btn');

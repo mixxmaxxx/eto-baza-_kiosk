@@ -2,6 +2,7 @@ window.Kiosk = window.Kiosk || {};
 
 window.Kiosk.DEFAULT_PREFS = {
   cardLayout: 'glass',
+  kbzhuMode: 'dish',
   glassTheme: 'dark',
   mediaMode: 'video',
   photoMode: 'png',
@@ -45,7 +46,8 @@ window.Kiosk.state = {
   modsLandingOpen: false,
 
   // Дизайн и Студия
-  cardLayout: 'glass',  // 'glass' (Вид А, базовый v55) | 'split' (Вид Б) | 'bento' (Вид В) | 'auto'
+  cardLayout: 'glass',
+  kbzhuMode: 'dish',  // 'glass' (Вид А, базовый v55) | 'split' (Вид Б) | 'bento' (Вид В) | 'auto'
   splitActiveTab: null,
   bentoActiveGroup: 'all',
   glassTheme: 'dark',   // 'dark' | 'light'
