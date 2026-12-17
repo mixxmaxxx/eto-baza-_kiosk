@@ -31,6 +31,7 @@ window.Kiosk.card = {
     if (typeof st.autoFitSheet !== 'boolean') st.autoFitSheet = true;
     if (typeof st.upsellOnAdd !== 'boolean') st.upsellOnAdd = true;
     if (!st.steamMode) st.steamMode = 'hot';
+    if (!st.cardLayout) st.cardLayout = 'glass';
 
     this.buildDOM(root);
     this.bindEvents();
@@ -43,6 +44,7 @@ window.Kiosk.card = {
 
   buildDOM: function(root) {
     root.innerHTML =
+      '<div class="card-view-glass" id="card-view-glass">' +
       '<div class="card-top-bar">' +
         '<button class="card-pill-btn" id="card-back-btn">← Назад в меню</button>' +
         '<div class="card-top-right">' +
@@ -136,6 +138,9 @@ window.Kiosk.card = {
         '</div>' +
       '</div>' +
 
+      '</div>' +
+      '<div class="card-view-split" id="card-view-split"></div>' +
+      '<div class="card-view-bento" id="card-view-bento"></div>' +
       '<div class="card-upsell-backdrop hidden" id="card-upsell-backdrop">' +
         '<div class="card-upsell-modal">' +
           '<div class="card-upsell-badge" id="card-upsell-badge">✓ Добавлено в заказ</div>' +
@@ -387,10 +392,100 @@ window.Kiosk.card = {
     return total;
   },
 
+  getTemplateRegistry: function() {
+    return {
+      glass: { id: 'glass', shortLabel: 'А', title: 'Вид А: Стекло' },
+      split: { id: 'split', shortLabel: 'Б', title: 'Вид Б: Сплит', adapter: window.Kiosk.cardSplit },
+      bento: { id: 'bento', shortLabel: 'В', title: 'Вид В: Bento', adapter: window.Kiosk.cardBento }
+    };
+  },
+
+  resolveCardLayout: function(prod) {
+    var st = window.Kiosk.state || {};
+    var pref = st.cardLayout || 'glass';
+    var chosen = 'glass';
+
+    if (pref === 'auto') {
+      var candidate = (prod && prod.cardTemplate) || '';
+      if (!candidate && prod && window.KioskData && Array.isArray(window.KioskData.CATEGORIES)) {
+        for (var i = 0; i < window.KioskData.CATEGORIES.length; i++) {
+          if (window.KioskData.CATEGORIES[i].id === prod.category && window.KioskData.CATEGORIES[i].cardTemplate) {
+            candidate = window.KioskData.CATEGORIES[i].cardTemplate;
+            break;
+          }
+        }
+      }
+      chosen = candidate || 'glass';
+    } else {
+      chosen = pref;
+    }
+
+    // Безопасный fallback: если дополнительный модуль не подключён — всегда возвращаем базовый Вид А
+    if (chosen === 'split' && window.Kiosk.cardSplit) return 'split';
+    if (chosen === 'bento' && window.Kiosk.cardBento) return 'bento';
+    return 'glass';
+  },
+
+  syncLayoutButtons: function(effectiveLayout) {
+    var st = window.Kiosk.state || {};
+    var pref = st.cardLayout || 'glass';
+    var eff = effectiveLayout || this.resolveCardLayout(window.Kiosk.getProduct(st.currentItemId));
+
+    var btns = document.querySelectorAll('[data-set-card-layout]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-set-card-layout') === pref);
+    }
+
+    var cycleBtn = document.getElementById('btn-cycle-card-layout');
+    if (cycleBtn) {
+      var labelMap = { glass: '🎨 Вид: А', split: '🎨 Вид: Б', bento: '🎨 Вид: В' };
+      cycleBtn.textContent = labelMap[eff] || '🎨 Вид: А';
+      cycleBtn.classList.toggle('active', eff !== 'glass');
+    }
+  },
+
+  setCardLayout: function(layout) {
+    var st = window.Kiosk.state;
+    var allowed = ['glass', 'split', 'bento', 'auto'];
+    var nextLayout = allowed.indexOf(layout) !== -1 ? layout : 'glass';
+    st.cardLayout = nextLayout;
+
+    // Ставим на паузу видео и пар неактивных шаблонов
+    if (nextLayout !== 'glass') {
+      var classicVid = document.getElementById('card-photo-video');
+      if (classicVid) { try { classicVid.pause(); } catch (e) {} }
+      if (this._steamRafId) { cancelAnimationFrame(this._steamRafId); this._steamRafId = null; }
+    }
+    if (nextLayout !== 'split' && window.Kiosk.cardSplit && typeof window.Kiosk.cardSplit.pauseVideo === 'function') {
+      window.Kiosk.cardSplit.pauseVideo();
+    }
+    if (nextLayout !== 'bento' && window.Kiosk.cardBento && typeof window.Kiosk.cardBento.pauseVideo === 'function') {
+      window.Kiosk.cardBento.pauseVideo();
+    }
+
+    if (window.Kiosk.savePrefs) window.Kiosk.savePrefs();
+    this.render();
+    var eff = this.resolveCardLayout(window.Kiosk.getProduct(st.currentItemId));
+    this.syncLayoutButtons(eff);
+    if (window.Kiosk.showToast) {
+      var names = {
+        glass: '🪟 Вид А: Тёмное стекло (базовый v55)',
+        split: '📰 Вид Б: Светлый журнальный сплит',
+        bento: '🧩 Вид В: Светлая Bento-сетка',
+        auto: '🤖 Автовыбор шаблона (по блюду / категории)'
+      };
+      window.Kiosk.showToast(names[nextLayout] || names.glass);
+    }
+  },
+
   render: function() {
     var st = window.Kiosk.state;
     var prod = window.Kiosk.getProduct(st.currentItemId);
     var size = this.getCurrentSize(prod);
+    var effLayout = this.resolveCardLayout(prod);
+    var isGlass = effLayout === 'glass';
+    var isSplit = effLayout === 'split';
+    var isBento = effLayout === 'bento';
 
     var comboScreenEl = document.getElementById('screen-combo');
     if (comboScreenEl) {
@@ -398,9 +493,40 @@ window.Kiosk.card = {
     }
     var screenEl = document.getElementById('screen-card');
     if (screenEl) {
-      screenEl.classList.toggle('theme-light', st.glassTheme === 'light');
-      screenEl.classList.toggle('sheet-expanded', (st.sheetTop || 600) < 420);
+      screenEl.classList.toggle('layout-split', isSplit);
+      screenEl.classList.toggle('layout-bento', isBento);
+      screenEl.classList.toggle('theme-light', isGlass && st.glassTheme === 'light');
+      screenEl.classList.toggle('sheet-expanded', isGlass && (st.sheetTop || 600) < 420);
     }
+    this.syncLayoutButtons(effLayout);
+
+    if (isSplit) {
+      var cv1 = document.getElementById('card-photo-video');
+      if (cv1) { try { cv1.pause(); } catch (e) {} }
+      if (this._steamRafId) { cancelAnimationFrame(this._steamRafId); this._steamRafId = null; }
+      if (window.Kiosk.cardBento && typeof window.Kiosk.cardBento.pauseVideo === 'function') window.Kiosk.cardBento.pauseVideo();
+      this.syncMediaModeButtons();
+      window.Kiosk.cardSplit.render(prod, size);
+      this.renderAddUpsellOverlay();
+      this.renderStudioUploads(prod);
+      return;
+    }
+
+    if (isBento) {
+      var cv2 = document.getElementById('card-photo-video');
+      if (cv2) { try { cv2.pause(); } catch (e) {} }
+      if (this._steamRafId) { cancelAnimationFrame(this._steamRafId); this._steamRafId = null; }
+      if (window.Kiosk.cardSplit && typeof window.Kiosk.cardSplit.pauseVideo === 'function') window.Kiosk.cardSplit.pauseVideo();
+      this.syncMediaModeButtons();
+      window.Kiosk.cardBento.render(prod, size);
+      this.renderAddUpsellOverlay();
+      this.renderStudioUploads(prod);
+      return;
+    }
+
+    // Базовый Вид А (glass) — ставим неактивные шаблоны на паузу и выполняем исходный код без изменений
+    if (window.Kiosk.cardSplit && typeof window.Kiosk.cardSplit.pauseVideo === 'function') window.Kiosk.cardSplit.pauseVideo();
+    if (window.Kiosk.cardBento && typeof window.Kiosk.cardBento.pauseVideo === 'function') window.Kiosk.cardBento.pauseVideo();
     var themeBtn = document.getElementById('card-theme-btn');
     if (themeBtn) themeBtn.textContent = st.glassTheme === 'light' ? '☀️ Светлое стекло' : '🌙 Тёмное стекло';
 
@@ -517,6 +643,15 @@ window.Kiosk.card = {
   renderPhoto: function(prod, size) {
     var self = this;
     var st = window.Kiosk.state;
+    var effL = this.resolveCardLayout(prod);
+    if (effL === 'split' && window.Kiosk.cardSplit) {
+      window.Kiosk.cardSplit.renderPodiumMedia(prod, size);
+      return;
+    }
+    if (effL === 'bento' && window.Kiosk.cardBento) {
+      window.Kiosk.cardBento.renderHeroMedia(prod, size);
+      return;
+    }
     var imgEl = document.getElementById('card-photo-img');
     var svgEl = document.getElementById('card-photo-svg');
     var inner = document.getElementById('card-photo-inner');
@@ -1023,6 +1158,15 @@ window.Kiosk.card = {
       st.selectedModsOrder = [modId].concat(st.selectedModsOrder.filter(function(id) { return id !== modId; }));
     }
     var prod = window.Kiosk.getProduct(st.currentItemId);
+    var effL = this.resolveCardLayout(prod);
+    if (effL === 'split' && window.Kiosk.cardSplit) {
+      window.Kiosk.cardSplit.render(prod, this.getCurrentSize(prod));
+      return;
+    }
+    if (effL === 'bento' && window.Kiosk.cardBento) {
+      window.Kiosk.cardBento.render(prod, this.getCurrentSize(prod));
+      return;
+    }
     this.recalcAutoSheetTop();
     this.renderSelectedModsBar(prod);
     this.renderModifiers(prod);
@@ -1188,6 +1332,84 @@ window.Kiosk.card = {
     });
   },
 
+  addCurrentItemToCart: function(sourceEl) {
+    var self = this;
+    var st = window.Kiosk.state;
+    var prod = window.Kiosk.getProduct(st.currentItemId);
+    var size = self.getCurrentSize(prod);
+    var modsList = [];
+    var modsSum = 0;
+
+    if (!st.demoHideModifiers) {
+      (st.selectedModsOrder || []).forEach(function(id) {
+        var qty = st.selectedMods[id];
+        var m = self.findModifierById(prod, id);
+        if (m && qty > 0) {
+          modsSum += m.price * qty;
+          modsList.push(m.name + (qty > 1 ? ' ×' + qty : ''));
+        }
+      });
+    }
+
+    var removedList = !st.demoHideRemovable
+      ? Object.keys(st.removedIngs || {}).filter(function(k) { return st.removedIngs[k]; })
+      : [];
+
+    var existingItem = (typeof st.editingCartIndex === 'number' && st.editingCartIndex >= 0 && st.cart) ? st.cart[st.editingCartIndex] : null;
+    var builtCartItem = {
+      id: existingItem ? existingItem.id : Date.now(),
+      productId: prod.id,
+      sizeKey: size.key,
+      name: prod.name,
+      sizeLabel: size.label,
+      qty: st.cardQty,
+      unitPrice: size.price + modsSum,
+      selectedMods: st.demoHideModifiers ? {} : Object.assign({}, st.selectedMods),
+      selectedModsOrder: st.demoHideModifiers ? [] : (st.selectedModsOrder || []).slice(),
+      removedIngs: st.demoHideRemovable ? {} : Object.assign({}, st.removedIngs),
+      mods: modsList,
+      removed: removedList
+    };
+
+    if (existingItem) {
+      st.cart[st.editingCartIndex] = builtCartItem;
+      st.editingCartIndex = null;
+      if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
+      if (window.Kiosk.showToast) window.Kiosk.showToast('✓ Изменения в корзине сохранены');
+      window.Kiosk.router.go('cart');
+      return;
+    }
+
+    st.cart = st.cart || [];
+    st.cart.push(builtCartItem);
+
+    if (window.Kiosk.animateFlyToCart) {
+      var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
+      var flyImg = '';
+      if (size.img && size.img.indexOf('shaurma-mushroom-alpha.png') !== -1 && im['shaurma-mushroom-alpha']) {
+        flyImg = im['shaurma-mushroom-alpha'];
+      } else if (size.img) {
+        var cupM = size.img.match(/cup-cappuccino-(03|04|05)\.png/);
+        if (cupM && im['cup-cappuccino-' + cupM[1]]) flyImg = im['cup-cappuccino-' + cupM[1]];
+      }
+      window.Kiosk.animateFlyToCart(sourceEl || document.getElementById('card-add-btn'), { imgSrc: flyImg, icon: '🌯' });
+    }
+
+    if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
+
+    if (st.upsellOnAdd !== false && prod.category !== 'sauces') {
+      self._addUpsellOpen = true;
+      self._addUpsellExpanded = false;
+      self._addUpsellCat = 'Все';
+      self._addUpsellItemName = prod.name + ' (' + size.key + ')';
+      self._addUpsellAdded = {};
+      self.renderAddUpsellOverlay();
+    } else {
+      if (window.Kiosk.showToast) window.Kiosk.showToast('Добавлено: ' + prod.name + ' (' + size.key + ')');
+      window.Kiosk.router.go('catalog');
+    }
+  },
+
   bindEvents: function() {
     var self = this;
     var st = window.Kiosk.state;
@@ -1303,69 +1525,8 @@ window.Kiosk.card = {
     });
 
     document.getElementById('card-add-btn').addEventListener('click', function() {
-      var prod = window.Kiosk.getProduct(st.currentItemId);
-      var size = self.getCurrentSize(prod);
-      var modsList = [];
-      var modsSum = 0;
-
-      st.selectedModsOrder.forEach(function(id) {
-        var qty = st.selectedMods[id];
-        var m = self.findModifierById(prod, id);
-        if (m && qty > 0) {
-          modsSum += m.price * qty;
-          modsList.push(m.name + (qty > 1 ? ' ×' + qty : ''));
-        }
-      });
-
-      var removedList = Object.keys(st.removedIngs).filter(function(k) { return st.removedIngs[k]; });
-
-      var existingItem = (typeof st.editingCartIndex === 'number' && st.editingCartIndex >= 0 && st.cart) ? st.cart[st.editingCartIndex] : null;
-      var builtCartItem = {
-        id: existingItem ? existingItem.id : Date.now(),
-        productId: prod.id,
-        sizeKey: size.key,
-        name: prod.name,
-        sizeLabel: size.label,
-        qty: st.cardQty,
-        unitPrice: size.price + modsSum,
-        selectedMods: Object.assign({}, st.selectedMods),
-        selectedModsOrder: st.selectedModsOrder.slice(),
-        removedIngs: Object.assign({}, st.removedIngs),
-        mods: modsList,
-        removed: removedList
-      };
-
-      if (existingItem) {
-        st.cart[st.editingCartIndex] = builtCartItem;
-        st.editingCartIndex = null;
-        if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
-        if (window.Kiosk.showToast) window.Kiosk.showToast('✓ Изменения в корзине сохранены');
-        window.Kiosk.router.go('cart');
-        return;
-      }
-
-      st.cart.push(builtCartItem);
-
-      if (window.Kiosk.animateFlyToCart) {
-        var heroSrc = document.getElementById('card-photo-stage') || document.getElementById('card-add-btn');
-        var im = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
-        var flyImg = (size.img && size.img.indexOf('shaurma-mushroom-alpha.png') !== -1 && im['shaurma-mushroom-alpha']) ? im['shaurma-mushroom-alpha'] : '';
-        window.Kiosk.animateFlyToCart(heroSrc, { imgSrc: flyImg, icon: '🌯' });
-      }
-
-      if (window.Kiosk.catalog) window.Kiosk.catalog.updateCartBar();
-
-      if (st.upsellOnAdd !== false && prod.category !== 'sauces') {
-        self._addUpsellOpen = true;
-        self._addUpsellExpanded = false;
-        self._addUpsellCat = 'Все';
-        self._addUpsellItemName = prod.name + ' (' + size.key + ')';
-        self._addUpsellAdded = {};
-        self.renderAddUpsellOverlay();
-      } else {
-        if (window.Kiosk.showToast) window.Kiosk.showToast('Добавлено: ' + prod.name + ' (' + size.key + ')');
-        window.Kiosk.router.go('catalog');
-      }
+      var heroSrc = document.getElementById('card-photo-stage') || document.getElementById('card-add-btn');
+      self.addCurrentItemToCart(heroSrc);
     });
 
     var cardUpsellExpand = document.getElementById('card-upsell-expand-btn');
@@ -1608,6 +1769,16 @@ window.Kiosk.card = {
   bindStudioEvents: function() {
     var self = this;
     var st = window.Kiosk.state;
+
+    var layBtns = document.querySelectorAll('[data-set-card-layout]');
+    for (var lb = 0; lb < layBtns.length; lb++) {
+      if (layBtns[lb]._bound) continue;
+      layBtns[lb]._bound = true;
+      layBtns[lb].addEventListener('click', function() {
+        self.setCardLayout(this.getAttribute('data-set-card-layout'));
+      });
+    }
+    this.syncLayoutButtons();
 
     var vidTopBtn = document.getElementById('mode-video-top-btn');
     var pngBtn = document.getElementById('mode-png-btn');
@@ -2025,8 +2196,9 @@ window.Kiosk.card = {
 
     var screenEl = document.getElementById('screen-card');
     if (screenEl) {
-      screenEl.classList.toggle('sheet-expanded', topPx < 420);
-      screenEl.classList.toggle('sheet-raised', isRaised);
+      var isGlassNow = this.resolveCardLayout(prodForTop || window.Kiosk.getProduct(st.currentItemId)) === 'glass';
+      screenEl.classList.toggle('sheet-expanded', isGlassNow && topPx < 420);
+      screenEl.classList.toggle('sheet-raised', isGlassNow && isRaised);
     }
 
     var collapseBtn = document.getElementById('sheet-collapse-photo-btn');

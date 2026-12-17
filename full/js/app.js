@@ -182,6 +182,31 @@
     window.Kiosk.setStudioOpen(openStudioOnLoad);
 
     window.addEventListener('resize', fitKioskToViewport);
+    var cycleLayoutBtn = document.getElementById('btn-cycle-card-layout');
+    if (cycleLayoutBtn) {
+      cycleLayoutBtn.addEventListener('click', function() {
+        var st = window.Kiosk.state || {};
+        var order = ['glass', 'split', 'bento'];
+        var curProd = window.Kiosk.getProduct ? window.Kiosk.getProduct(st.currentItemId) : null;
+        var eff = (window.Kiosk.card && window.Kiosk.card.resolveCardLayout)
+          ? window.Kiosk.card.resolveCardLayout(curProd)
+          : (st.cardLayout || 'glass');
+        var nextIdx = (order.indexOf(eff) + 1) % order.length;
+        var nextLayout = order[nextIdx];
+        if (window.Kiosk.card && window.Kiosk.card.setCardLayout) {
+          window.Kiosk.card.setCardLayout(nextLayout);
+        } else {
+          st.cardLayout = nextLayout;
+        }
+        if (st.screen !== 'card' && window.Kiosk.router) {
+          var targetId = (st.currentItemId && st.currentItemId !== 'coffee-cappuccino')
+            ? st.currentItemId
+            : (st.lastDishItemId || 'shaurma-mushroom');
+          window.Kiosk.router.go('card', { itemId: targetId });
+        }
+      });
+    }
+
     var quickCupsBtn = document.getElementById('btn-quick-cups');
     if (quickCupsBtn) {
       quickCupsBtn.addEventListener('click', function() {

@@ -1,0 +1,988 @@
+/* =========================================================
+   ВИД Б (ДОПОЛНИТЕЛЬНЫЙ ШАБЛОН): СВЕТЛЫЙ ЖУРНАЛЬНЫЙ СПЛИТ
+   Полностью изолирован под .card-screen.layout-split
+   Базовый Вид А (.card-view-glass) остаётся 100% нетронутым
+   ========================================================= */
+
+.card-view-glass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.card-view-split {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  background: #F4F0EA;
+  color: #141416;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+}
+
+.card-screen.layout-split {
+  background: #F4F0EA;
+  color: #141416;
+}
+.card-screen.layout-split .card-view-glass {
+  display: none !important;
+}
+.card-screen.layout-split .card-view-split {
+  display: flex;
+}
+.card-screen:not(.layout-split) .card-view-split {
+  display: none !important;
+}
+
+/* 1. ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ (92px) */
+.card-screen.layout-split .split-topbar {
+  height: 92px;
+  padding: 20px 28px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 12;
+}
+
+.card-screen.layout-split .split-pill-btn {
+  height: 58px;
+  padding: 0 20px;
+  border-radius: 99px;
+  border: 2px solid #DED7CB;
+  background: #FFFFFF;
+  color: #141416;
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(20, 20, 22, 0.06);
+  transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.card-screen.layout-split .split-pill-btn:hover {
+  border-color: #141416;
+}
+.card-screen.layout-split .split-pill-btn:active {
+  transform: scale(0.96);
+}
+.card-screen.layout-split .split-pill-btn.media-video-on {
+  background: #141416;
+  border-color: #141416;
+  color: #FFFFFF;
+}
+
+.card-screen.layout-split .split-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.card-screen.layout-split .split-info-pill {
+  height: 58px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: #EAE4D9;
+  border: 2px solid #DED7CB;
+  color: #3F3B36;
+  font-size: 17px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* Сегментированный переключатель шаблонов А / Б / В */
+.tpl-layout-seg {
+  display: inline-flex;
+  align-items: center;
+  background: #E8E1D5;
+  border: 2px solid #D9D1C3;
+  border-radius: 99px;
+  padding: 4px;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.tpl-seg-btn {
+  height: 46px;
+  padding: 0 15px;
+  border: none;
+  border-radius: 99px;
+  background: transparent;
+  color: #57534E;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+.tpl-seg-btn:hover {
+  color: #141416;
+}
+.tpl-seg-btn.active {
+  background: #141416;
+  color: #FFFFFF;
+  box-shadow: 0 5px 12px rgba(20, 20, 22, 0.22);
+}
+
+/* 2. АСИММЕТРИЧНЫЙ ВЕРХНИЙ ХИРО-СПЛИТ (564px) */
+.card-screen.layout-split .split-hero {
+  height: 564px;
+  padding: 6px 28px 18px;
+  display: grid;
+  grid-template-columns: 604px 1fr;
+  gap: 22px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* ЛЕВАЯ КОЛОНКА: Портретный подиум для фото/видео (без наезда шторки) */
+.card-screen.layout-split .split-podium {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 36px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #3A322A 0%, #201B17 58%, #13100E 100%);
+  box-shadow: 0 22px 44px rgba(20, 17, 15, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-screen.layout-split .split-podium.drag-over {
+  outline: 5px dashed #EB7A67;
+  outline-offset: -10px;
+}
+.card-screen.layout-split .split-podium.mode-jpg {
+  background: #E7E1D7;
+}
+.card-screen.layout-split .split-podium-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+.card-screen.layout-split .split-podium-shadow {
+  position: absolute;
+  bottom: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 380px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 1;
+}
+.card-screen.layout-split .split-podium.mode-jpg .split-podium-shadow,
+.card-screen.layout-split .split-podium.mode-video .split-podium-shadow {
+  display: none;
+}
+.card-screen.layout-split .split-podium-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-screen.layout-split .split-podium-inner img {
+  max-width: 88%;
+  max-height: 84%;
+  object-fit: contain;
+  filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.48));
+}
+.card-screen.layout-split .split-podium.mode-jpg .split-podium-inner img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  filter: none;
+}
+.card-screen.layout-split .split-podium-svg {
+  width: 440px;
+  height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-screen.layout-split .split-steam-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: screen;
+}
+.card-screen.layout-split .split-podium-badges {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.card-screen.layout-split .split-badge-tag {
+  padding: 8px 16px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #EB7A67;
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+.card-screen.layout-split .split-badge-tag.new {
+  background: #16A34A;
+}
+.card-screen.layout-split .split-badge-tag.edit {
+  background: #2563EB;
+}
+.card-screen.layout-split .split-podium-foot {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 18px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.card-screen.layout-split .split-scale-chip {
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: rgba(16, 16, 18, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  color: #F4F0EA;
+  font-size: 15px;
+  font-weight: 700;
+}
+.card-screen.layout-split .split-video-chip {
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: rgba(235, 122, 103, 0.94);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* ПРАВАЯ КОЛОНКА: Заголовок, цена и вертикальная башня размеров */
+.card-screen.layout-split .split-info-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 4px 0 2px;
+}
+.card-screen.layout-split .split-info-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card-screen.layout-split .split-eyebrow {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #D65E4A;
+}
+.card-screen.layout-split .split-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: #141416;
+}
+.card-screen.layout-split .split-desc {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.38;
+  color: #57534E;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-screen.layout-split .split-price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+.card-screen.layout-split .split-price-now {
+  font-size: 44px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #141416;
+  line-height: 1;
+}
+.card-screen.layout-split .split-price-old {
+  font-size: 23px;
+  font-weight: 700;
+  color: #9CA3AF;
+  text-decoration: line-through;
+}
+.card-screen.layout-split .split-disc-pill {
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: #DCFCE7;
+  color: #15803D;
+  font-size: 15px;
+  font-weight: 900;
+  align-self: center;
+}
+
+/* Вертикальная башня размеров / объёмов */
+.card-screen.layout-split .split-size-tower {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+.card-screen.layout-split .split-size-tower-label {
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #78716C;
+}
+.card-screen.layout-split .split-size-item {
+  height: 76px;
+  border-radius: 22px;
+  border: 2.5px solid #E2DBD0;
+  background: #FFFFFF;
+  padding: 8px 14px 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  color: #141416;
+  text-align: left;
+  box-shadow: 0 6px 14px rgba(20, 20, 22, 0.04);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+.card-screen.layout-split .split-size-item:hover {
+  border-color: #141416;
+}
+.card-screen.layout-split .split-size-item:active {
+  transform: scale(0.98);
+}
+.card-screen.layout-split .split-size-item.active {
+  background: #141416;
+  border-color: #EB7A67;
+  color: #FFFFFF;
+  box-shadow: 0 12px 24px rgba(20, 20, 22, 0.22);
+}
+.card-screen.layout-split .split-size-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  background: #F4F0EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.card-screen.layout-split .split-size-item.active .split-size-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
+.card-screen.layout-split .split-size-thumb img {
+  max-width: 92%;
+  max-height: 92%;
+  object-fit: contain;
+}
+.card-screen.layout-split .split-size-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.card-screen.layout-split .split-size-name {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-screen.layout-split .split-size-weight {
+  font-size: 14px;
+  font-weight: 700;
+  color: #78716C;
+}
+.card-screen.layout-split .split-size-item.active .split-size-weight {
+  color: #D6D3D1;
+}
+.card-screen.layout-split .split-size-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.card-screen.layout-split .split-size-price {
+  font-size: 20px;
+  font-weight: 900;
+  color: #D65E4A;
+}
+.card-screen.layout-split .split-size-item.active .split-size-price {
+  color: #FDBA74;
+}
+.card-screen.layout-split .split-size-radio {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px solid #D6D3D1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 900;
+}
+.card-screen.layout-split .split-size-item.active .split-size-radio {
+  background: #EB7A67;
+  border-color: #EB7A67;
+  color: #FFFFFF;
+}
+
+.card-screen.layout-split .split-no-size-card {
+  margin-top: auto;
+  background: #FFFFFF;
+  border: 2px solid #E2DBD0;
+  border-radius: 26px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 8px 18px rgba(20, 20, 22, 0.04);
+}
+.card-screen.layout-split .split-no-size-title {
+  font-size: 14px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #78716C;
+}
+.card-screen.layout-split .split-tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.card-screen.layout-split .split-tag-chip {
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: #F4F0EA;
+  color: #292524;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* 3. СРЕДНЯЯ 2-ПАНЕЛЬНАЯ ЗОНА (БОКОВОЕ МЕНЮ + ГОРИЗОНТАЛЬНЫЕ СТРОКИ) */
+.card-screen.layout-split .split-workspace {
+  flex: 1;
+  min-height: 0;
+  margin: 0 28px;
+  background: #FFFFFF;
+  border: 2px solid #E2DBD0;
+  border-radius: 36px;
+  display: flex;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(20, 20, 22, 0.06);
+  position: relative;
+}
+
+.card-screen.layout-split .split-rail {
+  width: 230px;
+  flex-shrink: 0;
+  background: #FAF8F4;
+  border-right: 2px solid #ECE6DC;
+  padding: 16px 12px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.card-screen.layout-split .split-rail-btn {
+  position: relative;
+  width: 100%;
+  min-height: 94px;
+  border-radius: 22px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #44403C;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.card-screen.layout-split .split-rail-btn:hover {
+  background: #F0EAE0;
+  color: #141416;
+}
+.card-screen.layout-split .split-rail-btn.active {
+  background: #141416;
+  color: #FFFFFF;
+  box-shadow: 0 12px 24px rgba(20, 20, 22, 0.22);
+}
+.card-screen.layout-split .split-rail-btn.active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 22px;
+  bottom: 22px;
+  width: 6px;
+  border-radius: 0 6px 6px 0;
+  background: #EB7A67;
+}
+.card-screen.layout-split .split-rail-ico {
+  font-size: 30px;
+  line-height: 1;
+}
+.card-screen.layout-split .split-rail-name {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.18;
+}
+.card-screen.layout-split .split-rail-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: #EB7A67;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-screen.layout-split .split-rail-badge.minus {
+  background: #EF4444;
+}
+.card-screen.layout-split .split-rail-badge.summary {
+  background: #16A34A;
+}
+
+.card-screen.layout-split .split-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+.card-screen.layout-split .split-pane-head {
+  padding: 20px 24px 14px;
+  border-bottom: 1.5px solid #F0EAE0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.card-screen.layout-split .split-pane-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  color: #141416;
+}
+.card-screen.layout-split .split-pane-sub {
+  font-size: 16px;
+  font-weight: 600;
+  color: #78716C;
+  margin-top: 3px;
+}
+.card-screen.layout-split .split-pane-action {
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 2px solid #E2DBD0;
+  background: #FAF8F4;
+  color: #44403C;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.card-screen.layout-split .split-pane-action:hover {
+  border-color: #EB7A67;
+  color: #B93824;
+  background: #FFF1EE;
+}
+.card-screen.layout-split .split-pane-list {
+  flex: 1;
+  padding: 16px 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.card-screen.layout-split .split-row {
+  min-height: 102px;
+  border-radius: 24px;
+  border: 2px solid #ECE6DC;
+  background: #FFFFFF;
+  padding: 12px 18px 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+}
+.card-screen.layout-split .split-row:hover {
+  border-color: #D6CFC3;
+  background: #FCFAF7;
+}
+.card-screen.layout-split .split-row:active {
+  transform: scale(0.99);
+}
+.card-screen.layout-split .split-row.selected {
+  border-color: #EB7A67;
+  background: #FFF5F2;
+  box-shadow: 0 10px 22px rgba(235, 122, 103, 0.14);
+}
+.card-screen.layout-split .split-row.removed {
+  border: 2.5px dashed #FCA5A5;
+  background: #FEF2F2;
+}
+.card-screen.layout-split .split-row-thumb {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  background: #F4F0EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.card-screen.layout-split .split-row.selected .split-row-thumb {
+  background: #FFE4DE;
+}
+.card-screen.layout-split .split-row-thumb img {
+  max-width: 88%;
+  max-height: 88%;
+  object-fit: contain;
+}
+.card-screen.layout-split .split-row.removed .split-row-thumb img,
+.card-screen.layout-split .split-row.removed .split-row-thumb svg {
+  filter: grayscale(1) opacity(0.32);
+}
+.card-screen.layout-split .split-row .ing-slash {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 58px;
+  height: 4.5px;
+  background: #EF4444;
+  border-radius: 99px;
+  transform: translate(-50%, -50%) rotate(-34deg);
+}
+.card-screen.layout-split .split-row.removed .ing-slash {
+  display: block;
+}
+.card-screen.layout-split .split-row-body {
+  flex: 1;
+  min-width: 0;
+}
+.card-screen.layout-split .split-row-name {
+  font-size: 22px;
+  font-weight: 800;
+  color: #141416;
+  line-height: 1.18;
+}
+.card-screen.layout-split .split-row.removed .split-row-name {
+  text-decoration: line-through;
+  color: #78716C;
+}
+.card-screen.layout-split .split-row-meta {
+  font-size: 17px;
+  font-weight: 800;
+  margin-top: 4px;
+  color: #D65E4A;
+}
+.card-screen.layout-split .split-row-meta.ok { color: #15803D; }
+.card-screen.layout-split .split-row-meta.rem { color: #DC2626; }
+
+.card-screen.layout-split .split-add-pill {
+  height: 54px;
+  padding: 0 22px;
+  border-radius: 16px;
+  border: 2px solid #E2DBD0;
+  background: #FAF8F4;
+  color: #141416;
+  font-size: 19px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.card-screen.layout-split .split-add-pill:hover {
+  background: #141416;
+  border-color: #141416;
+  color: #FFFFFF;
+}
+.card-screen.layout-split .split-row-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #141416;
+  border-radius: 18px;
+  padding: 6px;
+  flex-shrink: 0;
+}
+.card-screen.layout-split .split-row-stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  border: none;
+  background: #EB7A67;
+  color: #FFFFFF;
+  font-size: 24px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.card-screen.layout-split .split-row-stepper span {
+  min-width: 28px;
+  text-align: center;
+  color: #FFFFFF;
+  font-size: 22px;
+  font-weight: 900;
+}
+.card-screen.layout-split .split-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 18px;
+  border-radius: 99px;
+  font-size: 17px;
+  font-weight: 900;
+  flex-shrink: 0;
+  background: #DCFCE7;
+  color: #15803D;
+  border: 2px solid #86EFAC;
+}
+.card-screen.layout-split .split-row.removed .split-switch {
+  background: #FEE2E2;
+  color: #DC2626;
+  border-color: #FCA5A5;
+}
+
+.card-screen.layout-split .split-summary-box {
+  background: #FAF8F4;
+  border: 1.5px solid #ECE6DC;
+  border-radius: 24px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card-screen.layout-split .split-summary-label {
+  font-size: 14px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #78716C;
+}
+.card-screen.layout-split .split-summary-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.card-screen.layout-split .split-sum-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: #FEE2E2;
+  border: 1.5px solid #FCA5A5;
+  color: #B91C1C;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.card-screen.layout-split .split-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 48px;
+  gap: 14px;
+}
+.card-screen.layout-split .split-empty-ico { font-size: 72px; }
+.card-screen.layout-split .split-empty-title { font-size: 30px; font-weight: 900; color: #141416; }
+.card-screen.layout-split .split-empty-sub { font-size: 20px; color: #78716C; max-width: 560px; line-height: 1.4; }
+
+.card-screen.layout-split .split-tip-card {
+  margin: auto 22px 18px;
+  padding: 16px 20px;
+  border-radius: 22px;
+  background: #FAF8F4;
+  border: 1.5px solid #ECE6DC;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.card-screen.layout-split .split-tip-card.coffee-gift {
+  background: #F0FDF4;
+  border: 2px solid #86EFAC;
+}
+
+/* 4. ПАРЯЩИЙ ОСТРОВ ЗАКАЗА ВНИЗУ (FLOATING ISLAND DOCK) */
+.card-screen.layout-split .split-island-dock {
+  margin: 14px 28px 24px;
+  height: 170px;
+  border-radius: 38px;
+  background: #141416;
+  color: #FFFFFF;
+  padding: 16px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+  box-shadow: 0 24px 52px rgba(20, 20, 22, 0.30);
+  position: relative;
+  z-index: 10;
+}
+.card-screen.layout-split .split-island-chips {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-height: 42px;
+  white-space: nowrap;
+}
+.card-screen.layout-split .split-island-chips::-webkit-scrollbar { display: none; }
+.card-screen.layout-split .split-island-hint { font-size: 18px; font-weight: 600; color: #A8A29E; }
+.card-screen.layout-split .split-island-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: rgba(235, 122, 103, 0.22);
+  border: 1.5px solid rgba(235, 122, 103, 0.65);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.card-screen.layout-split .split-island-chip.rem {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #FECACA;
+}
+.card-screen.layout-split .split-island-chip .x-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+}
+.card-screen.layout-split .split-island-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.card-screen.layout-split .split-qty-stepper {
+  height: 82px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.card-screen.layout-split .split-qty-stepper button {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-size: 32px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.card-screen.layout-split .split-qty-stepper button:active { background: #EB7A67; }
+.card-screen.layout-split .split-qty-stepper span {
+  min-width: 36px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+.card-screen.layout-split .split-cta-btn {
+  flex: 1;
+  height: 82px;
+  border-radius: 26px;
+  border: none;
+  background: linear-gradient(180deg, #F28875 0%, #EB7A67 100%);
+  color: #FFFFFF;
+  font-size: 27px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  box-shadow: 0 12px 26px rgba(235, 122, 103, 0.36);
+}
+.card-screen.layout-split .split-cta-btn:active { transform: scale(0.985); }
+
+/* Рентген слоёв для Вида Б */
+.card-screen.xray-active.layout-split .split-podium { outline: 4px dashed #2563EB; outline-offset: -4px; }
+.card-screen.xray-active.layout-split .split-info-col { outline: 4px dashed #D97706; outline-offset: 2px; }
+.card-screen.xray-active.layout-split .split-workspace { outline: 4px dashed #10B981; outline-offset: -4px; }
+.card-screen.xray-active.layout-split .split-island-dock { outline: 4px dashed #EC4899; outline-offset: -4px; }

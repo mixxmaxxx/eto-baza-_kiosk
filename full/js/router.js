@@ -111,6 +111,14 @@ window.Kiosk.router = {
     if (cardVid && screenName !== 'card') {
       try { cardVid.pause(); } catch (e) {}
     }
+    if (screenName !== 'card') {
+      if (window.Kiosk.cardSplit && typeof window.Kiosk.cardSplit.pauseVideo === 'function') {
+        window.Kiosk.cardSplit.pauseVideo();
+      }
+      if (window.Kiosk.cardBento && typeof window.Kiosk.cardBento.pauseVideo === 'function') {
+        window.Kiosk.cardBento.pauseVideo();
+      }
+    }
     var featVids = document.querySelectorAll('.feat-card-video');
     for (var fv = 0; fv < featVids.length; fv++) {
       try {
@@ -158,6 +166,11 @@ window.Kiosk.router = {
     var focus = params.get('focus');
     var hints = params.get('hints');
     var hintId = params.get('hint');
+    var reqLayout = params.get('layout') || params.get('cardLayout');
+
+    if (reqLayout === 'glass' || reqLayout === 'split' || reqLayout === 'bento' || reqLayout === 'auto') {
+      window.Kiosk.state.cardLayout = reqLayout;
+    }
 
     if (hints === '1' && window.Kiosk.hints) {
       window.Kiosk.state.hintsMode = true;

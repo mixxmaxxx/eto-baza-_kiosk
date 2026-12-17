@@ -1,14 +1,12 @@
 window.Kiosk = window.Kiosk || {};
 
 window.Kiosk.DEFAULT_PREFS = {
+  cardLayout: 'glass',
   glassTheme: 'dark',
   mediaMode: 'video',
   photoMode: 'png',
   sheetBlur: 26,
   sheetAlpha: 0.58,
-  glassTintHex: '#12161F',
-  glassTintStrength: 12,
-  glassSat: 135,
   glassTintHex: '#12161F',
   glassTintStrength: 12,
   glassSat: 135,
@@ -47,14 +45,14 @@ window.Kiosk.state = {
   modsLandingOpen: false,
 
   // Дизайн и Студия
+  cardLayout: 'glass',  // 'glass' (Вид А, базовый v55) | 'split' (Вид Б) | 'bento' (Вид В) | 'auto'
+  splitActiveTab: null,
+  bentoActiveGroup: 'all',
   glassTheme: 'dark',   // 'dark' | 'light'
   mediaMode: 'video',   // 'video' | 'photo'
   photoMode: 'png',     // 'png' | 'jpg'
   sheetBlur: 26,
   sheetAlpha: 0.58,
-  glassTintHex: '#12161F',
-  glassTintStrength: 12,
-  glassSat: 135,
   glassTintHex: '#12161F',
   glassTintStrength: 12,
   glassSat: 135,
