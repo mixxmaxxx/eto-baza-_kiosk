@@ -28,7 +28,7 @@
   };
 
   function initHorizontalMouseScroll() {
-    var horizSelectors = '.dev-nav, .filters-row, .mod-tabs, .combo-slot-pills-row, .combo-tray-carousel, .selected-chips-line';
+    var horizSelectors = '.dev-nav, .filters-row, .mod-tabs, .bento-grp-pills, .combo-slot-pills-row, .combo-tray-carousel, .selected-chips-line';
 
     // 1. Прокрутка горизонтальных лент обычным колёсиком мыши (vertical wheel -> horizontal scroll)
     document.addEventListener('wheel', function(e) {

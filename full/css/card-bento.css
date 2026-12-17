@@ -1,7 +1,7 @@
 /* =========================================================
    ВИД В (ДОПОЛНИТЕЛЬНЫЙ ШАБЛОН): СВЕТЛАЯ BENTO-СЕТКА
    Полностью изолирован под .card-screen.layout-bento
-   Базовый Вид А (.card-view-glass) остаётся 100% нетронутым
+   Базовый Вид А (.card-view-glass) и Вид Б (.card-view-split) не затронуты
    ========================================================= */
 
 .card-view-bento {
@@ -13,8 +13,8 @@
   flex-direction: column;
   background: #F5F6F8;
   color: #111827;
-  padding: 24px 28px 24px;
-  gap: 16px;
+  padding: 22px 28px 22px;
+  gap: 14px;
   overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
 }
@@ -74,11 +74,11 @@
   gap: 10px;
 }
 
-/* 2. ШИРОКАЯ КАРТОЧКА-ОБЛОЖКА (500px) */
+/* 2. ШИРОКАЯ КАРТОЧКА-ОБЛОЖКА (492px) */
 .card-screen.layout-bento .bento-hero-card {
   position: relative;
   width: 100%;
-  height: 500px;
+  height: 492px;
   border-radius: 36px;
   overflow: hidden;
   background: radial-gradient(circle at 50% 40%, #2B3242 0%, #151922 65%, #0F1219 100%);
@@ -231,7 +231,7 @@
 .card-screen.layout-bento .bento-size-row {
   display: flex;
   gap: 12px;
-  height: 82px;
+  height: 80px;
   flex-shrink: 0;
 }
 .card-screen.layout-bento .bento-size-pill {
@@ -259,37 +259,237 @@
 .card-screen.layout-bento .bento-size-pill.active .bento-sz-w { color: #FFEDD5; }
 .card-screen.layout-bento .bento-sz-p { font-size: 22px; font-weight: 900; white-space: nowrap; }
 
-/* 4. ПРОКРУЧИВАЕМАЯ СРЕДНЯЯ ЧАСТЬ (ИСКЛЮЧЕНИЯ + BENTO-СЕТКА ДОБАВОК 2×N) */
+/* 4. ЗАКРЕПЛЁННАЯ ПАНЕЛЬ ГРУПП МОДИФИКАТОРОВ (НЕ УЕЗЖАЕТ ПОД ФОТО!) */
+.card-screen.layout-bento .bento-grp-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 58px;
+  z-index: 10;
+}
+.card-screen.layout-bento .bento-grp-bar.hidden {
+  display: none;
+}
+.card-screen.layout-bento .bento-grp-arrow {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 48px;
+  border-radius: 16px;
+  flex-shrink: 0;
+  background: #FFFFFF;
+  border: 2px solid #D1D5DB;
+  color: #111827;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0 2px;
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.06);
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+.card-screen.layout-bento .bento-grp-bar.has-overflow .bento-grp-arrow {
+  display: inline-flex;
+}
+.card-screen.layout-bento .bento-grp-arrow:hover:not(:disabled) {
+  background: #111827;
+  border-color: #111827;
+  color: #FFFFFF;
+}
+.card-screen.layout-bento .bento-grp-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.card-screen.layout-bento .bento-grp-pills-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.card-screen.layout-bento .bento-grp-pills {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  padding: 4px 2px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.card-screen.layout-bento .bento-grp-pills.is-dragging {
+  cursor: grabbing;
+}
+.card-screen.layout-bento .bento-grp-pills::-webkit-scrollbar {
+  display: none;
+}
+.card-screen.layout-bento .bento-grp-pill {
+  flex-shrink: 0;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: #FFFFFF;
+  border: 2px solid #E5E7EB;
+  color: #374151;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(17, 24, 39, 0.04);
+  transition: all 0.16s ease;
+}
+.card-screen.layout-bento .bento-grp-pill:hover {
+  border-color: #111827;
+  color: #111827;
+}
+.card-screen.layout-bento .bento-grp-pill.active {
+  background: #111827;
+  border-color: #111827;
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px rgba(17, 24, 39, 0.22);
+}
+.card-screen.layout-bento .bento-grp-cnt {
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 0.65;
+}
+.card-screen.layout-bento .bento-grp-badge {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 99px;
+  background: #EB7A67;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-screen.layout-bento .bento-grp-badge.rem {
+  background: #EF4444;
+}
+.card-screen.layout-bento .bento-grp-total {
+  flex-shrink: 0;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: #FFF1EE;
+  border: 1.5px solid #F7BEB3;
+  color: #B93824;
+  font-size: 15px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* 5. ПРОКРУЧИВАЕМЫЙ ЛЕНДИНГ РАЗДЕЛОВ (С ЗАКРЕПЛЁННЫМИ ЗАГОЛОВКАМИ ГРУПП!) */
 .card-screen.layout-bento .bento-scroll {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-bottom: 16px;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.card-screen.layout-bento #bento-rem-section,
+.card-screen.layout-bento #bento-mods-section,
+.card-screen.layout-bento .bento-group-section {
+  flex-shrink: 0;
+}
+
+.card-screen.layout-bento #bento-mods-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.card-screen.layout-bento .bento-group-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scroll-margin-top: 4px;
 }
 
 .card-screen.layout-bento .bento-sec-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 10px 4px 10px;
+  background: rgba(245, 246, 248, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1.5px solid #E5E7EB;
 }
 .card-screen.layout-bento .bento-sec-title {
   font-size: 23px;
   font-weight: 900;
   color: #111827;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-screen.layout-bento .bento-sec-count {
+  font-size: 16px;
+  font-weight: 800;
+  color: #6B7280;
+  background: #E9ECEF;
+  padding: 2px 10px;
+  border-radius: 99px;
+}
+.card-screen.layout-bento .bento-sec-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 .card-screen.layout-bento .bento-sec-sub {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   color: #6B7280;
+}
+.card-screen.layout-bento .bento-sec-sub.has-sel {
+  color: #D65E4A;
+  font-weight: 900;
+}
+.card-screen.layout-bento .bento-sec-clear {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid #E5E7EB;
+  background: #FFFFFF;
+  color: #4B5563;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.card-screen.layout-bento .bento-sec-clear:hover {
+  border-color: #EB7A67;
+  color: #B93824;
+  background: #FFF1EE;
 }
 
 .card-screen.layout-bento .bento-rem-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  padding-top: 4px;
 }
 .card-screen.layout-bento .bento-rem-chip {
   flex: 1 0 180px;
@@ -315,39 +515,14 @@
   text-decoration: line-through;
 }
 
-.card-screen.layout-bento .bento-grp-pills {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
-}
-.card-screen.layout-bento .bento-grp-pills::-webkit-scrollbar { display: none; }
-.card-screen.layout-bento .bento-grp-pill {
-  flex-shrink: 0;
-  height: 44px;
-  padding: 0 16px;
-  border-radius: 99px;
-  background: #FFFFFF;
-  border: 1.5px solid #E5E7EB;
-  color: #4B5563;
-  font-size: 16px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.card-screen.layout-bento .bento-grp-pill.active {
-  background: #111827;
-  border-color: #111827;
-  color: #FFFFFF;
-}
-
 .card-screen.layout-bento .bento-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 14px;
+  padding-top: 4px;
 }
 .card-screen.layout-bento .bento-mod-card {
-  min-height: 204px;
+  min-height: 200px;
   border-radius: 28px;
   background: #FFFFFF;
   border: 2px solid #E5E7EB;
@@ -456,7 +631,7 @@
   font-weight: 700;
 }
 
-/* 5. БЕЛЫЙ НИЖНИЙ БАР ЗАКАЗА */
+/* 6. БЕЛЫЙ НИЖНИЙ БАР ЗАКАЗА */
 .card-screen.layout-bento .bento-bottom-bar {
   margin-top: auto;
   height: 142px;
@@ -519,5 +694,6 @@
 /* Рентген слоёв для Вида В */
 .card-screen.xray-active.layout-bento .bento-hero-card { outline: 4px dashed #2563EB; outline-offset: -4px; }
 .card-screen.xray-active.layout-bento .bento-size-row { outline: 4px dashed #D97706; outline-offset: 2px; }
+.card-screen.xray-active.layout-bento .bento-grp-bar { outline: 4px dashed #7C3AED; outline-offset: -2px; }
 .card-screen.xray-active.layout-bento .bento-scroll { outline: 4px dashed #10B981; outline-offset: -4px; }
 .card-screen.xray-active.layout-bento .bento-bottom-bar { outline: 4px dashed #EC4899; outline-offset: -4px; }

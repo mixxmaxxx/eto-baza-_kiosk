@@ -4,6 +4,7 @@ window.Kiosk.cardBento = {
   _steamRafId: null,
   _steamPuffs: null,
   _lastItemId: null,
+  _suppressSpyUntil: 0,
 
   esc: function(str) {
     return String(str || '')
@@ -24,6 +25,20 @@ window.Kiosk.cardBento = {
       return im['cup-cappuccino-' + m[1]];
     }
     return src;
+  },
+
+  getGroupIcon: function(groupId) {
+    var map = {
+      veg: '🌶',
+      cheese: '🧀',
+      meat: '🥩',
+      sauces: '🥫',
+      patty: '🍔',
+      top: '🍕',
+      dip: '🥣',
+      ice: '🧊'
+    };
+    return map[groupId] || '➕';
   },
 
   buildDOM: function(container) {
@@ -64,8 +79,18 @@ window.Kiosk.cardBento = {
       '<div class="bento-size-row" id="bento-size-row"></div>' +
       '<div id="bento-kbzhu-slot" style="flex-shrink:0;"></div>' +
 
+      '<div class="bento-grp-bar hidden" id="bento-grp-bar">' +
+        '<span class="xray-tag" style="top:-14px; left:12px; background:#7C3AED;">ЗАКРЕПЛЁННЫЕ ГРУППЫ (ЛИСТАТЬ ВЛЕВО/ВПРАВО)</span>' +
+        '<button type="button" class="bento-grp-arrow" id="bento-grp-prev" title="Прокрутить группы влево">‹</button>' +
+        '<div class="bento-grp-pills-track">' +
+          '<div class="bento-grp-pills" id="bento-grp-pills" title="Листайте группы влево-вправо"></div>' +
+        '</div>' +
+        '<button type="button" class="bento-grp-arrow" id="bento-grp-next" title="Прокрутить группы вправо">›</button>' +
+        '<div class="bento-grp-total hidden" id="bento-grp-total"></div>' +
+      '</div>' +
+
       '<div class="bento-scroll scroll-y" id="bento-scroll">' +
-        '<div id="bento-rem-section"></div>' +
+        '<div id="bento-rem-section" data-bento-sec="__removable__"></div>' +
         '<div id="bento-mods-section"></div>' +
       '</div>' +
 
@@ -189,7 +214,6 @@ window.Kiosk.cardBento = {
         if (cKeys.length > 0) fallbackCustom = customForItem[cKeys[0]];
       }
 
-      // В Bento при наличии JPG-обложки отдаём ей предпочтение (как в макете Вид В), иначе прозрачный PNG
       var preferBg = !exactCustom && !fallbackCustom && !!size.imgBg && (st.photoMode === 'jpg');
       card.classList.toggle('mode-jpg', preferBg);
 
@@ -272,6 +296,72 @@ window.Kiosk.cardBento = {
     }
   },
 
+  updateGrpArrows: function() {
+    var bar = document.getElementById('bento-grp-bar');
+    var pills = document.getElementById('bento-grp-pills');
+    var prevBtn = document.getElementById('bento-grp-prev');
+    var nextBtn = document.getElementById('bento-grp-next');
+    if (!bar || !pills) return;
+
+    var hasOverflow = pills.scrollWidth > pills.clientWidth + 4;
+    bar.classList.toggle('has-overflow', hasOverflow);
+    if (prevBtn) prevBtn.disabled = pills.scrollLeft <= 2;
+    if (nextBtn) nextBtn.disabled = (pills.scrollLeft + pills.clientWidth) >= (pills.scrollWidth - 2);
+  },
+
+  highlightGroupPill: function(secId, autoCenter) {
+    var pillsWrap = document.getElementById('bento-grp-pills');
+    if (!pillsWrap) return;
+    var pills = pillsWrap.querySelectorAll('.bento-grp-pill');
+    var activeBtn = null;
+    for (var i = 0; i < pills.length; i++) {
+      var isAct = pills[i].getAttribute('data-bento-jump') === secId;
+      pills[i].classList.toggle('active', isAct);
+      if (isAct) activeBtn = pills[i];
+    }
+    if (autoCenter && activeBtn && pillsWrap.scrollWidth > pillsWrap.clientWidth + 4) {
+      var targetLeft = activeBtn.offsetLeft - (pillsWrap.clientWidth / 2) + (activeBtn.offsetWidth / 2);
+      var maxLeft = pillsWrap.scrollWidth - pillsWrap.clientWidth;
+      var clamped = Math.max(0, Math.min(maxLeft, targetLeft));
+      if (Math.abs(pillsWrap.scrollLeft - clamped) > 6) {
+        if (pillsWrap.scrollTo) {
+          pillsWrap.scrollTo({ left: clamped, behavior: 'smooth' });
+        } else {
+          pillsWrap.scrollLeft = clamped;
+        }
+      }
+      var self = this;
+      setTimeout(function() { self.updateGrpArrows(); }, 280);
+    }
+  },
+
+  scrollToSection: function(secId) {
+    var st = window.Kiosk.state || {};
+    var scrollEl = document.getElementById('bento-scroll');
+    if (!scrollEl) return;
+
+    var targetEl = null;
+    var secs = scrollEl.querySelectorAll('[data-bento-sec]');
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i].getAttribute('data-bento-sec') === secId) {
+        targetEl = secs[i];
+        break;
+      }
+    }
+    if (!targetEl) return;
+
+    st.bentoActiveGroup = secId;
+    this._suppressSpyUntil = Date.now() + 600;
+    this.highlightGroupPill(secId, true);
+
+    var topPos = Math.max(0, targetEl.offsetTop - 2);
+    if (scrollEl.scrollTo) {
+      scrollEl.scrollTo({ top: topPos, behavior: 'smooth' });
+    } else {
+      scrollEl.scrollTop = topPos;
+    }
+  },
+
   render: function(prod, size) {
     var self = this;
     var st = window.Kiosk.state || {};
@@ -283,9 +373,15 @@ window.Kiosk.cardBento = {
       this.buildDOM(container);
     }
 
-    if (this._lastItemId !== prod.id) {
+    var scrollEl = document.getElementById('bento-scroll');
+    var pillsEl = document.getElementById('bento-grp-pills');
+    var isSameItem = (this._lastItemId === prod.id);
+    var prevScrollTop = (isSameItem && scrollEl) ? scrollEl.scrollTop : 0;
+    var prevPillsLeft = (isSameItem && pillsEl) ? pillsEl.scrollLeft : 0;
+
+    if (!isSameItem) {
       this._lastItemId = prod.id;
-      st.bentoActiveGroup = 'all';
+      st.bentoActiveGroup = null;
     }
 
     var isEditing = (typeof st.editingCartIndex === 'number' && st.editingCartIndex >= 0 && st.cart && st.cart[st.editingCartIndex]);
@@ -380,13 +476,109 @@ window.Kiosk.cardBento = {
       }
     }
 
-    // Убрать из состава (1-тап чипы)
-    var remSec = document.getElementById('bento-rem-section');
+    // Подготовка списков разделов для закреплённой панели и лендинга
     var hasRem = !st.demoHideRemovable && prod.removable && prod.removable.length > 0;
+    var hasMods = !st.demoHideModifiers && !!prod.modGroupKey;
+    var groups = hasMods
+      ? ((window.KioskData && window.KioskData.MODIFIER_GROUPS && window.KioskData.MODIFIER_GROUPS[prod.modGroupKey]) || [])
+      : [];
+
+    var remRemovedCount = 0;
+    if (hasRem) {
+      prod.removable.forEach(function(ing) {
+        if (st.removedIngs && st.removedIngs[ing]) remRemovedCount++;
+      });
+    }
+
+    var totalModsCount = 0;
+    var totalModsSum = 0;
+    var navItems = [];
+    if (hasRem) {
+      navItems.push({
+        id: '__removable__',
+        icon: '🥗',
+        name: 'В составе',
+        count: prod.removable.length,
+        badge: remRemovedCount > 0 ? ('−' + remRemovedCount) : '',
+        badgeType: 'rem'
+      });
+    }
+    groups.forEach(function(g) {
+      var gQty = 0;
+      (g.items || []).forEach(function(m) {
+        var q = (st.selectedMods && st.selectedMods[m.id]) || 0;
+        if (q > 0) {
+          gQty += q;
+          totalModsCount += q;
+          totalModsSum += m.price * q;
+        }
+      });
+      navItems.push({
+        id: g.id,
+        icon: self.getGroupIcon(g.id),
+        name: g.name,
+        count: (g.items || []).length,
+        badge: gQty > 0 ? ('+' + gQty) : '',
+        badgeType: 'mod'
+      });
+    });
+
+    // Активная вкладка в закреплённой панели
+    var validIds = navItems.map(function(n) { return n.id; });
+    if (!st.bentoActiveGroup || validIds.indexOf(st.bentoActiveGroup) === -1) {
+      st.bentoActiveGroup = validIds.length ? validIds[0] : null;
+    }
+
+    // Рендер ЗАКРЕПЛЁННОЙ верхней панели групп модификаторов (никогда не уезжает под фото!)
+    var grpBar = document.getElementById('bento-grp-bar');
+    var grpTotal = document.getElementById('bento-grp-total');
+    if (grpBar && pillsEl) {
+      var showBar = navItems.length > 1;
+      grpBar.classList.toggle('hidden', !showBar);
+      if (showBar) {
+        pillsEl.innerHTML = navItems.map(function(item) {
+          var isAct = item.id === st.bentoActiveGroup;
+          var badgeHtml = item.badge
+            ? ('<span class="bento-grp-badge' + (item.badgeType === 'rem' ? ' rem' : '') + '">' + self.esc(item.badge) + '</span>')
+            : ('<span class="bento-grp-cnt">' + item.count + '</span>');
+          return (
+            '<button type="button" class="bento-grp-pill' + (isAct ? ' active' : '') + '" data-bento-jump="' + self.esc(item.id) + '">' +
+              '<span>' + item.icon + ' ' + self.esc(item.name) + '</span>' +
+              badgeHtml +
+            '</button>'
+          );
+        }).join('');
+
+        var jBtns = pillsEl.querySelectorAll('[data-bento-jump]');
+        for (var jb = 0; jb < jBtns.length; jb++) {
+          jBtns[jb].addEventListener('click', function() {
+            self.scrollToSection(this.getAttribute('data-bento-jump'));
+          });
+        }
+
+        if (grpTotal) {
+          if (totalModsCount > 0) {
+            grpTotal.textContent = '+' + totalModsCount + ' · +' + totalModsSum + ' ₽';
+            grpTotal.classList.remove('hidden');
+          } else {
+            grpTotal.classList.add('hidden');
+          }
+        }
+
+        pillsEl.scrollLeft = prevPillsLeft;
+        this.updateGrpArrows();
+        setTimeout(function() { self.updateGrpArrows(); }, 40);
+      }
+    }
+
+    // 1) Секция «Убрать из состава» (внутри лендинга, с липким заголовком!)
+    var remSec = document.getElementById('bento-rem-section');
     if (remSec) {
       if (!hasRem) {
         remSec.innerHTML = '';
+        remSec.classList.add('hidden');
       } else {
+        remSec.classList.remove('hidden');
         var remChips = prod.removable.map(function(ing) {
           var isOff = !!(st.removedIngs && st.removedIngs[ing]);
           return (
@@ -398,10 +590,21 @@ window.Kiosk.cardBento = {
         }).join('');
         remSec.innerHTML =
           '<div class="bento-sec-head">' +
-            '<div class="bento-sec-title">Убрать из состава</div>' +
-            '<div class="bento-sec-sub">1 нажатие</div>' +
+            '<div class="bento-sec-title">🥗 Убрать из состава <span class="bento-sec-count">' + prod.removable.length + '</span></div>' +
+            '<div class="bento-sec-right">' +
+              '<span class="bento-sec-sub' + (remRemovedCount > 0 ? ' has-sel' : '') + '">' + (remRemovedCount > 0 ? ('Убрано: ' + remRemovedCount) : '1 нажатие') + '</span>' +
+              (remRemovedCount > 0 ? '<button type="button" class="bento-sec-clear" id="bento-rem-restore">Вернуть</button>' : '') +
+            '</div>' +
           '</div>' +
-          '<div class="bento-rem-row" style="margin-top:8px;">' + remChips + '</div>';
+          '<div class="bento-rem-row">' + remChips + '</div>';
+
+        var rRestore = remSec.querySelector('#bento-rem-restore');
+        if (rRestore) {
+          rRestore.addEventListener('click', function() {
+            st.removedIngs = {};
+            self.render(prod, size);
+          });
+        }
 
         var rBtns = remSec.querySelectorAll('[data-bento-rem]');
         for (var rb = 0; rb < rBtns.length; rb++) {
@@ -414,89 +617,81 @@ window.Kiosk.cardBento = {
       }
     }
 
-    // Добавки (Bento-сетка 2×N, с компактным фильтром групп если групп > 1)
+    // 2) Секции ВСЕХ групп модификаторов (ЛЕНДИНГ с липкими заголовками групп!)
     var modsSec = document.getElementById('bento-mods-section');
-    var hasMods = !st.demoHideModifiers && !!prod.modGroupKey;
-    var modsSum = 0;
-    var modsCount = 0;
-
     if (modsSec) {
-      if (!hasMods) {
+      if (!hasMods || !groups.length) {
         modsSec.innerHTML = hasRem ? '' : '<div class="bento-empty">Фирменная подача без доп. настроек — добавьте нужное количество внизу.</div>';
       } else {
-        var groups = (window.KioskData && window.KioskData.MODIFIER_GROUPS && window.KioskData.MODIFIER_GROUPS[prod.modGroupKey]) || [];
-        var allItems = [];
-        groups.forEach(function(g) {
-          (g.items || []).forEach(function(m) {
-            allItems.push({ group: g, item: m });
-            var q = (st.selectedMods && st.selectedMods[m.id]) || 0;
-            if (q > 0) {
-              modsCount += q;
-              modsSum += m.price * q;
-            }
-          });
-        });
-
-        var activeGrp = st.bentoActiveGroup || 'all';
-        var pillsHtml = '';
-        if (groups.length > 1) {
-          pillsHtml = '<div class="bento-grp-pills">' +
-            '<button type="button" class="bento-grp-pill' + (activeGrp === 'all' ? ' active' : '') + '" data-bento-grp="all">Все (' + allItems.length + ')</button>' +
-            groups.map(function(g) {
-              return '<button type="button" class="bento-grp-pill' + (activeGrp === g.id ? ' active' : '') + '" data-bento-grp="' + self.esc(g.id) + '">' + self.esc(g.name) + ' (' + (g.items || []).length + ')</button>';
-            }).join('') +
-          '</div>';
-        }
-
-        var visible = allItems.filter(function(entry) {
-          return activeGrp === 'all' || entry.group.id === activeGrp;
-        });
-
         var inlineMap = (window.KioskData && window.KioskData.INLINE_ASSETS) || {};
-        var cardsHtml = visible.map(function(entry) {
-          var m = entry.item;
-          var qty = (st.selectedMods && st.selectedMods[m.id]) || 0;
-          var customMod = st.customModPhotos && st.customModPhotos[m.id];
-          var modImgSrc = (customMod && customMod.dataUrl) || inlineMap[m.id] || m.img || '';
-          var fbSvg = cardApi.getModAlphaSVG ? cardApi.getModAlphaSVG(m) : m.icon;
-          var artHtml = modImgSrc
-            ? ('<img src="' + modImgSrc + '" alt="' + self.esc(m.name) + '" onerror="this.classList.add(\'hidden\');if(this.nextElementSibling)this.nextElementSibling.classList.remove(\'hidden\');" /><span class="hidden">' + fbSvg + '</span>')
-            : fbSvg;
 
-          var rightCtrl = qty > 0
-            ? ('<div class="bento-card-stepper">' +
-                 '<button type="button" class="bc-dec" data-mod-id="' + self.esc(m.id) + '">−</button>' +
-                 '<span>' + qty + '</span>' +
-                 '<button type="button" class="bc-inc" data-mod-id="' + self.esc(m.id) + '">+</button>' +
-               '</div>')
-            : '<div class="bento-card-check">+</div>';
+        modsSec.innerHTML = groups.map(function(g) {
+          var items = g.items || [];
+          var gCount = 0;
+          var gSum = 0;
+
+          var cardsHtml = items.map(function(m) {
+            var qty = (st.selectedMods && st.selectedMods[m.id]) || 0;
+            if (qty > 0) {
+              gCount += qty;
+              gSum += m.price * qty;
+            }
+            var customMod = st.customModPhotos && st.customModPhotos[m.id];
+            var modImgSrc = (customMod && customMod.dataUrl) || inlineMap[m.id] || m.img || '';
+            var fbSvg = cardApi.getModAlphaSVG ? cardApi.getModAlphaSVG(m) : m.icon;
+            var artHtml = modImgSrc
+              ? ('<img src="' + modImgSrc + '" alt="' + self.esc(m.name) + '" onerror="this.classList.add(\'hidden\');if(this.nextElementSibling)this.nextElementSibling.classList.remove(\'hidden\');" /><span class="hidden">' + fbSvg + '</span>')
+              : fbSvg;
+
+            var rightCtrl = qty > 0
+              ? ('<div class="bento-card-stepper">' +
+                   '<button type="button" class="bc-dec" data-mod-id="' + self.esc(m.id) + '">−</button>' +
+                   '<span>' + qty + '</span>' +
+                   '<button type="button" class="bc-inc" data-mod-id="' + self.esc(m.id) + '">+</button>' +
+                 '</div>')
+              : '<div class="bento-card-check">+</div>';
+
+            return (
+              '<div class="bento-mod-card' + (qty > 0 ? ' active' : '') + '" data-bento-mod="' + self.esc(m.id) + '">' +
+                '<div class="bento-card-top">' +
+                  '<div class="bento-card-well">' + artHtml + '</div>' +
+                  rightCtrl +
+                '</div>' +
+                '<div>' +
+                  '<div class="bento-card-name">' + self.esc(m.name) + '</div>' +
+                  '<div class="bento-card-price">+' + m.price + ' ₽' + (qty > 0 ? (' · ×' + qty) : '') + '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
 
           return (
-            '<div class="bento-mod-card' + (qty > 0 ? ' active' : '') + '" data-bento-mod="' + self.esc(m.id) + '">' +
-              '<div class="bento-card-top">' +
-                '<div class="bento-card-well">' + artHtml + '</div>' +
-                rightCtrl +
+            '<section class="bento-group-section" data-bento-sec="' + self.esc(g.id) + '">' +
+              '<div class="bento-sec-head">' +
+                '<div class="bento-sec-title">' + self.getGroupIcon(g.id) + ' ' + self.esc(g.name) + ' <span class="bento-sec-count">' + items.length + '</span></div>' +
+                '<div class="bento-sec-right">' +
+                  '<span class="bento-sec-sub' + (gCount > 0 ? ' has-sel' : '') + '">' + (gCount > 0 ? ('+' + gCount + ' · +' + gSum + ' ₽') : 'Можно несколько') + '</span>' +
+                  (gCount > 0 ? ('<button type="button" class="bento-sec-clear" data-bento-clear-grp="' + self.esc(g.id) + '">Сбросить</button>') : '') +
+                '</div>' +
               '</div>' +
-              '<div>' +
-                '<div class="bento-card-name">' + self.esc(m.name) + '</div>' +
-                '<div class="bento-card-price">+' + m.price + ' ₽' + (qty > 0 ? (' · ×' + qty) : '') + '</div>' +
-              '</div>' +
-            '</div>'
+              '<div class="bento-grid-2">' + cardsHtml + '</div>' +
+            '</section>'
           );
         }).join('');
 
-        modsSec.innerHTML =
-          '<div class="bento-sec-head" style="margin-top:4px;">' +
-            '<div class="bento-sec-title">Популярные добавки</div>' +
-            '<div class="bento-sec-sub">' + (modsCount > 0 ? ('Выбрано: ' + modsCount + ' · +' + modsSum + ' ₽') : 'Выберите в 1 касание') + '</div>' +
-          '</div>' +
-          pillsHtml +
-          '<div class="bento-grid-2" style="margin-top:6px;">' + cardsHtml + '</div>';
-
-        var gBtns = modsSec.querySelectorAll('[data-bento-grp]');
-        for (var gb = 0; gb < gBtns.length; gb++) {
-          gBtns[gb].addEventListener('click', function() {
-            st.bentoActiveGroup = this.getAttribute('data-bento-grp');
+        var clrBtns = modsSec.querySelectorAll('[data-bento-clear-grp]');
+        for (var cb = 0; cb < clrBtns.length; cb++) {
+          clrBtns[cb].addEventListener('click', function() {
+            var gid = this.getAttribute('data-bento-clear-grp');
+            for (var gi = 0; gi < groups.length; gi++) {
+              if (groups[gi].id === gid) {
+                (groups[gi].items || []).forEach(function(m) {
+                  delete st.selectedMods[m.id];
+                  st.selectedModsOrder = (st.selectedModsOrder || []).filter(function(id) { return id !== m.id; });
+                });
+                break;
+              }
+            }
             self.render(prod, size);
           });
         }
@@ -521,6 +716,11 @@ window.Kiosk.cardBento = {
           });
         }
       }
+    }
+
+    // Сохраняем позицию скролла лендинга при выборе модификаторов
+    if (scrollEl) {
+      scrollEl.scrollTop = prevScrollTop;
     }
 
     // Нижний белый бар
@@ -551,6 +751,7 @@ window.Kiosk.cardBento = {
   },
 
   bindEvents: function(container) {
+    var self = this;
     var st = window.Kiosk.state || {};
     var cardApi = window.Kiosk.card;
 
@@ -597,6 +798,69 @@ window.Kiosk.cardBento = {
           window.Kiosk.showToast(st.mediaMode === 'photo' ? '🖼 Режим: Фото блюда' : '🎬 Режим: Видеолуп блюда');
         }
       });
+    }
+
+    // Стрелки, колесо и скролл-синхронизация закреплённой ленты групп
+    var pillsEl = container.querySelector('#bento-grp-pills');
+    var prevBtn = container.querySelector('#bento-grp-prev');
+    var nextBtn = container.querySelector('#bento-grp-next');
+
+    if (pillsEl) {
+      pillsEl.addEventListener('scroll', function() {
+        self.updateGrpArrows();
+      }, { passive: true });
+
+      // Фоллбек колёсика мыши (например, в kiosk-card-blueprint.html, где app.js не подключён)
+      pillsEl.addEventListener('wheel', function(e) {
+        if (e.defaultPrevented) return;
+        if (pillsEl.scrollWidth > pillsEl.clientWidth + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          pillsEl.scrollLeft += e.deltaY;
+          e.preventDefault();
+          self.updateGrpArrows();
+        }
+      }, { passive: false });
+    }
+    if (prevBtn && pillsEl) {
+      prevBtn.addEventListener('click', function() {
+        if (pillsEl.scrollBy) pillsEl.scrollBy({ left: -260, behavior: 'smooth' });
+        else pillsEl.scrollLeft -= 260;
+        setTimeout(function() { self.updateGrpArrows(); }, 280);
+      });
+    }
+    if (nextBtn && pillsEl) {
+      nextBtn.addEventListener('click', function() {
+        if (pillsEl.scrollBy) pillsEl.scrollBy({ left: 260, behavior: 'smooth' });
+        else pillsEl.scrollLeft += 260;
+        setTimeout(function() { self.updateGrpArrows(); }, 280);
+      });
+    }
+    window.addEventListener('resize', function() { self.updateGrpArrows(); });
+
+    // Scroll-spy: при прокрутке лендинга подсвечивает активную группу вверху и подтягивает её в видимую область
+    var scrollEl = container.querySelector('#bento-scroll');
+    if (scrollEl) {
+      scrollEl.addEventListener('scroll', function() {
+        if (Date.now() < self._suppressSpyUntil) return;
+        var secs = scrollEl.querySelectorAll('[data-bento-sec]:not(.hidden)');
+        if (!secs.length) return;
+
+        var activeId = secs[0].getAttribute('data-bento-sec');
+        var atBottom = (scrollEl.scrollTop + scrollEl.clientHeight) >= (scrollEl.scrollHeight - 16);
+        if (atBottom) {
+          activeId = secs[secs.length - 1].getAttribute('data-bento-sec');
+        } else {
+          var mark = scrollEl.scrollTop + 56;
+          for (var k = 0; k < secs.length; k++) {
+            if (secs[k].offsetTop <= mark) {
+              activeId = secs[k].getAttribute('data-bento-sec');
+            }
+          }
+        }
+        if (activeId && activeId !== st.bentoActiveGroup) {
+          st.bentoActiveGroup = activeId;
+          self.highlightGroupPill(activeId, true);
+        }
+      }, { passive: true });
     }
 
     var qm = container.querySelector('#bento-qty-minus');
